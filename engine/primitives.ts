@@ -5,7 +5,7 @@
 
 import type { GameDefinition, GameState } from "./types";
 import { legalMovesFor } from "./engine";
-import { buildBoard, ownerMap } from "./board";
+import { buildBoard, facing, ownerMap } from "./board";
 
 /** True when `player` has no legal action. Powers stalemate/trap victory (gonu, chess draw). */
 export function noLegalMoves(def: GameDefinition, state: GameState, player: string): boolean {
@@ -55,4 +55,27 @@ export function lineOfN(def: GameDefinition, state: GameState, player: string, n
 
 function key(x: number, y: number): string {
   return `${x},${y}`;
+}
+
+/** True when every piece not owned by `player` is off-board. Powers last-standing victory (breakthrough, chess loss-of-all). */
+export function elimination(def: GameDefinition, state: GameState, player: string): boolean {
+  return def.pieces.filter((p) => p.owner !== player).every((p) => state.pieces[p.id] == null);
+}
+
+/**
+ * True when `player` has an on-board piece on the opponent's back rank (the far
+ * edge relative to the player's facing). Powers reach-the-goal victory
+ * (breakthrough, and race games generally). Requires a squareGrid.
+ */
+export function raceToGoal(def: GameDefinition, state: GameState, player: string): boolean {
+  if (def.board.type !== "squareGrid") return false;
+  const goalY = facing(def, player) > 0 ? def.board.height - 1 : 0;
+  const board = buildBoard(def);
+  const owner = ownerMap(def);
+  for (const [pieceId, node] of Object.entries(state.pieces)) {
+    if (node == null || owner[pieceId] !== player) continue;
+    const c = board.coordOf(node);
+    if (c && c[1] === goalY) return true;
+  }
+  return false;
 }

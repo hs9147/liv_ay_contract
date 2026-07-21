@@ -29,14 +29,25 @@ export interface PieceDef {
 }
 
 // Axis E — Actions / Moves. One entry per active move rule.
-export type MoveRule = "slide-adjacent-empty" | "place";
+export type MoveRule = "slide-adjacent-empty" | "place" | "step";
+/** Config for the `step` rule: move along owner-relative direction vectors. */
+export interface StepParams {
+  /** [dx, dy] offsets from the piece's cell; dy is multiplied by facing when `forward`. */
+  vectors: [number, number][];
+  forward?: boolean;
+  /** Destination must be empty, or occupied by an enemy (for captures). */
+  target: "empty" | "enemy";
+  /** "replace": the enemy on the destination is removed (chess/breakthrough capture). */
+  capture?: "replace";
+}
 export interface MoveDef {
   id: string;
   rule: MoveRule;
+  params?: StepParams;
 }
 
 // Axis J — Scoring / Victory, as combinations of general primitives (B2).
-export type WinPrimitive = "noLegalMoves" | "lineOfN";
+export type WinPrimitive = "noLegalMoves" | "lineOfN" | "elimination" | "raceToGoal";
 export interface WinConditionDef {
   primitive: WinPrimitive;
   /** Whom the primitive is evaluated for: the player to move, or the one who just moved. */
@@ -88,4 +99,6 @@ export interface LegalMove {
   /** Present for moves that reposition a specific on-board piece. */
   piece?: string;
   to: string;
+  /** Piece id removed as a result (capture); absent for non-capturing moves. */
+  captures?: string;
 }

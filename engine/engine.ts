@@ -7,8 +7,8 @@
 // combinations over general primitives (axis F). Games are pure data.
 
 import type { Command, GameDefinition, GameState, LegalMove } from "./types";
-import { buildBoard } from "./board";
-import { lineOfN, noLegalMoves } from "./primitives";
+import { buildBoard, facing, ownerMap } from "./board";
+import { elimination, lineOfN, noLegalMoves, raceToGoal } from "./primitives";
 
 export class EngineError extends Error {
   constructor(public code: string, message?: string) {
@@ -34,8 +34,12 @@ export function legalMoves(def: GameDefinition, state: GameState): LegalMove[] {
 export function legalMovesFor(def: GameDefinition, state: GameState, player: string): LegalMove[] {
   if (state.status !== "playing") return [];
   const board = buildBoard(def);
-  const occupied = new Set(Object.values(state.pieces).filter((n): n is string => n !== null));
+  const owner = ownerMap(def);
+  const nodeToPiece = new Map<string, string>();
+  for (const [id, node] of Object.entries(state.pieces)) if (node != null) nodeToPiece.set(node, id);
+  const occupied = (node: string) => nodeToPiece.has(node);
   const out: LegalMove[] = [];
+
   for (const mv of def.moves) {
     if (mv.rule === "slide-adjacent-empty") {
       for (const p of def.pieces) {
@@ -43,22 +47,39 @@ export function legalMovesFor(def: GameDefinition, state: GameState, player: str
         const from = state.pieces[p.id];
         if (from == null) continue;
         for (const to of board.adjacent(from)) {
-          if (!occupied.has(to)) out.push({ rule: "slide-adjacent-empty", piece: p.id, to });
+          if (!occupied(to)) out.push({ rule: "slide-adjacent-empty", piece: p.id, to });
         }
       }
     } else if (mv.rule === "place") {
       const hasReserve = def.pieces.some((p) => p.owner === player && state.pieces[p.id] == null);
       if (hasReserve) {
-        for (const node of board.nodes) {
-          if (!occupied.has(node)) out.push({ rule: "place", to: node });
+        for (const node of board.nodes) if (!occupied(node)) out.push({ rule: "place", to: node });
+      }
+    } else if (mv.rule === "step" && mv.params) {
+      const { vectors, forward, target, capture } = mv.params;
+      const f = forward ? facing(def, player) : 1;
+      for (const p of def.pieces) {
+        if (p.owner !== player) continue;
+        const from = state.pieces[p.id];
+        if (from == null) continue;
+        const c = board.coordOf(from);
+        if (!c) continue;
+        for (const [dx, dy] of vectors) {
+          const dest = board.nodeAt(c[0] + dx, c[1] + dy * f);
+          if (!dest) continue;
+          const occupantId = nodeToPiece.get(dest);
+          if (target === "empty") {
+            if (occupantId == null) out.push({ rule: "step", piece: p.id, to: dest });
+          } else if (occupantId != null && owner[occupantId] !== player) {
+            const lm: LegalMove = { rule: "step", piece: p.id, to: dest };
+            if (capture === "replace") lm.captures = occupantId;
+            out.push(lm);
+          }
         }
       }
     }
   }
-  out.sort(
-    (a, b) =>
-      cmp(a.rule, b.rule) || cmp(a.piece ?? "", b.piece ?? "") || cmp(a.to, b.to),
-  );
+  out.sort((a, b) => cmp(a.rule, b.rule) || cmp(a.piece ?? "", b.piece ?? "") || cmp(a.to, b.to));
   return out;
 }
 
@@ -82,6 +103,8 @@ function primitiveHolds(
 ): boolean {
   if (primitive === "noLegalMoves") return noLegalMoves(def, state, player);
   if (primitive === "lineOfN") return lineOfN(def, state, player, params?.n ?? 0);
+  if (primitive === "elimination") return elimination(def, state, player);
+  if (primitive === "raceToGoal") return raceToGoal(def, state, player);
   return false;
 }
 
@@ -108,11 +131,12 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
     if (!piece) throw new EngineError("UNKNOWN_PIECE");
     if (piece.owner !== mover) throw new EngineError("NOT_YOUR_PIECE");
     if (state.pieces[cmd.piece] == null) throw new EngineError("PIECE_IN_RESERVE");
-    const legal = legalMovesFor(def, state, mover).some(
-      (m) => m.rule === "slide-adjacent-empty" && m.piece === cmd.piece && m.to === cmd.to,
+    const chosen = legalMovesFor(def, state, mover).find(
+      (m) => m.piece === cmd.piece && m.to === cmd.to,
     );
-    if (!legal) throw new EngineError("ILLEGAL_MOVE");
+    if (!chosen) throw new EngineError("ILLEGAL_MOVE");
     pieces = { ...state.pieces, [cmd.piece]: cmd.to };
+    if (chosen.captures) pieces[chosen.captures] = null;
   } else if (cmd.type === "place") {
     const legal = legalMovesFor(def, state, mover).some((m) => m.rule === "place" && m.to === cmd.to);
     if (!legal) throw new EngineError("ILLEGAL_MOVE");

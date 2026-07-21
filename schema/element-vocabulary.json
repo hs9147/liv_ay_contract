@@ -25,6 +25,7 @@
       "options": [
         { "id": "slide-adjacent-empty", "coverage": "supported" },
         { "id": "place", "coverage": "supported" },
+        { "id": "step", "coverage": "supported" },
         { "id": "move", "coverage": "deferred" },
         { "id": "capture", "coverage": "deferred" },
         { "id": "draw", "coverage": "deferred" },
@@ -47,8 +48,8 @@
       "options": [
         { "id": "noLegalMoves", "coverage": "supported" },
         { "id": "lineOfN", "coverage": "supported" },
-        { "id": "elimination", "coverage": "deferred" },
-        { "id": "raceToGoal", "coverage": "deferred" },
+        { "id": "elimination", "coverage": "supported" },
+        { "id": "raceToGoal", "coverage": "supported" },
         { "id": "threshold", "coverage": "deferred" },
         { "id": "setCollection", "coverage": "deferred" },
         { "id": "majority", "coverage": "deferred" },

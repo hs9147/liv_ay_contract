@@ -24,16 +24,16 @@ Filled matrix cells (each executable, each justified by a real reference game):
 | Axis | Cell | Reference game (fixture) |
 |------|------|--------------------------|
 | A Space | `nodeGraph`, `squareGrid` (adjacency + coordinates) | 우물고누 / 틱택토·오목 |
-| E Actions | `slide-adjacent-empty`, `place` | 우물고누 / 틱택토·오목 |
-| J Victory | `noLegalMoves`, `lineOfN` | 우물고누 / 틱택토·오목 |
+| E Actions | `slide-adjacent-empty`, `place`, `step` (+ replacement capture) | 우물고누 / 틱택토·오목 / 브레이크스루 |
+| J Victory | `noLegalMoves`, `lineOfN`, `elimination`, `raceToGoal` | 우물고누 / 틱택토·오목 / 브레이크스루 |
 
 - **Deterministic reference engine** (`engine/`): `createInitialState`, `legalMoves`, `applyCommand`, `replay`; move rules dispatch per axis-E option, victory is evaluated per axis-J primitive. Same command sequence ⇒ same state (B4).
-- **Primitive library** (`engine/primitives.ts`): `noLegalMoves`, `lineOfN` — general, reusable across ≥2 games (§8), never named per-game rules (§3.1).
-- **The thesis, proven:** `tic-tac-toe` and `gomoku` fixtures share one cell set and differ only in data (board size, `lineOfN` `n`) — the engine is byte-identical between them.
+- **Primitive library** (`engine/primitives.ts`): `noLegalMoves`, `lineOfN`, `elimination`, `raceToGoal` — general, reusable across ≥2 games (§8), never named per-game rules (§3.1).
+- **The thesis, proven:** `tic-tac-toe` and `gomoku` fixtures share one cell set and differ only in data (board size, `lineOfN` `n`) — the engine is byte-identical between them. `breakthrough` adds owner-relative movement + capture-by-replacement (the chess/janggi capture model).
 
 ### Next cells (chess/janggi direction)
 
-`E.move` (typed piece movement) + `E.capture`, then `F` combinators (AND/OR/compare) + primitives (`PieceCanReach`, `IsThreatened`), then `J.threshold` — so checkmate = `AND(IsThreatened(King), NoLegalMoves(owner))`. Reference games: checkers (capture) → chess/janggi (typed move + check). Deferred deliberately; each new cell is a general primitive, not a game.
+`E.step` extended to range > 1 (sliding) and to **per-piece-kind movement** (axis B `pieceTypes`), then `F` combinators (AND/OR/compare) + `IsThreatened` — so checkmate = `AND(IsThreatened(King), NoLegalMoves(owner))` (a `J.threshold` combination). Reference games: checkers (jump capture) → chess/janggi (typed move + check). Deferred deliberately; each new cell is a general primitive, not a game.
 
 ## Develop
 

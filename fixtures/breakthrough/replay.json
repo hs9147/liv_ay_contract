@@ -1,0 +1,14 @@
+{
+  "game": "breakthrough",
+  "note": "Golden Replay. A captures b1 by diagonal-forward replacement, then races a1 to the far rank (y=2) to win. Exercises step + capture-by-replacement + raceToGoal end to end.",
+  "commands": [
+    { "type": "move", "piece": "a1", "to": "r1c1" },
+    { "type": "move", "piece": "b2", "to": "r1c2" },
+    { "type": "move", "piece": "a1", "to": "r2c1" }
+  ],
+  "snapshots": [
+    { "status": "playing", "winner": null, "turnIndex": 1, "pieces": { "a1": "r1c1", "b1": null, "b2": "r2c2" } },
+    { "status": "playing", "winner": null, "turnIndex": 0, "pieces": { "a1": "r1c1", "b1": null, "b2": "r1c2" } },
+    { "status": "ended", "winner": "A", "turnIndex": 1, "pieces": { "a1": "r2c1", "b1": null, "b2": "r1c2" } }
+  ]
+}

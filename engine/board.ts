@@ -10,6 +10,18 @@ export interface Board {
   adjacent: (node: string) => string[];
   /** Grid coordinate [x, y], or null for coordinate-less topologies (nodeGraph). */
   coordOf: (node: string) => [number, number] | null;
+  /** Node at grid coordinate, or null if out of bounds / coordinate-less. */
+  nodeAt: (x: number, y: number) => string | null;
+}
+
+/**
+ * Player facing on a coordinate board (+1 = toward increasing y, -1 = toward 0).
+ * Convention: turn.order[0] faces +1, everyone else -1. Lets "forward" movement
+ * (breakthrough men, chess pawns) be declared once with owner-relative vectors,
+ * not duplicated per player. v1 games are two-player.
+ */
+export function facing(def: GameDefinition, player: string): number {
+  return def.turn.order.indexOf(player) === 0 ? 1 : -1;
 }
 
 const ORTHOGONAL: [number, number][] = [
@@ -35,7 +47,7 @@ export function buildBoard(def: GameDefinition): Board {
       adj.get(a)?.push(b);
       adj.get(b)?.push(a);
     }
-    return { nodes, adjacent: (n) => adj.get(n) ?? [], coordOf: () => null };
+    return { nodes, adjacent: (n) => adj.get(n) ?? [], coordOf: () => null, nodeAt: () => null };
   }
 
   const { width, height, adjacency } = def.board;
@@ -61,7 +73,9 @@ export function buildBoard(def: GameDefinition): Board {
     }
     return out;
   };
-  return { nodes, adjacent, coordOf: (n) => coord.get(n) ?? null };
+  const nodeAt = (x: number, y: number): string | null =>
+    x >= 0 && x < width && y >= 0 && y < height ? cellId(x, y) : null;
+  return { nodes, adjacent, coordOf: (n) => coord.get(n) ?? null, nodeAt };
 }
 
 export function cellId(x: number, y: number): string {

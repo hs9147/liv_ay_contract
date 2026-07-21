@@ -33,12 +33,12 @@
 | **B** | **Components / Pieces** (구성물) | 무엇을 움직이나? 속성은? | Piece Engine | `pieces` | ✅ 부분 |
 | **C** | **Setup** (초기 배치) | 시작 상태는 어떻게 만들어지나? | Loader | `pieces[].node`(+`setup` 예정) | ✅ 고정배치 |
 | **D** | **Turn / Flow** (진행) | 누가 언제 행동하나? | Turn Engine | `turn` | ✅ 부분 |
-| **E** | **Actions / Moves** (행동) | 어떤 동사를 쓸 수 있나? | Action Engine | `moves` | ✅ 2종(slide·place) |
+| **E** | **Actions / Moves** (행동) | 어떤 동사를 쓸 수 있나? | Action Engine | `moves` | ✅ 3종(slide·place·step) |
 | **F** | **Resolution / Rules** (해결) | 행동의 효과·합법성·연쇄는? | Rule Engine | `moves[].rule`·(`rules` 예정) | ✅ 최소 |
 | **G** | **Information** (정보) | 무엇이 누구에게 보이나? | State + UI Engine | (`visibility` 예정) | ✅ 완전정보만 |
 | **H** | **Randomness** (무작위) | 운은 어디서 개입하나? | Seeded RNG | (`rng` 예정) | ✅ 무작위 없음 |
 | **I** | **Economy / Resources** (경제) | 축적·소모·전환되는 자원은? | Resource Engine | (`resources` 예정) | ⏸ |
-| **J** | **Scoring / Victory** (종료) | 언제 누가 이기나? | Rule Engine(승리 프리미티브) | `winConditions` | ✅ 2 프리미티브(noLegalMoves·lineOfN) |
+| **J** | **Scoring / Victory** (종료) | 언제 누가 이기나? | Rule Engine(승리 프리미티브) | `winConditions` | ✅ 4 프리미티브(noLegalMoves·lineOfN·elimination·raceToGoal) |
 | **K** | **Players / Interaction** (플레이어) | 몇 명이 어떻게 얽히나? | Session | `players`·`turn.order` | ✅ 2인 경쟁 |
 
 > **직교성 주의:** 완벽한 직교는 이상이다. 실제로 E(액션)와 F(해결), I(경제)와 J(득점)는 결합이 잦다. 축은 *설계·에디터·커버리지 관리의 단위*이지 물리적 독립성 주장이 아니다.
@@ -100,8 +100,10 @@
 |------|------|------------------|:------:|
 | `slide-adjacent-empty` | 인접 빈 칸으로 이동 | Movement | ✅ |
 | `place` | 빈 칸에 예비 말 배치 | Placement | ✅ |
-| `move`(경로/사거리) | 규칙적 이동(기물 타입별) | Movement | 🔶 |
-| `capture/remove` | 포획·제거 | Capture | 🔶 |
+| `step` | 소유자 상대 방향 벡터 이동(+치환 포획) | Movement/Capture | ✅ |
+| capture(치환) | 적 칸으로 이동해 제거(체스·장기형) | Capture | ✅(step `capture:replace`) |
+| capture(점프) | 인접 적을 뛰어넘어 제거(체커형) | Capture | 🔶 |
+| `move`(사거리>1) | 슬라이딩 이동(룩·비숍) | Movement | 🔶 |
 | `draw/play/discard` | 카드 조작 | Hand Mgmt | 🔶 |
 | `gain/spend/convert` | 자원 조작 | Economy | 🔶 |
 | `draft/pick` | 드래프트 | Drafting | 🟣 |
@@ -157,8 +159,8 @@
 |------|---------------|:------:|
 | no-legal-moves(교착) | `NoLegalMoves(subject)` → 패 또는 무 | ✅ |
 | line-of-N(정렬) | `LineOfN(subject, n)` → 승 (틱택토 n=3, 오목 n=5) | ✅ |
-| elimination/last-standing | `PlayersRemaining == 1` | 🔶 |
-| race-to-goal | `PieceAt(p, goal)` | 🔶 |
+| elimination/last-standing | `Elimination(subject)` → 상대 말 전멸 시 승 | ✅ |
+| race-to-goal | `RaceToGoal(subject)` → 상대 진영 끝단 도달 시 승 (브레이크스루) | ✅ |
 | threshold(점수/자원) | `Resource(p, vp) >= 15` | 🔶 |
 | objective/set-collection | `HasSet(p, ...)` | 🟣 |
 | territory/majority | `Majority(p, area)` | ⏸ |
@@ -194,7 +196,8 @@ Game = ⟨ A:board, B:pieces, C:setup, D:flow, E:actionSet,
 | **우물고누** (v1 ✅) | nodeGraph | sequential | slide | perfect | none | none | no-legal-moves |
 | **틱택토** (v1 ✅) | squareGrid | sequential | place | perfect | none | none | line-of-N(3) |
 | **오목** (v1 ✅) | squareGrid | sequential | place | perfect | none | none | line-of-N(5) |
-| 체스 | squareGrid | sequential | move·capture | perfect | none | none | threshold(=checkmate 조합) |
+| **브레이크스루** (v1 ✅) | squareGrid | sequential | step·capture(치환) | perfect | none | none | raceToGoal / elimination |
+| 체스 | squareGrid | sequential | step(사거리·기물별)·capture | perfect | none | none | threshold(=checkmate 조합) |
 | 스플렌더 | none | round | draft·gain·convert | hidden hand | seeded draw | engine-building | threshold(15 pts) |
 | 아발론 | none | round·vote | vote | hidden roles | none | none | objective(팀) |
 
@@ -228,6 +231,6 @@ Game = ⟨ A:board, B:pieces, C:setup, D:flow, E:actionSet,
 
 ## 6. 채워진 셀 · 다음 증분 (매트릭스 기준 로드맵)
 
-**채워진 셀(✅, 실행 검증됨):** `A.nodeGraph`·`A.squareGrid` / `E.slide-adjacent-empty`·`E.place` / `J.noLegalMoves`·`J.lineOfN`. 근거 게임(픽스처): 우물고누(slide+noLegalMoves), 틱택토·오목(squareGrid+place+lineOfN).
+**채워진 셀(✅, 실행 검증됨):** `A.nodeGraph`·`A.squareGrid` / `E.slide-adjacent-empty`·`E.place`·`E.step`(+치환 포획) / `J.noLegalMoves`·`J.lineOfN`·`J.elimination`·`J.raceToGoal`. 근거 게임(픽스처): 우물고누(slide+noLegalMoves), 틱택토·오목(squareGrid+place+lineOfN), 브레이크스루(step+치환 포획+raceToGoal/elimination).
 
-**다음 셀(체스·장기 방면):** `E.move`(기물 타입별 이동)·`E.capture` + `F.조합기`(AND/OR/비교) + `F.프리미티브`(`PieceCanReach`·`IsThreatened`) + `J.threshold`. 근거 게임 = 체커(capture 도입) → 장기/체스(typed move + check). 각 셀 = Golden Replay 픽스처. 30개 픽스처 목표는 "게임 N개"가 아니라 **"셀 커버리지 × 대표 시퀀스"** 로 달성한다.
+**다음 셀(체스·장기 방면):** `E.step` 확장(사거리>1 슬라이딩 + **기물 종류별 이동 = axis B의 `pieceTypes`**) + `F.조합기`(AND/OR/비교) + `F.프리미티브`(`IsThreatened`) → 체크메이트 = `AND(IsThreatened(King), NoLegalMoves(owner))` = `J.threshold` 조합. 근거 게임 = 체커(점프 포획) → 장기/체스(기물별 이동 + 장군). 각 셀 = Golden Replay 픽스처. 30개 픽스처 목표는 "게임 N개"가 아니라 **"셀 커버리지 × 대표 시퀀스"** 로 달성한다.
