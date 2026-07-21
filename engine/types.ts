@@ -29,7 +29,7 @@ export interface PieceDef {
 }
 
 // Axis E — Actions / Moves. One entry per active move rule.
-export type MoveRule = "slide-adjacent-empty" | "place" | "step";
+export type MoveRule = "slide-adjacent-empty" | "place" | "step" | "jump-capture";
 /** Config for the `step` rule: move along owner-relative direction vectors. */
 export interface StepParams {
   /** [dx, dy] offsets from the piece's cell; dy is multiplied by facing when `forward`. */

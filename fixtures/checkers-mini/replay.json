@@ -1,0 +1,10 @@
+{
+  "game": "checkers-mini",
+  "note": "Golden Replay. A's man leaps the adjacent enemy on r1c1, landing on the empty r2c2 and removing it; B has no pieces left, so A wins by elimination. The single legal opening is exactly this jump.",
+  "commands": [
+    { "type": "move", "piece": "a1", "to": "r2c2" }
+  ],
+  "snapshots": [
+    { "status": "ended", "winner": "A", "turnIndex": 1, "pieces": { "a1": "r2c2", "b1": null } }
+  ]
+}

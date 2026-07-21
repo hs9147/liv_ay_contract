@@ -91,8 +91,8 @@
         "properties": {
           "id": { "type": "string" },
           "rule": {
-            "enum": ["slide-adjacent-empty", "place", "step"],
-            "description": "Element axis E. slide-adjacent-empty: move an owned on-board piece to an adjacent empty node. place: put an owned reserve piece on an empty node. step: move along owner-relative direction vectors (params required)."
+            "enum": ["slide-adjacent-empty", "place", "step", "jump-capture"],
+            "description": "Element axis E. slide-adjacent-empty: move an owned on-board piece to an adjacent empty node. place: put an owned reserve piece on an empty node. step: move along owner-relative direction vectors (params required). jump-capture: leap an adjacent enemy along a vector to the empty square beyond, removing it (checkers)."
           },
           "kind": { "type": "string", "description": "Restrict this rule to pieces of one kind (typed movement). Omit to apply to all of the mover's pieces." },
           "params": {

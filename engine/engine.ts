@@ -91,6 +91,28 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
           }
         }
       }
+    } else if (mv.rule === "jump-capture" && mv.params) {
+      const { vectors, forward, capture } = mv.params;
+      const f = forward ? facing(def, player) : 1;
+      for (const p of def.pieces) {
+        if (p.owner !== player) continue;
+        if (mv.kind && p.kind !== mv.kind) continue;
+        const from = state.pieces[p.id];
+        if (from == null) continue;
+        const c = board.coordOf(from);
+        if (!c) continue;
+        for (const [dx, dy] of vectors) {
+          const mid = board.nodeAt(c[0] + dx, c[1] + dy * f);
+          if (!mid) continue;
+          const jumped = nodeToPiece.get(mid);
+          if (jumped == null || owner[jumped] === player) continue; // must leap an enemy
+          const land = board.nodeAt(c[0] + 2 * dx, c[1] + 2 * dy * f);
+          if (!land || nodeToPiece.has(land)) continue; // landing must be empty
+          const lm: LegalMove = { rule: "jump-capture", piece: p.id, to: land };
+          if (capture === "replace") lm.captures = jumped;
+          out.push(lm);
+        }
+      }
     }
   }
   out.sort((a, b) => cmp(a.rule, b.rule) || cmp(a.piece ?? "", b.piece ?? "") || cmp(a.to, b.to));

@@ -104,7 +104,7 @@
 | `step` | 소유자 상대 방향 벡터 이동(+치환 포획) | Movement/Capture | ✅ |
 | capture(치환) | 적 칸으로 이동해 제거(체스·장기형) | Capture | ✅(step `capture:replace`) |
 | `step` 슬라이딩(range>1) | 방향으로 미끄러져 이동, 첫 장애물서 정지(룩·비숍·차·포) | Movement | ✅ |
-| capture(점프) | 인접 적을 뛰어넘어 제거(체커형) | Capture | 🔶 |
+| `jump-capture`(점프) | 인접 적을 뛰어넘어 제거(체커형) | Capture | ✅ |
 | `draw/play/discard` | 카드 조작 | Hand Mgmt | 🔶 |
 | `gain/spend/convert` | 자원 조작 | Economy | 🔶 |
 | `draft/pick` | 드래프트 | Drafting | 🟣 |
@@ -202,6 +202,7 @@ Game = ⟨ A:board, B:pieces, C:setup, D:flow, E:actionSet,
 | **오목** (v1 ✅) | squareGrid | sequential | place | perfect | none | none | line-of-N(5) |
 | **브레이크스루** (v1 ✅) | squareGrid | sequential | step·capture(치환) | perfect | none | none | raceToGoal / elimination |
 | **여우와 사냥개** (v1 ✅) | squareGrid | sequential | step(기물별) | perfect | none | none | raceToGoal / noLegalMoves |
+| **체커(미니)** (v1 ✅) | squareGrid | sequential | step·jump-capture | perfect | none | none | elimination / noLegalMoves |
 | **미니 체크메이트** (v1 ✅) | squareGrid | sequential | step(슬라이딩·기물별)·capture | perfect | none | none | **checkmate = all(isThreatened, noLegalMoves)** |
 | 체스(정식) | squareGrid | sequential | +캐슬링·앙파상·프로모션 | perfect | none | none | checkmate |
 | 스플렌더 | none | round | draft·gain·convert | hidden hand | seeded draw | engine-building | threshold(15 pts) |
@@ -237,6 +238,6 @@ Game = ⟨ A:board, B:pieces, C:setup, D:flow, E:actionSet,
 
 ## 6. 채워진 셀 · 다음 증분 (매트릭스 기준 로드맵)
 
-**채워진 셀(✅, 실행 검증됨):** `A.nodeGraph`·`A.squareGrid` / `B.기물 종류별 이동` / `E.slide-adjacent-empty`·`E.place`·`E.step`(+치환 포획, +사거리>1 슬라이딩) / `F.조합기 all`·`F.왕 안전(check)`·`isThreatened` / `J.noLegalMoves`·`J.lineOfN`·`J.elimination`·`J.raceToGoal`·`J.checkmate`·`J.stalemate`. 근거 게임(픽스처): 우물고누·틱택토·오목·브레이크스루·여우와 사냥개·**미니 체크메이트(K+R 대 K)**.
+**채워진 셀(✅, 실행 검증됨):** `A.nodeGraph`·`A.squareGrid` / `B.기물 종류별 이동` / `E.slide-adjacent-empty`·`E.place`·`E.step`(+치환 포획, +사거리>1 슬라이딩)·`E.jump-capture`(점프 포획) / `F.조합기 all`·`F.왕 안전(check)`·`isThreatened` / `J.noLegalMoves`·`J.lineOfN`·`J.elimination`·`J.raceToGoal`·`J.checkmate`·`J.stalemate`. 근거 게임(픽스처 7종): 우물고누·틱택토·오목·브레이크스루·여우와 사냥개·**체커(미니)**·**미니 체크메이트(K+R 대 K)**.
 
-**다음 셀:** 정식 체스/장기의 특수 규칙(캐슬링·앙파상·프로모션·포/차 구분) + `E.capture`(점프, 체커) + `D.round/phase`·`I.자원`·`G.은닉정보`(→ Tier 2/3 스플렌더·아발론). 각 셀 = Golden Replay 픽스처. 30개 픽스처 목표는 "게임 N개"가 아니라 **"셀 커버리지 × 대표 시퀀스"** 로 달성한다.
+**Tier 1 능력 셀은 사실상 소진.** 다음은 **정제·상위 Tier**: 정식 체스/장기 특수 규칙(캐슬링·앙파상·프로모션·포/차) + 체커 정제(강제 포획·연속 점프·킹) → 이후 **Tier 2**(`D.round/phase`·`B.카드/덱`·`I.자원` — 스플렌더·도미니언), **Tier 3**(`G.은닉정보`·`E.vote` — 아발론). 각 셀 = Golden Replay 픽스처. 30개 픽스처 목표는 "게임 N개"가 아니라 **"셀 커버리지 × 대표 시퀀스"** 로 달성한다.

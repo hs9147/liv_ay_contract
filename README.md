@@ -25,9 +25,9 @@ Filled matrix cells (each executable, each justified by a real reference game):
 |------|------|--------------------------|
 | A Space | `nodeGraph`, `squareGrid` (adjacency + coordinates) | 우물고누 / 틱택토·오목 |
 | B Pieces | per-kind movement (typed pieces) | 여우와 사냥개 |
-| E Actions | `slide-adjacent-empty`, `place`, `step` (+ replacement capture, + sliding range>1) | 우물고누 / 틱택토·오목 / 브레이크스루 / 미니 체크메이트 |
+| E Actions | `slide-adjacent-empty`, `place`, `step` (+ replacement capture, + sliding range>1), `jump-capture` | …브레이크스루 / 미니 체크메이트 / 체커 |
 | F Rules | `all` combinator (AND/NOT), royal check, `isThreatened` | 미니 체크메이트 |
-| J Victory | `noLegalMoves`, `lineOfN`, `elimination`, `raceToGoal`, **checkmate**, **stalemate** | 6 games |
+| J Victory | `noLegalMoves`, `lineOfN`, `elimination`, `raceToGoal`, **checkmate**, **stalemate** | 7 games |
 
 - **Deterministic reference engine** (`engine/`): move rules dispatch per axis-E option; victory per axis-J primitive or an `all(...)` combination. With a declared `royal`, moves that leave the king in check are filtered out (`pseudoMovesFor` vs `legalMovesFor`). Same command sequence ⇒ same state (B4).
 - **Primitive library** (`engine/primitives.ts`): `noLegalMoves`, `lineOfN`, `elimination`, `raceToGoal`, `isThreatened` — general, reusable across ≥2 games (§8), never named per-game rules (§3.1).
@@ -35,7 +35,7 @@ Filled matrix cells (each executable, each justified by a real reference game):
 
 ### Next cells
 
-Chess/janggi special rules (castling, en passant, promotion, cannon), jump capture (checkers), then Tier 2/3 axes — turn phases (`D`), resources (`I`), hidden information (`G`) for splendor/avalon. Deferred deliberately; each new cell is a general primitive, not a game.
+Tier 1 movement/capture/victory cells are essentially covered. Next are refinements and higher tiers: chess/janggi special rules (castling, en passant, promotion, cannon) and checkers refinements (forced capture, multi-jump, kinging), then Tier 2/3 axes — turn phases (`D`), cards/decks (`B`), resources (`I`), hidden information (`G`) for splendor/avalon. Deferred deliberately; each new cell is a general primitive, not a game.
 
 ## Develop
 
