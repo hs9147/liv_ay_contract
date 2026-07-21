@@ -29,7 +29,15 @@ export interface PieceDef {
 }
 
 // Axis E — Actions / Moves. One entry per active move rule.
-export type MoveRule = "slide-adjacent-empty" | "place" | "step" | "jump-capture" | "gain" | "buy";
+export type MoveRule =
+  | "slide-adjacent-empty"
+  | "place"
+  | "step"
+  | "jump-capture"
+  | "gain"
+  | "buy"
+  | "roll"
+  | "hold";
 /** Config for the `step` rule: move along owner-relative direction vectors. */
 export interface StepParams {
   /** [dx, dy] offsets from the piece's cell; dy is multiplied by facing when `forward`. */
@@ -113,6 +121,8 @@ export interface GameDefinition {
   supply?: Record<string, number>;
   cards?: Record<string, CardDef>;
   market?: MarketDef;
+  // Axis H — randomness. Seed for the deterministic PRNG (dice/shuffle). Same seed + commands => same states (B4).
+  rngSeed?: number;
 }
 
 export interface GameState {
@@ -131,6 +141,11 @@ export interface GameState {
   market?: string[];
   /** Index of the next card to draw from the deck. */
   deckPos?: number;
+  // Axis H / press-luck state.
+  /** Deterministic PRNG state; advanced on each random draw (dice roll). */
+  rng?: number;
+  /** Unbanked points accumulated this turn (press-your-luck). */
+  pending?: number;
 }
 
 export interface MoveCommand {
@@ -150,7 +165,13 @@ export interface BuyCommand {
   type: "buy";
   card: string;
 }
-export type Command = MoveCommand | PlaceCommand | GainCommand | BuyCommand;
+export interface RollCommand {
+  type: "roll";
+}
+export interface HoldCommand {
+  type: "hold";
+}
+export type Command = MoveCommand | PlaceCommand | GainCommand | BuyCommand | RollCommand | HoldCommand;
 
 export interface LegalMove {
   rule: MoveRule;

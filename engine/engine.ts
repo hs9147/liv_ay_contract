@@ -21,35 +21,54 @@ export function activePlayer(def: GameDefinition, state: GameState): string {
   return def.turn.order[state.turnIndex];
 }
 
+/** Deterministic PRNG (mulberry32) — advances an unsigned 32-bit state (B4). */
+function nextRng(s: number): number {
+  let t = (s + 0x6d2b79f5) >>> 0;
+  t = Math.imul(t ^ (t >>> 15), t | 1) >>> 0;
+  t = (t ^ (t + Math.imul(t ^ (t >>> 7), t | 61))) >>> 0;
+  return (t ^ (t >>> 14)) >>> 0;
+}
+
+function usesThreshold(def: GameDefinition): boolean {
+  return def.winConditions.some(
+    (wc) => wc.primitive === "threshold" || (wc.of ?? []).some((s) => s.primitive === "threshold"),
+  );
+}
+
 export function createInitialState(def: GameDefinition): GameState {
   const pieces: Record<string, string | null> = {};
   for (const p of def.pieces ?? []) pieces[p.id] = p.node ?? null;
-  const base: GameState = { status: "playing", winner: null, turnIndex: 0, pieces };
-  if (!def.resourceTypes) return base;
+  const state: GameState = { status: "playing", winner: null, turnIndex: 0, pieces };
 
-  const resources: Record<string, Record<string, number>> = {};
-  const bonuses: Record<string, Record<string, number>> = {};
-  const points: Record<string, number> = {};
-  for (const player of def.players) {
-    resources[player] = {};
-    bonuses[player] = {};
-    for (const r of def.resourceTypes) {
-      resources[player][r] = 0;
-      bonuses[player][r] = 0;
-    }
-    points[player] = 0;
+  if (def.resourceTypes || usesThreshold(def)) {
+    const points: Record<string, number> = {};
+    for (const player of def.players) points[player] = 0;
+    state.points = points;
   }
-  const size = def.market?.size ?? 0;
-  const deck = def.market?.deck ?? [];
-  return {
-    ...base,
-    resources,
-    bonuses,
-    points,
-    supply: { ...(def.supply ?? {}) },
-    market: deck.slice(0, size),
-    deckPos: size,
-  };
+  if (def.resourceTypes) {
+    const resources: Record<string, Record<string, number>> = {};
+    const bonuses: Record<string, Record<string, number>> = {};
+    for (const player of def.players) {
+      resources[player] = {};
+      bonuses[player] = {};
+      for (const r of def.resourceTypes) {
+        resources[player][r] = 0;
+        bonuses[player][r] = 0;
+      }
+    }
+    const size = def.market?.size ?? 0;
+    const deck = def.market?.deck ?? [];
+    state.resources = resources;
+    state.bonuses = bonuses;
+    state.supply = { ...(def.supply ?? {}) };
+    state.market = deck.slice(0, size);
+    state.deckPos = size;
+  }
+  if (def.rngSeed !== undefined) {
+    state.rng = def.rngSeed;
+    state.pending = 0;
+  }
+  return state;
 }
 
 export function legalMoves(def: GameDefinition, state: GameState): LegalMove[] {
@@ -94,6 +113,10 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
       for (const card of state.market ?? []) {
         if (canAfford(def, state, player, card)) out.push({ rule: "buy", card });
       }
+    } else if (mv.rule === "roll") {
+      out.push({ rule: "roll" });
+    } else if (mv.rule === "hold") {
+      out.push({ rule: "hold" });
     } else if (mv.rule === "step" && mv.params && board) {
       const { vectors, forward, target, capture, range } = mv.params;
       const f = forward ? facing(def, player) : 1;
@@ -302,6 +325,26 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
       deckPos++;
     }
     return advance({ supply, resources, points, bonuses, market, deckPos });
+  }
+
+  if (cmd.type === "roll") {
+    if (!legalMovesFor(def, state, mover).some((m) => m.rule === "roll")) throw new EngineError("ILLEGAL_MOVE");
+    const rng = nextRng(state.rng ?? def.rngSeed ?? 0);
+    const die = (rng % 6) + 1;
+    if (die === 1) return advance({ rng, pending: 0 }); // bust: lose the turn's pending, pass
+    // otherwise the same player keeps the turn (press-your-luck): do not advance.
+    return evaluateWin(
+      def,
+      { ...state, status: "playing", winner: null, rng, pending: (state.pending ?? 0) + die },
+      mover,
+    );
+  }
+
+  if (cmd.type === "hold") {
+    if (!legalMovesFor(def, state, mover).some((m) => m.rule === "hold")) throw new EngineError("ILLEGAL_MOVE");
+    const points = { ...state.points };
+    points[mover] = (points[mover] ?? 0) + (state.pending ?? 0);
+    return advance({ points, pending: 0 });
   }
 
   throw new EngineError("UNKNOWN_COMMAND");

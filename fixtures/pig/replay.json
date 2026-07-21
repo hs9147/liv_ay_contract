@@ -1,0 +1,16 @@
+{
+  "game": "pig",
+  "note": "Golden Replay (rngSeed 42). A rolls a 1 and busts (turn passes, nothing banked). B rolls 2 then 4 (accumulating to 6 across two rolls of the same turn), then holds to bank 6 and reach the threshold. Die values come from the deterministic PRNG; the same seed reproduces them exactly.",
+  "commands": [
+    { "type": "roll" },
+    { "type": "roll" },
+    { "type": "roll" },
+    { "type": "hold" }
+  ],
+  "snapshots": [
+    { "status": "playing", "winner": null, "turnIndex": 1, "pieces": {}, "points": { "A": 0, "B": 0 }, "rng": 2581720956, "pending": 0 },
+    { "status": "playing", "winner": null, "turnIndex": 1, "pieces": {}, "points": { "A": 0, "B": 0 }, "rng": 1063514341, "pending": 2 },
+    { "status": "playing", "winner": null, "turnIndex": 1, "pieces": {}, "points": { "A": 0, "B": 0 }, "rng": 882327927, "pending": 6 },
+    { "status": "ended", "winner": "B", "turnIndex": 0, "pieces": {}, "points": { "A": 0, "B": 6 }, "rng": 882327927, "pending": 0 }
+  ]
+}

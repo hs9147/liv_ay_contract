@@ -36,7 +36,7 @@
 | **E** | **Actions / Moves** (행동) | 어떤 동사를 쓸 수 있나? | Action Engine | `moves` | ✅ 6종(slide·place·step·jump·gain·buy) |
 | **F** | **Resolution / Rules** (해결) | 행동의 효과·합법성·연쇄는? | Rule Engine | `moves[].rule`·`winConditions[].of`·`royal` | ✅ 조합기(all)·check·isThreatened |
 | **G** | **Information** (정보) | 무엇이 누구에게 보이나? | State + UI Engine | (`visibility` 예정) | ✅ 완전정보만 |
-| **H** | **Randomness** (무작위) | 운은 어디서 개입하나? | Seeded RNG | (`rng` 예정) | ✅ 무작위 없음 |
+| **H** | **Randomness** (무작위) | 운은 어디서 개입하나? | Seeded RNG | `rngSeed`·상태 `rng` | ✅ 없음·시드 주사위 |
 | **I** | **Economy / Resources** (경제) | 축적·소모·전환되는 자원은? | Resource Engine | `resourceTypes`·`supply`·`cards`·`market` | ✅ 자원·카드시장·엔진빌딩 |
 | **J** | **Scoring / Victory** (종료) | 언제 누가 이기나? | Rule Engine(승리 프리미티브) | `winConditions` | ✅ 7 프리미티브(…·checkmate·threshold) |
 | **K** | **Players / Interaction** (플레이어) | 몇 명이 어떻게 얽히나? | Session | `players`·`turn.order` | ✅ 2인 경쟁 |
@@ -87,6 +87,7 @@
 | 옵션 | 설명 | 커버리지 |
 |------|------|:------:|
 | `sequential` | 순차 1인 1턴 | ✅ |
+| turn continuation(연장) | 특정 행동 후 같은 플레이어 유지(프레스-럭 roll) | ✅ |
 | `round` | 라운드 단위 반복 | ✅(구조), 🔶(페이즈) |
 | `phase` | 턴 내 페이즈·`allowedActions` | 🔶 |
 | `actionPoint` | 행동점 배분 | 🔶 |
@@ -108,6 +109,7 @@
 | `jump-capture`(점프) | 인접 적을 뛰어넘어 제거(체커형) | Capture | ✅ |
 | `gain` | 공급처에서 자원 토큰 획득 | Economy | ✅ |
 | `buy` | 시장 카드 구매(비용−보너스 지불) | Economy | ✅ |
+| `roll` / `hold` | 시드 주사위 굴림(프레스-럭) / 뱅킹 | Dice/Press-luck | ✅ |
 | `draw/play/discard` | 손패 카드 조작(덱→손→버림) | Hand Mgmt | 🔶 |
 | `spend/convert` | 자원 소모·전환 | Economy | 🔶 |
 | `draft/pick` | 드래프트 | Drafting | 🟣 |
@@ -143,7 +145,7 @@
 | 옵션 | 커버리지 |
 |------|:------:|
 | none | ✅ |
-| seeded dice | 🔶 |
+| seeded dice | ✅ |
 | seeded shuffle/draw | 🔶 |
 | random setup | ⏸ |
 
@@ -239,6 +241,7 @@ Game = ⟨ A:board, B:pieces, C:setup, D:flow, E:actionSet,
 | **미니 체크메이트** (v1 ✅) | squareGrid | sequential | step(슬라이딩·기물별)·capture | perfect | none | none | **checkmate = all(isThreatened, noLegalMoves)** |
 | 체스(정식) | squareGrid | sequential | +캐슬링·앙파상·프로모션 | perfect | none | none | checkmate |
 | **스플렌더(미니)** (v1 ✅) | none | sequential | gain·buy | perfect | none | resource·market·engine-building | threshold(n pts) |
+| **피그** (v1 ✅) | none | 연장 | roll·hold | perfect | seeded dice | 점수 뱅킹 | threshold(n pts) |
 | 아발론 | none | round·vote | vote | hidden roles | none | none | objective(팀) |
 
 > **틱택토 ↔ 오목이 이 표의 핵심 증명이다:** 둘의 차이는 `A.width/height`와 `J.line-of-N`의 `n`이라는 **데이터 두 값**뿐 — 엔진은 한 줄도 다르지 않다(`fixtures/tic-tac-toe`·`fixtures/gomoku`, 실제 픽스처로 검증됨). 게임의 차이는 **축의 선택 벡터**로 남김없이 표현되고, 엔진 로드맵은 "체스를 만든다"가 아니라 **이 표의 셀(capture·threshold …)을 프리미티브로 채운다**로 재정의된다. 셀이 채워지면 그 셀을 쓰는 모든 게임이 *데이터로 저절로* 가능해진다.
@@ -275,6 +278,6 @@ Game = ⟨ A:board, B:pieces, C:setup, D:flow, E:actionSet,
 
 **Tier 1 능력 셀은 사실상 소진.** 다음은 두 갈래다:
 - **축 L(특수 규칙) 하위 메커니즘** — 정식 체스/장기·체커 정제는 §2.L의 로드맵대로 `transform-kind`→`history/flags`→`compound-move`→`screen/zone`→`mandatory/continue` 순으로 채운다. **게임이 아니라 하위 메커니즘을 구현**하고 특수 규칙은 데이터로 조립.
-- **상위 Tier** — **Tier 2 착수됨**: `I.자원`·`E.gain/buy`·시장·엔진빌딩·`J.threshold` = 축소판 스플렌더(개방정보·결정론). 잔여 Tier 2 = `B.손패 카드/덱`·`H.시드 셔플`·`D.round/phase`(도미니언). **Tier 3**(`G.은닉정보`·`E.vote` — 아발론).
+- **상위 Tier** — **Tier 2 진행 중**: `I.자원`·`E.gain/buy`·시장·엔진빌딩(스플렌더 미니) + `H.시드 주사위`·`E.roll/hold`·`D.턴 연장`(피그). 시드 RNG는 이제 모든 무작위의 토대 — 잔여 Tier 2 = `H.시드 셔플`(피그의 RNG 재사용) + `B.손패 카드/덱`·`D.round/phase`(도미니언). **Tier 3**(`G.은닉정보`·`E.vote` — 아발론).
 
 각 셀 = Golden Replay 픽스처. 30개 픽스처 목표는 "게임 N개"가 아니라 **"셀 커버리지 × 대표 시퀀스"** 로 달성한다.

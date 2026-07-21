@@ -90,8 +90,8 @@
         "properties": {
           "id": { "type": "string" },
           "rule": {
-            "enum": ["slide-adjacent-empty", "place", "step", "jump-capture", "gain", "buy"],
-            "description": "Element axis E. Board: slide-adjacent-empty, place, step (params), jump-capture. Economy (Tier 2): gain (take a resource token from supply), buy (purchase a market card with resources, minus permanent bonuses)."
+            "enum": ["slide-adjacent-empty", "place", "step", "jump-capture", "gain", "buy", "roll", "hold"],
+            "description": "Element axis E. Board: slide-adjacent-empty, place, step (params), jump-capture. Economy: gain, buy. Press-luck: roll (draw a die from the seeded PRNG; a 1 busts and passes the turn, else accumulate and keep rolling), hold (bank the turn's pending points and pass)."
           },
           "kind": { "type": "string", "description": "Restrict this rule to pieces of one kind (typed movement). Omit to apply to all of the mover's pieces." },
           "params": {
@@ -193,6 +193,11 @@
         "deck": { "type": "array", "items": { "type": "string" } }
       },
       "description": "Face-up market: the first `size` of `deck` start face-up; the rest refill on purchase."
+    },
+    "rngSeed": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Element axis H. Seed for the deterministic PRNG (dice/shuffle). Same seed + commands => same states (B4)."
     }
   }
 }

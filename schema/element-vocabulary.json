@@ -40,7 +40,8 @@
         { "id": "bid", "coverage": "deferred" },
         { "id": "vote", "coverage": "deferred" },
         { "id": "trade", "coverage": "deferred" },
-        { "id": "roll", "coverage": "deferred" },
+        { "id": "roll", "coverage": "supported" },
+        { "id": "hold", "coverage": "supported" },
         { "id": "pass", "coverage": "deferred" }
       ]
     },
@@ -103,7 +104,7 @@
       "slot": null,
       "options": [
         { "id": "none", "coverage": "supported" },
-        { "id": "seededDice", "coverage": "deferred" },
+        { "id": "seededDice", "coverage": "supported" },
         { "id": "seededShuffle", "coverage": "deferred" },
         { "id": "randomSetup", "coverage": "deferred" }
       ]
