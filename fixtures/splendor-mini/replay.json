@@ -1,0 +1,14 @@
+{
+  "game": "splendor-mini",
+  "note": "Golden Replay. A takes a red token, B takes green, then A buys c3 (cost r:1, worth 2 points) and reaches the 2-point threshold. Buying c3 pays 1 red back to the supply, grants a permanent red bonus, and refills the market from the deck (c1).",
+  "commands": [
+    { "type": "gain", "resource": "r" },
+    { "type": "gain", "resource": "g" },
+    { "type": "buy", "card": "c3" }
+  ],
+  "snapshots": [
+    { "status": "playing", "winner": null, "turnIndex": 1, "pieces": {}, "resources": { "A": { "r": 1, "g": 0 }, "B": { "r": 0, "g": 0 } }, "bonuses": { "A": { "r": 0, "g": 0 }, "B": { "r": 0, "g": 0 } }, "points": { "A": 0, "B": 0 }, "supply": { "r": 3, "g": 4 }, "market": ["c3", "c4"], "deckPos": 2 },
+    { "status": "playing", "winner": null, "turnIndex": 0, "pieces": {}, "resources": { "A": { "r": 1, "g": 0 }, "B": { "r": 0, "g": 1 } }, "bonuses": { "A": { "r": 0, "g": 0 }, "B": { "r": 0, "g": 0 } }, "points": { "A": 0, "B": 0 }, "supply": { "r": 3, "g": 3 }, "market": ["c3", "c4"], "deckPos": 2 },
+    { "status": "ended", "winner": "A", "turnIndex": 1, "pieces": {}, "resources": { "A": { "r": 0, "g": 0 }, "B": { "r": 0, "g": 1 } }, "bonuses": { "A": { "r": 1, "g": 0 }, "B": { "r": 0, "g": 0 } }, "points": { "A": 2, "B": 0 }, "supply": { "r": 4, "g": 3 }, "market": ["c4", "c1"], "deckPos": 3 }
+  ]
+}

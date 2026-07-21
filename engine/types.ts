@@ -29,7 +29,7 @@ export interface PieceDef {
 }
 
 // Axis E — Actions / Moves. One entry per active move rule.
-export type MoveRule = "slide-adjacent-empty" | "place" | "step" | "jump-capture";
+export type MoveRule = "slide-adjacent-empty" | "place" | "step" | "jump-capture" | "gain" | "buy";
 /** Config for the `step` rule: move along owner-relative direction vectors. */
 export interface StepParams {
   /** [dx, dy] offsets from the piece's cell; dy is multiplied by facing when `forward`. */
@@ -50,6 +50,19 @@ export interface MoveDef {
   params?: StepParams;
 }
 
+// Axis B/I — Tier 2 economy: purchasable cards and a shared market over a deck.
+export interface CardDef {
+  cost: Record<string, number>;
+  points: number;
+  /** Permanent resource discount granted on purchase (engine-building). */
+  bonus?: string;
+}
+export interface MarketDef {
+  /** Face-up cards; the first `size` of `deck` start face-up, the rest form the draw pile. */
+  size: number;
+  deck: string[];
+}
+
 // Axis J — Scoring / Victory, as combinations of general primitives (B2).
 export type WinPrimitive =
   | "noLegalMoves"
@@ -57,6 +70,7 @@ export type WinPrimitive =
   | "elimination"
   | "raceToGoal"
   | "isThreatened"
+  | "threshold"
   | "all";
 /** A leaf primitive within an `all` combinator, optionally negated. */
 export interface SubCondition {
@@ -84,14 +98,21 @@ export interface GameDefinition {
   schemaVersion: string;
   id: string;
   metadata: { name: LocalizedText } & Record<string, unknown>;
-  board: BoardDef;
+  /** Board games only. Omit for economy games. */
+  board?: BoardDef;
   players: string[];
   turn: TurnDef;
-  pieces: PieceDef[];
+  /** Board pieces; [] (or omitted) for economy games. */
+  pieces?: PieceDef[];
   moves: MoveDef[];
   winConditions: WinConditionDef[];
   /** Declares a royal piece kind whose safety constrains movement (chess/janggi check). Omit for games without check. */
   royal?: { kind: string };
+  // Axis I — economy (Tier 2). Present together for card-market games.
+  resourceTypes?: string[];
+  supply?: Record<string, number>;
+  cards?: Record<string, CardDef>;
+  market?: MarketDef;
 }
 
 export interface GameState {
@@ -101,6 +122,15 @@ export interface GameState {
   turnIndex: number;
   /** pieceId -> current board node, or null when the piece is in reserve. */
   pieces: Record<string, string | null>;
+  // Tier 2 economy state (present only for economy games).
+  resources?: Record<string, Record<string, number>>;
+  bonuses?: Record<string, Record<string, number>>;
+  points?: Record<string, number>;
+  supply?: Record<string, number>;
+  /** Face-up market cards. */
+  market?: string[];
+  /** Index of the next card to draw from the deck. */
+  deckPos?: number;
 }
 
 export interface MoveCommand {
@@ -112,13 +142,25 @@ export interface PlaceCommand {
   type: "place";
   to: string;
 }
-export type Command = MoveCommand | PlaceCommand;
+export interface GainCommand {
+  type: "gain";
+  resource: string;
+}
+export interface BuyCommand {
+  type: "buy";
+  card: string;
+}
+export type Command = MoveCommand | PlaceCommand | GainCommand | BuyCommand;
 
 export interface LegalMove {
   rule: MoveRule;
   /** Present for moves that reposition a specific on-board piece. */
   piece?: string;
-  to: string;
+  to?: string;
   /** Piece id removed as a result (capture); absent for non-capturing moves. */
   captures?: string;
+  /** Present for gain moves (resource taken). */
+  resource?: string;
+  /** Present for buy moves (card purchased). */
+  card?: string;
 }

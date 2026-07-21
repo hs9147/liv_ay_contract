@@ -39,18 +39,20 @@ const KING: [number, number][] = [
 ];
 
 export function buildBoard(def: GameDefinition): Board {
-  if (def.board.type === "nodeGraph") {
-    const nodes = def.board.nodes;
+  const board = def.board;
+  if (!board) throw new Error("buildBoard called on a game without a board");
+  if (board.type === "nodeGraph") {
+    const nodes = board.nodes;
     const adj = new Map<string, string[]>();
     for (const n of nodes) adj.set(n, []);
-    for (const [a, b] of def.board.edges) {
+    for (const [a, b] of board.edges) {
       adj.get(a)?.push(b);
       adj.get(b)?.push(a);
     }
     return { nodes, adjacent: (n) => adj.get(n) ?? [], coordOf: () => null, nodeAt: () => null };
   }
 
-  const { width, height, adjacency } = def.board;
+  const { width, height, adjacency } = board;
   const nodes: string[] = [];
   const coord = new Map<string, [number, number]>();
   for (let y = 0; y < height; y++) {
@@ -84,6 +86,6 @@ export function cellId(x: number, y: number): string {
 
 export function ownerMap(def: GameDefinition): Record<string, string> {
   const m: Record<string, string> = {};
-  for (const p of def.pieces) m[p.id] = p.owner;
+  for (const p of def.pieces ?? []) m[p.id] = p.owner;
   return m;
 }

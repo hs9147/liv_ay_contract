@@ -26,7 +26,7 @@ const LINE_DIRECTIONS: [number, number][] = [
  * coordinate-less board it is vacuously false.
  */
 export function lineOfN(def: GameDefinition, state: GameState, player: string, n: number): boolean {
-  if (n <= 0) return false;
+  if (n <= 0 || !def.board) return false;
   const board = buildBoard(def);
   const owner = ownerMap(def);
   const own = new Set<string>();
@@ -59,7 +59,7 @@ function key(x: number, y: number): string {
 
 /** True when every piece not owned by `player` is off-board. Powers last-standing victory (breakthrough, chess loss-of-all). */
 export function elimination(def: GameDefinition, state: GameState, player: string): boolean {
-  return def.pieces.filter((p) => p.owner !== player).every((p) => state.pieces[p.id] == null);
+  return (def.pieces ?? []).filter((p) => p.owner !== player).every((p) => state.pieces[p.id] == null);
 }
 
 /**
@@ -70,7 +70,7 @@ export function elimination(def: GameDefinition, state: GameState, player: strin
 export function isThreatened(def: GameDefinition, state: GameState, player: string): boolean {
   if (!def.royal) return false;
   const royalIds = new Set(
-    def.pieces.filter((p) => p.owner === player && p.kind === def.royal!.kind).map((p) => p.id),
+    (def.pieces ?? []).filter((p) => p.owner === player && p.kind === def.royal!.kind).map((p) => p.id),
   );
   if (royalIds.size === 0) return false;
   for (const enemy of def.turn.order) {
@@ -88,7 +88,7 @@ export function isThreatened(def: GameDefinition, state: GameState, player: stri
  * (breakthrough, and race games generally). Requires a squareGrid.
  */
 export function raceToGoal(def: GameDefinition, state: GameState, player: string): boolean {
-  if (def.board.type !== "squareGrid") return false;
+  if (!def.board || def.board.type !== "squareGrid") return false;
   const goalY = facing(def, player) > 0 ? def.board.height - 1 : 0;
   const board = buildBoard(def);
   const owner = ownerMap(def);

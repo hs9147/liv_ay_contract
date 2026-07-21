@@ -33,14 +33,14 @@
 | **B** | **Components / Pieces** (구성물) | 무엇을 움직이나? 속성은? | Piece Engine | `pieces` | ✅ 부분 |
 | **C** | **Setup** (초기 배치) | 시작 상태는 어떻게 만들어지나? | Loader | `pieces[].node`(+`setup` 예정) | ✅ 고정배치 |
 | **D** | **Turn / Flow** (진행) | 누가 언제 행동하나? | Turn Engine | `turn` | ✅ 부분 |
-| **E** | **Actions / Moves** (행동) | 어떤 동사를 쓸 수 있나? | Action Engine | `moves` | ✅ 3종(slide·place·step) |
+| **E** | **Actions / Moves** (행동) | 어떤 동사를 쓸 수 있나? | Action Engine | `moves` | ✅ 6종(slide·place·step·jump·gain·buy) |
 | **F** | **Resolution / Rules** (해결) | 행동의 효과·합법성·연쇄는? | Rule Engine | `moves[].rule`·`winConditions[].of`·`royal` | ✅ 조합기(all)·check·isThreatened |
 | **G** | **Information** (정보) | 무엇이 누구에게 보이나? | State + UI Engine | (`visibility` 예정) | ✅ 완전정보만 |
 | **H** | **Randomness** (무작위) | 운은 어디서 개입하나? | Seeded RNG | (`rng` 예정) | ✅ 무작위 없음 |
-| **I** | **Economy / Resources** (경제) | 축적·소모·전환되는 자원은? | Resource Engine | (`resources` 예정) | ⏸ |
-| **J** | **Scoring / Victory** (종료) | 언제 누가 이기나? | Rule Engine(승리 프리미티브) | `winConditions` | ✅ 4 프리미티브(noLegalMoves·lineOfN·elimination·raceToGoal) |
+| **I** | **Economy / Resources** (경제) | 축적·소모·전환되는 자원은? | Resource Engine | `resourceTypes`·`supply`·`cards`·`market` | ✅ 자원·카드시장·엔진빌딩 |
+| **J** | **Scoring / Victory** (종료) | 언제 누가 이기나? | Rule Engine(승리 프리미티브) | `winConditions` | ✅ 7 프리미티브(…·checkmate·threshold) |
 | **K** | **Players / Interaction** (플레이어) | 몇 명이 어떻게 얽히나? | Session | `players`·`turn.order` | ✅ 2인 경쟁 |
-| **L** | **Exceptions / Special Rules** (특수 규칙) | 예외는 어떻게 일반화하나? | Rule Engine(F 심화) | (`state`·`triggers` 예정) | ⏸ (개념화 완료) |
+| **L** | **Exceptions / Special Rules** (특수 규칙) | 예외는 어떻게 일반화하나? | Rule Engine(F 심화) | (`state`·`triggers` 예정) | ⏸ **잠정(정의 보류)** |
 
 > **직교성 주의:** 완벽한 직교는 이상이다. 실제로 E(액션)와 F(해결), I(경제)와 J(득점)는 결합이 잦다. 축은 *설계·에디터·커버리지 관리의 단위*이지 물리적 독립성 주장이 아니다.
 
@@ -106,8 +106,10 @@
 | capture(치환) | 적 칸으로 이동해 제거(체스·장기형) | Capture | ✅(step `capture:replace`) |
 | `step` 슬라이딩(range>1) | 방향으로 미끄러져 이동, 첫 장애물서 정지(룩·비숍·차·포) | Movement | ✅ |
 | `jump-capture`(점프) | 인접 적을 뛰어넘어 제거(체커형) | Capture | ✅ |
-| `draw/play/discard` | 카드 조작 | Hand Mgmt | 🔶 |
-| `gain/spend/convert` | 자원 조작 | Economy | 🔶 |
+| `gain` | 공급처에서 자원 토큰 획득 | Economy | ✅ |
+| `buy` | 시장 카드 구매(비용−보너스 지불) | Economy | ✅ |
+| `draw/play/discard` | 손패 카드 조작(덱→손→버림) | Hand Mgmt | 🔶 |
+| `spend/convert` | 자원 소모·전환 | Economy | 🔶 |
 | `draft/pick` | 드래프트 | Drafting | 🟣 |
 | `bid/auction` | 경매 | Auction | 🟣 |
 | `vote` | 투표 | Voting | 🟣 |
@@ -151,9 +153,9 @@
 | 옵션 | 레퍼런스 | 커버리지 |
 |------|----------|:------:|
 | none | 추상 전략 | ✅ |
-| resource tracks | 워커플레이스먼트 | 🔶 |
-| currency | 구매·시장 | 🔶 |
-| engine-building/production | 도미니언·스플렌더 | 🔶 |
+| resource tracks | 자원 토큰 축적(gain) | ✅ |
+| currency / market | 카드 시장 구매(buy, 덱 리필) | ✅ |
+| engine-building | 구매 카드의 영구 보너스가 이후 비용 할인 | ✅ |
 | conversion chains | 생산 사슬 | 🟣 |
 | market/stock | 시장 변동 | ⏸ |
 
@@ -164,11 +166,11 @@
 | line-of-N(정렬) | `LineOfN(subject, n)` → 승 (틱택토 n=3, 오목 n=5) | ✅ |
 | elimination/last-standing | `Elimination(subject)` → 상대 말 전멸 시 승 | ✅ |
 | race-to-goal | `RaceToGoal(subject)` → 상대 진영 끝단 도달 시 승 (브레이크스루) | ✅ |
-| threshold(점수/자원) | `Resource(p, vp) >= 15` | 🔶 |
 | objective/set-collection | `HasSet(p, ...)` | 🟣 |
 | territory/majority | `Majority(p, area)` | ⏸ |
 | checkmate(장군+외통) | `all(isThreatened(king), noLegalMoves)` → 패 (체스·장기) | ✅ |
 | stalemate(교착 무승부) | `all(not isThreatened, noLegalMoves)` → 무 | ✅ |
+| threshold(점수/자원) | `Threshold(subject, n)` → 점수 n 도달 시 승 (스플렌더) | ✅ |
 | timed/most-at-end | 라운드 종료 시 최다 | 🔶 |
 | cooperative(대게임) | `AllObjectivesMet()` | 🟣 |
 
@@ -183,6 +185,8 @@
 | hotseat / AI(휴리스틱) / network | ✅(hotseat), 🟣(AI), ⏸(network) |
 
 ### L. Exceptions / Special Rules — 특수 규칙 (조합으로 분해)
+
+> **지위: 잠정 — 정의 보류.** 아래는 방향을 잡기 위한 개념화이며 **확정 스키마가 아니다.** 특수 규칙은 향후 더 많은 실례(장기·샹치·쇼기·정식 체커 등)를 학습한 뒤 하위 차원·옵션을 확정한다. 그때까지 이 축은 구현하지 않고, 새 실례가 추가될 때마다 개념을 지속 검토한다.
 
 **핵심 명제: "특수 규칙"은 특수하지 않다.** 캐슬링·앙파상·프로모션·킹 승격·포(cannon)·강제 포획·연속 점프는 통짜 규칙이 아니라 **소수의 범용 하위 메커니즘의 조합**이다. 이들을 게임별 규칙으로 엔진에 넣으면 곧 위장된 `ChessManager`(B2 위반)다. 그래서 이 축은 *옵션 목록*이 아니라 **하위 차원(sub-dimension)의 매트릭스**로 잡는다. 이는 boardgame-runtime-final §3.1의 **Trigger→Condition→Action** 규칙 엔진을 예외 케이스에 적용한 것 + **기물 상태(State/History)** 를 명시화한 것 — 즉 **축 L = 축 F의 완전 실현**이지 새 마법이 아니다.
 
@@ -234,7 +238,7 @@ Game = ⟨ A:board, B:pieces, C:setup, D:flow, E:actionSet,
 | **체커(미니)** (v1 ✅) | squareGrid | sequential | step·jump-capture | perfect | none | none | elimination / noLegalMoves |
 | **미니 체크메이트** (v1 ✅) | squareGrid | sequential | step(슬라이딩·기물별)·capture | perfect | none | none | **checkmate = all(isThreatened, noLegalMoves)** |
 | 체스(정식) | squareGrid | sequential | +캐슬링·앙파상·프로모션 | perfect | none | none | checkmate |
-| 스플렌더 | none | round | draft·gain·convert | hidden hand | seeded draw | engine-building | threshold(15 pts) |
+| **스플렌더(미니)** (v1 ✅) | none | sequential | gain·buy | perfect | none | resource·market·engine-building | threshold(n pts) |
 | 아발론 | none | round·vote | vote | hidden roles | none | none | objective(팀) |
 
 > **틱택토 ↔ 오목이 이 표의 핵심 증명이다:** 둘의 차이는 `A.width/height`와 `J.line-of-N`의 `n`이라는 **데이터 두 값**뿐 — 엔진은 한 줄도 다르지 않다(`fixtures/tic-tac-toe`·`fixtures/gomoku`, 실제 픽스처로 검증됨). 게임의 차이는 **축의 선택 벡터**로 남김없이 표현되고, 엔진 로드맵은 "체스를 만든다"가 아니라 **이 표의 셀(capture·threshold …)을 프리미티브로 채운다**로 재정의된다. 셀이 채워지면 그 셀을 쓰는 모든 게임이 *데이터로 저절로* 가능해진다.
@@ -271,6 +275,6 @@ Game = ⟨ A:board, B:pieces, C:setup, D:flow, E:actionSet,
 
 **Tier 1 능력 셀은 사실상 소진.** 다음은 두 갈래다:
 - **축 L(특수 규칙) 하위 메커니즘** — 정식 체스/장기·체커 정제는 §2.L의 로드맵대로 `transform-kind`→`history/flags`→`compound-move`→`screen/zone`→`mandatory/continue` 순으로 채운다. **게임이 아니라 하위 메커니즘을 구현**하고 특수 규칙은 데이터로 조립.
-- **상위 Tier** — **Tier 2**(`D.round/phase`·`B.카드/덱`·`I.자원` — 스플렌더·도미니언), **Tier 3**(`G.은닉정보`·`E.vote` — 아발론).
+- **상위 Tier** — **Tier 2 착수됨**: `I.자원`·`E.gain/buy`·시장·엔진빌딩·`J.threshold` = 축소판 스플렌더(개방정보·결정론). 잔여 Tier 2 = `B.손패 카드/덱`·`H.시드 셔플`·`D.round/phase`(도미니언). **Tier 3**(`G.은닉정보`·`E.vote` — 아발론).
 
 각 셀 = Golden Replay 픽스처. 30개 픽스처 목표는 "게임 N개"가 아니라 **"셀 커버리지 × 대표 시퀀스"** 로 달성한다.

@@ -9,9 +9,9 @@ describe("Game Definition schema", () => {
     expect(valid).toBe(true);
   });
 
-  it("rejects a definition missing the board", () => {
-    const { board, ...noBoard } = definition as Record<string, unknown>;
-    expect(validateDefinition(noBoard).valid).toBe(false);
+  it("rejects a definition missing winConditions (a required field)", () => {
+    const { winConditions, ...noWin } = definition as Record<string, unknown>;
+    expect(validateDefinition(noWin).valid).toBe(false);
   });
 
   it("rejects an unsupported schemaVersion major", () => {

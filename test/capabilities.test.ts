@@ -13,7 +13,7 @@ describe("Loader capability gate", () => {
   });
 
   it("rejects a deferred board option with a readable reason", () => {
-    const def = { ...gonu, board: { ...gonu.board, type: "hex" as never } };
+    const def = { ...gonu, board: { type: "hex", nodes: ["a"], edges: [] } } as unknown as GameDefinition;
     const issues = checkCapabilities(def);
     expect(issues).toEqual([{ axis: "Space / Board", value: "hex", reason: "deferred" }]);
     expect(() => assertSupported(def)).toThrow(/not yet executable/);

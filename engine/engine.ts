@@ -23,8 +23,33 @@ export function activePlayer(def: GameDefinition, state: GameState): string {
 
 export function createInitialState(def: GameDefinition): GameState {
   const pieces: Record<string, string | null> = {};
-  for (const p of def.pieces) pieces[p.id] = p.node ?? null;
-  return { status: "playing", winner: null, turnIndex: 0, pieces };
+  for (const p of def.pieces ?? []) pieces[p.id] = p.node ?? null;
+  const base: GameState = { status: "playing", winner: null, turnIndex: 0, pieces };
+  if (!def.resourceTypes) return base;
+
+  const resources: Record<string, Record<string, number>> = {};
+  const bonuses: Record<string, Record<string, number>> = {};
+  const points: Record<string, number> = {};
+  for (const player of def.players) {
+    resources[player] = {};
+    bonuses[player] = {};
+    for (const r of def.resourceTypes) {
+      resources[player][r] = 0;
+      bonuses[player][r] = 0;
+    }
+    points[player] = 0;
+  }
+  const size = def.market?.size ?? 0;
+  const deck = def.market?.deck ?? [];
+  return {
+    ...base,
+    resources,
+    bonuses,
+    points,
+    supply: { ...(def.supply ?? {}) },
+    market: deck.slice(0, size),
+    deckPos: size,
+  };
 }
 
 export function legalMoves(def: GameDefinition, state: GameState): LegalMove[] {
@@ -38,7 +63,8 @@ export function legalMoves(def: GameDefinition, state: GameState): LegalMove[] {
  */
 export function pseudoMovesFor(def: GameDefinition, state: GameState, player: string): LegalMove[] {
   if (state.status !== "playing") return [];
-  const board = buildBoard(def);
+  const board = def.board ? buildBoard(def) : null;
+  const pieces = def.pieces ?? [];
   const owner = ownerMap(def);
   const nodeToPiece = new Map<string, string>();
   for (const [id, node] of Object.entries(state.pieces)) if (node != null) nodeToPiece.set(node, id);
@@ -46,8 +72,8 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
   const out: LegalMove[] = [];
 
   for (const mv of def.moves) {
-    if (mv.rule === "slide-adjacent-empty") {
-      for (const p of def.pieces) {
+    if (mv.rule === "slide-adjacent-empty" && board) {
+      for (const p of pieces) {
         if (p.owner !== player) continue;
         const from = state.pieces[p.id];
         if (from == null) continue;
@@ -55,16 +81,24 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
           if (!occupied(to)) out.push({ rule: "slide-adjacent-empty", piece: p.id, to });
         }
       }
-    } else if (mv.rule === "place") {
-      const hasReserve = def.pieces.some((p) => p.owner === player && state.pieces[p.id] == null);
+    } else if (mv.rule === "place" && board) {
+      const hasReserve = pieces.some((p) => p.owner === player && state.pieces[p.id] == null);
       if (hasReserve) {
         for (const node of board.nodes) if (!occupied(node)) out.push({ rule: "place", to: node });
       }
-    } else if (mv.rule === "step" && mv.params) {
+    } else if (mv.rule === "gain") {
+      for (const r of def.resourceTypes ?? []) {
+        if ((state.supply?.[r] ?? 0) > 0) out.push({ rule: "gain", resource: r });
+      }
+    } else if (mv.rule === "buy") {
+      for (const card of state.market ?? []) {
+        if (canAfford(def, state, player, card)) out.push({ rule: "buy", card });
+      }
+    } else if (mv.rule === "step" && mv.params && board) {
       const { vectors, forward, target, capture, range } = mv.params;
       const f = forward ? facing(def, player) : 1;
       const reach = range ?? 1;
-      for (const p of def.pieces) {
+      for (const p of pieces) {
         if (p.owner !== player) continue;
         if (mv.kind && p.kind !== mv.kind) continue;
         const from = state.pieces[p.id];
@@ -91,10 +125,10 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
           }
         }
       }
-    } else if (mv.rule === "jump-capture" && mv.params) {
+    } else if (mv.rule === "jump-capture" && mv.params && board) {
       const { vectors, forward, capture } = mv.params;
       const f = forward ? facing(def, player) : 1;
-      for (const p of def.pieces) {
+      for (const p of pieces) {
         if (p.owner !== player) continue;
         if (mv.kind && p.kind !== mv.kind) continue;
         const from = state.pieces[p.id];
@@ -115,8 +149,27 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
       }
     }
   }
-  out.sort((a, b) => cmp(a.rule, b.rule) || cmp(a.piece ?? "", b.piece ?? "") || cmp(a.to, b.to));
+  out.sort(
+    (a, b) =>
+      cmp(a.rule, b.rule) ||
+      cmp(a.piece ?? "", b.piece ?? "") ||
+      cmp(a.to ?? "", b.to ?? "") ||
+      cmp(a.resource ?? "", b.resource ?? "") ||
+      cmp(a.card ?? "", b.card ?? ""),
+  );
   return out;
+}
+
+function canAfford(def: GameDefinition, state: GameState, player: string, cardId: string): boolean {
+  const card = def.cards?.[cardId];
+  if (!card) return false;
+  const res = state.resources?.[player] ?? {};
+  const bon = state.bonuses?.[player] ?? {};
+  for (const [gem, need] of Object.entries(card.cost)) {
+    const pay = Math.max(0, need - (bon[gem] ?? 0));
+    if ((res[gem] ?? 0) < pay) return false;
+  }
+  return true;
 }
 
 /** Moves a player may actually make. If a `royal` piece is declared, moves that leave it in check are removed. */
@@ -124,7 +177,7 @@ export function legalMovesFor(def: GameDefinition, state: GameState, player: str
   const moves = pseudoMovesFor(def, state, player);
   if (!def.royal) return moves;
   return moves.filter((m) => {
-    if (!m.piece) return true;
+    if (!m.piece || m.to == null) return true;
     const pieces = { ...state.pieces, [m.piece]: m.to };
     if (m.captures) pieces[m.captures] = null;
     return !isThreatened(def, { ...state, pieces }, player);
@@ -136,10 +189,14 @@ function cmp(a: string, b: string): number {
 }
 
 function lowestReserve(def: GameDefinition, state: GameState, player: string): string | undefined {
-  return def.pieces
+  return (def.pieces ?? [])
     .filter((p) => p.owner === player && state.pieces[p.id] == null)
     .map((p) => p.id)
     .sort(cmp)[0];
+}
+
+function cloneCounts(src?: Record<string, Record<string, number>>): Record<string, Record<string, number>> {
+  return Object.fromEntries(Object.entries(src ?? {}).map(([k, m]) => [k, { ...m }]));
 }
 
 function leafHolds(
@@ -154,6 +211,7 @@ function leafHolds(
   if (primitive === "elimination") return elimination(def, state, player);
   if (primitive === "raceToGoal") return raceToGoal(def, state, player);
   if (primitive === "isThreatened") return isThreatened(def, state, player);
+  if (primitive === "threshold") return (state.points?.[player] ?? 0) >= (params?.n ?? Infinity);
   return false;
 }
 
@@ -184,36 +242,69 @@ function evaluateWin(def: GameDefinition, state: GameState, lastMoved: string): 
 export function applyCommand(def: GameDefinition, state: GameState, cmd: Command): GameState {
   if (state.status !== "playing") throw new EngineError("GAME_ENDED");
   const mover = activePlayer(def, state);
-  let pieces: Record<string, string | null>;
+  const advance = (patch: Partial<GameState>): GameState =>
+    evaluateWin(
+      def,
+      { ...state, ...patch, status: "playing", winner: null, turnIndex: (state.turnIndex + 1) % def.turn.order.length },
+      mover,
+    );
 
   if (cmd.type === "move") {
-    const piece = def.pieces.find((p) => p.id === cmd.piece);
+    const piece = (def.pieces ?? []).find((p) => p.id === cmd.piece);
     if (!piece) throw new EngineError("UNKNOWN_PIECE");
     if (piece.owner !== mover) throw new EngineError("NOT_YOUR_PIECE");
     if (state.pieces[cmd.piece] == null) throw new EngineError("PIECE_IN_RESERVE");
-    const chosen = legalMovesFor(def, state, mover).find(
-      (m) => m.piece === cmd.piece && m.to === cmd.to,
-    );
+    const chosen = legalMovesFor(def, state, mover).find((m) => m.piece === cmd.piece && m.to === cmd.to);
     if (!chosen) throw new EngineError("ILLEGAL_MOVE");
-    pieces = { ...state.pieces, [cmd.piece]: cmd.to };
+    const pieces = { ...state.pieces, [cmd.piece]: cmd.to };
     if (chosen.captures) pieces[chosen.captures] = null;
-  } else if (cmd.type === "place") {
+    return advance({ pieces });
+  }
+
+  if (cmd.type === "place") {
     const legal = legalMovesFor(def, state, mover).some((m) => m.rule === "place" && m.to === cmd.to);
     if (!legal) throw new EngineError("ILLEGAL_MOVE");
     const reserve = lowestReserve(def, state, mover);
     if (!reserve) throw new EngineError("NO_RESERVE");
-    pieces = { ...state.pieces, [reserve]: cmd.to };
-  } else {
-    throw new EngineError("UNKNOWN_COMMAND");
+    return advance({ pieces: { ...state.pieces, [reserve]: cmd.to } });
   }
 
-  const next: GameState = {
-    status: "playing",
-    winner: null,
-    turnIndex: (state.turnIndex + 1) % def.turn.order.length,
-    pieces,
-  };
-  return evaluateWin(def, next, mover);
+  if (cmd.type === "gain") {
+    const legal = legalMovesFor(def, state, mover).some((m) => m.rule === "gain" && m.resource === cmd.resource);
+    if (!legal) throw new EngineError("ILLEGAL_MOVE");
+    const supply = { ...state.supply };
+    supply[cmd.resource] = (supply[cmd.resource] ?? 0) - 1;
+    const resources = cloneCounts(state.resources);
+    resources[mover][cmd.resource] = (resources[mover][cmd.resource] ?? 0) + 1;
+    return advance({ supply, resources });
+  }
+
+  if (cmd.type === "buy") {
+    const legal = legalMovesFor(def, state, mover).some((m) => m.rule === "buy" && m.card === cmd.card);
+    if (!legal) throw new EngineError("ILLEGAL_MOVE");
+    const card = def.cards![cmd.card];
+    const supply = { ...state.supply };
+    const resources = cloneCounts(state.resources);
+    for (const [gem, need] of Object.entries(card.cost)) {
+      const pay = Math.max(0, need - (state.bonuses?.[mover][gem] ?? 0));
+      resources[mover][gem] = (resources[mover][gem] ?? 0) - pay;
+      supply[gem] = (supply[gem] ?? 0) + pay;
+    }
+    const points = { ...state.points };
+    points[mover] = (points[mover] ?? 0) + card.points;
+    const bonuses = cloneCounts(state.bonuses);
+    if (card.bonus) bonuses[mover][card.bonus] = (bonuses[mover][card.bonus] ?? 0) + 1;
+    const market = (state.market ?? []).filter((c) => c !== cmd.card);
+    let deckPos = state.deckPos ?? 0;
+    const deck = def.market?.deck ?? [];
+    if (deckPos < deck.length) {
+      market.push(deck[deckPos]);
+      deckPos++;
+    }
+    return advance({ supply, resources, points, bonuses, market, deckPos });
+  }
+
+  throw new EngineError("UNKNOWN_COMMAND");
 }
 
 /** Replay a command sequence from the initial state — the basis of Golden Replay. */

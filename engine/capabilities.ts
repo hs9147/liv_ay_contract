@@ -24,7 +24,7 @@ function knownIds(axisKey: string): Set<string> {
 /** Values a Definition declares on each schema-backed axis. */
 function usedValues(def: GameDefinition): { axisKey: string; values: string[] }[] {
   return [
-    { axisKey: "board", values: [def.board.type] },
+    { axisKey: "board", values: def.board ? [def.board.type] : [] },
     { axisKey: "move", values: def.moves.map((m) => m.rule) },
     { axisKey: "winPrimitive", values: def.winConditions.map((w) => w.primitive) },
   ];

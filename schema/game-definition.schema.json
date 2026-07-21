@@ -5,7 +5,7 @@
   "description": "v1 Game Definition. The only contract between studio, backend, and runtime. Runtime executes this JSON; game rules are declared as data, never coded per game (boardgame-runtime-final §3.1).",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schemaVersion", "id", "metadata", "board", "players", "turn", "pieces", "moves", "winConditions"],
+  "required": ["schemaVersion", "id", "metadata", "players", "turn", "moves", "winConditions"],
   "properties": {
     "schemaVersion": {
       "type": "string",
@@ -68,7 +68,6 @@
     },
     "pieces": {
       "type": "array",
-      "minItems": 1,
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -91,8 +90,8 @@
         "properties": {
           "id": { "type": "string" },
           "rule": {
-            "enum": ["slide-adjacent-empty", "place", "step", "jump-capture"],
-            "description": "Element axis E. slide-adjacent-empty: move an owned on-board piece to an adjacent empty node. place: put an owned reserve piece on an empty node. step: move along owner-relative direction vectors (params required). jump-capture: leap an adjacent enemy along a vector to the empty square beyond, removing it (checkers)."
+            "enum": ["slide-adjacent-empty", "place", "step", "jump-capture", "gain", "buy"],
+            "description": "Element axis E. Board: slide-adjacent-empty, place, step (params), jump-capture. Economy (Tier 2): gain (take a resource token from supply), buy (purchase a market card with resources, minus permanent bonuses)."
           },
           "kind": { "type": "string", "description": "Restrict this rule to pieces of one kind (typed movement). Omit to apply to all of the mover's pieces." },
           "params": {
@@ -123,7 +122,7 @@
         "required": ["primitive", "subject", "outcome"],
         "description": "Element axis J. A victory is a general primitive (or an `all` combination of primitives) evaluated for a subject player (B2). Evaluated in declaration order (determinism). checkmate = all(isThreatened, noLegalMoves).",
         "properties": {
-          "primitive": { "enum": ["noLegalMoves", "lineOfN", "elimination", "raceToGoal", "isThreatened", "all"] },
+          "primitive": { "enum": ["noLegalMoves", "lineOfN", "elimination", "raceToGoal", "isThreatened", "threshold", "all"] },
           "subject": { "type": "string", "description": "\"active\", \"lastMoved\", or a literal player id." },
           "outcome": { "enum": ["activeLoses", "subjectWins", "draw"] },
           "params": {
@@ -140,7 +139,7 @@
               "additionalProperties": false,
               "required": ["primitive"],
               "properties": {
-                "primitive": { "enum": ["noLegalMoves", "lineOfN", "elimination", "raceToGoal", "isThreatened"] },
+                "primitive": { "enum": ["noLegalMoves", "lineOfN", "elimination", "raceToGoal", "isThreatened", "threshold"] },
                 "not": { "type": "boolean" },
                 "params": {
                   "type": "object",
@@ -159,6 +158,41 @@
       "required": ["kind"],
       "description": "Declares a royal piece kind whose safety constrains movement (check). Omit for games without check.",
       "properties": { "kind": { "type": "string" } }
+    },
+    "resourceTypes": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string" },
+      "description": "Element axis I (economy, Tier 2). Resource/token types players accumulate."
+    },
+    "supply": {
+      "type": "object",
+      "additionalProperties": { "type": "integer", "minimum": 0 },
+      "description": "Shared token supply per resource type."
+    },
+    "cards": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["cost", "points"],
+        "properties": {
+          "cost": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } },
+          "points": { "type": "integer", "minimum": 0 },
+          "bonus": { "type": "string" }
+        }
+      },
+      "description": "Purchasable cards by id: cost (resources), prestige points, optional permanent bonus (discount)."
+    },
+    "market": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["size", "deck"],
+      "properties": {
+        "size": { "type": "integer", "minimum": 1 },
+        "deck": { "type": "array", "items": { "type": "string" } }
+      },
+      "description": "Face-up market: the first `size` of `deck` start face-up; the rest refill on purchase."
     }
   }
 }
