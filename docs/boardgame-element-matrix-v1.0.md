@@ -33,12 +33,12 @@
 | **B** | **Components / Pieces** (구성물) | 무엇을 움직이나? 속성은? | Piece Engine | `pieces` | ✅ 부분 |
 | **C** | **Setup** (초기 배치) | 시작 상태는 어떻게 만들어지나? | Loader | `pieces[].node`(+`setup` 예정) | ✅ 고정배치 |
 | **D** | **Turn / Flow** (진행) | 누가 언제 행동하나? | Turn Engine | `turn` | ✅ 부분 |
-| **E** | **Actions / Moves** (행동) | 어떤 동사를 쓸 수 있나? | Action Engine | `moves` | ✅ 1종 |
+| **E** | **Actions / Moves** (행동) | 어떤 동사를 쓸 수 있나? | Action Engine | `moves` | ✅ 2종(slide·place) |
 | **F** | **Resolution / Rules** (해결) | 행동의 효과·합법성·연쇄는? | Rule Engine | `moves[].rule`·(`rules` 예정) | ✅ 최소 |
 | **G** | **Information** (정보) | 무엇이 누구에게 보이나? | State + UI Engine | (`visibility` 예정) | ✅ 완전정보만 |
 | **H** | **Randomness** (무작위) | 운은 어디서 개입하나? | Seeded RNG | (`rng` 예정) | ✅ 무작위 없음 |
 | **I** | **Economy / Resources** (경제) | 축적·소모·전환되는 자원은? | Resource Engine | (`resources` 예정) | ⏸ |
-| **J** | **Scoring / Victory** (종료) | 언제 누가 이기나? | Rule Engine(승리 프리미티브) | `winConditions` | ✅ 1 프리미티브 |
+| **J** | **Scoring / Victory** (종료) | 언제 누가 이기나? | Rule Engine(승리 프리미티브) | `winConditions` | ✅ 2 프리미티브(noLegalMoves·lineOfN) |
 | **K** | **Players / Interaction** (플레이어) | 몇 명이 어떻게 얽히나? | Session | `players`·`turn.order` | ✅ 2인 경쟁 |
 
 > **직교성 주의:** 완벽한 직교는 이상이다. 실제로 E(액션)와 F(해결), I(경제)와 J(득점)는 결합이 잦다. 축은 *설계·에디터·커버리지 관리의 단위*이지 물리적 독립성 주장이 아니다.
@@ -52,15 +52,15 @@
 ### A. Space / Board — 공간 위상
 | 옵션 | 설명 | 레퍼런스 | 커버리지 |
 |------|------|----------|:------:|
-| `nodeGraph` | 점 + 인접 간선(임의 그래프). 격자·트랙의 상위 일반형 | 고누, 나인멘스모리스 | ✅ |
-| `squareGrid` | N×M 격자(직교 인접, 대각 옵션) | 체스, 장기, 오목 | 🔶(3a 프레젠테이션 병행) |
+| `nodeGraph` | 점 + 인접 간선(임의 그래프) | 고누, 나인멘스모리스 | ✅ |
+| `squareGrid` | N×M 격자(직교/대각 인접 + 좌표) | 틱택토, 오목, 체스, 장기 | ✅ |
 | `track` | 선형/원형 경로(루프) | 주사위 경주류 | 🔶 |
 | `hex` | 육각 좌표계 | 카탄급 | ⏸ |
 | `area/region` | 영역·구역 인접(비격자) | 리스크·영역지배 | ⏸ |
 | `free/continuous` | 연속 좌표(자·거리 측정) | 미니어처 | ⏸ |
 | `none` | 공간 없음(순수 카드/자원 게임) | 도미니언 | 🔶 |
 
-> `squareGrid`·`track`은 **`nodeGraph`로 표현 가능**(격자·루프를 그래프로 전개)하므로 v1 엔진은 `nodeGraph` 하나로 셋을 흡수한다. 전용 타입은 좌표 생성·에디터·성능을 위한 **표현(presentation) 최적화**이지 새 의미론이 아니다.
+> `squareGrid`는 인접만 보면 `nodeGraph`로 접을 수 있으나 **좌표**를 별도로 노출한다 — `lineOfN`(정렬 승리) 같은 기하 프리미티브가 인접 그래프만으로는 불가능하기 때문이다. 그래서 v1 엔진은 두 위상을 동일 인터페이스(인접+좌표)로 구현하되 별개 타입으로 둔다. `track`은 아직 `nodeGraph`로 전개 가능.
 
 ### B. Components / Pieces — 구성물
 | 옵션 | 설명 | 커버리지 |
@@ -99,9 +99,9 @@
 | 옵션 | 설명 | 계열(Engelstein) | 커버리지 |
 |------|------|------------------|:------:|
 | `slide-adjacent-empty` | 인접 빈 칸으로 이동 | Movement | ✅ |
+| `place` | 빈 칸에 예비 말 배치 | Placement | ✅ |
 | `move`(경로/사거리) | 규칙적 이동(기물 타입별) | Movement | 🔶 |
 | `capture/remove` | 포획·제거 | Capture | 🔶 |
-| `place/deploy` | 신규 배치 | Placement | 🔶 |
 | `draw/play/discard` | 카드 조작 | Hand Mgmt | 🔶 |
 | `gain/spend/convert` | 자원 조작 | Economy | 🔶 |
 | `draft/pick` | 드래프트 | Drafting | 🟣 |
@@ -155,7 +155,8 @@
 ### J. Scoring / Victory — 종료 조건 (승리 = 프리미티브 조합)
 | 옵션 | 프리미티브 예 | 커버리지 |
 |------|---------------|:------:|
-| no-legal-moves(교착) | `NoLegalMoves(active)` → 패 | ✅ |
+| no-legal-moves(교착) | `NoLegalMoves(subject)` → 패 또는 무 | ✅ |
+| line-of-N(정렬) | `LineOfN(subject, n)` → 승 (틱택토 n=3, 오목 n=5) | ✅ |
 | elimination/last-standing | `PlayersRemaining == 1` | 🔶 |
 | race-to-goal | `PieceAt(p, goal)` | 🔶 |
 | threshold(점수/자원) | `Resource(p, vp) >= 15` | 🔶 |
@@ -191,11 +192,13 @@ Game = ⟨ A:board, B:pieces, C:setup, D:flow, E:actionSet,
 | 게임 | A | D | E(주요) | G | H | I | J |
 |------|---|---|---------|---|---|---|---|
 | **우물고누** (v1 ✅) | nodeGraph | sequential | slide | perfect | none | none | no-legal-moves |
+| **틱택토** (v1 ✅) | squareGrid | sequential | place | perfect | none | none | line-of-N(3) |
+| **오목** (v1 ✅) | squareGrid | sequential | place | perfect | none | none | line-of-N(5) |
 | 체스 | squareGrid | sequential | move·capture | perfect | none | none | threshold(=checkmate 조합) |
 | 스플렌더 | none | round | draft·gain·convert | hidden hand | seeded draw | engine-building | threshold(15 pts) |
 | 아발론 | none | round·vote | vote | hidden roles | none | none | objective(팀) |
 
-> 이 표가 보여주는 것: 네 게임의 차이는 **축의 선택 벡터**로 남김없이 표현된다. 엔진 로드맵은 "체스를 만든다"가 아니라 **이 표의 셀(squareGrid·capture·threshold …)을 프리미티브로 채운다**로 재정의된다. 게임은 셀이 채워지면 *데이터로 저절로* 가능해진다.
+> **틱택토 ↔ 오목이 이 표의 핵심 증명이다:** 둘의 차이는 `A.width/height`와 `J.line-of-N`의 `n`이라는 **데이터 두 값**뿐 — 엔진은 한 줄도 다르지 않다(`fixtures/tic-tac-toe`·`fixtures/gomoku`, 실제 픽스처로 검증됨). 게임의 차이는 **축의 선택 벡터**로 남김없이 표현되고, 엔진 로드맵은 "체스를 만든다"가 아니라 **이 표의 셀(capture·threshold …)을 프리미티브로 채운다**로 재정의된다. 셀이 채워지면 그 셀을 쓰는 모든 게임이 *데이터로 저절로* 가능해진다.
 
 ---
 
@@ -223,6 +226,8 @@ Game = ⟨ A:board, B:pieces, C:setup, D:flow, E:actionSet,
 
 ---
 
-## 6. 다음 증분 (매트릭스 기준 로드맵)
+## 6. 채워진 셀 · 다음 증분 (매트릭스 기준 로드맵)
 
-3a DoD(고누·체스·장기)를 매트릭스 언어로: **A.squareGrid 해석 + E.move(기물 타입)·E.capture + F.조합기(AND/OR/비교) + F.프리미티브(PieceCanReach·IsThreatened) + J.threshold** 셀을 채운다. 각 셀 = 픽스처. 30개 픽스처 목표는 "게임 3개"가 아니라 **"셀 커버리지 × 대표 시퀀스"** 로 달성한다.
+**채워진 셀(✅, 실행 검증됨):** `A.nodeGraph`·`A.squareGrid` / `E.slide-adjacent-empty`·`E.place` / `J.noLegalMoves`·`J.lineOfN`. 근거 게임(픽스처): 우물고누(slide+noLegalMoves), 틱택토·오목(squareGrid+place+lineOfN).
+
+**다음 셀(체스·장기 방면):** `E.move`(기물 타입별 이동)·`E.capture` + `F.조합기`(AND/OR/비교) + `F.프리미티브`(`PieceCanReach`·`IsThreatened`) + `J.threshold`. 근거 게임 = 체커(capture 도입) → 장기/체스(typed move + check). 각 셀 = Golden Replay 픽스처. 30개 픽스처 목표는 "게임 N개"가 아니라 **"셀 커버리지 × 대표 시퀀스"** 로 달성한다.

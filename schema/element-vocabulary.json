@@ -11,7 +11,7 @@
       "slot": "board.type",
       "options": [
         { "id": "nodeGraph", "coverage": "supported" },
-        { "id": "squareGrid", "coverage": "deferred" },
+        { "id": "squareGrid", "coverage": "supported" },
         { "id": "track", "coverage": "deferred" },
         { "id": "hex", "coverage": "deferred" },
         { "id": "area", "coverage": "deferred" },
@@ -24,9 +24,9 @@
       "slot": "moves[].rule",
       "options": [
         { "id": "slide-adjacent-empty", "coverage": "supported" },
+        { "id": "place", "coverage": "supported" },
         { "id": "move", "coverage": "deferred" },
         { "id": "capture", "coverage": "deferred" },
-        { "id": "place", "coverage": "deferred" },
         { "id": "draw", "coverage": "deferred" },
         { "id": "play", "coverage": "deferred" },
         { "id": "discard", "coverage": "deferred" },
@@ -46,6 +46,7 @@
       "slot": "winConditions[].primitive",
       "options": [
         { "id": "noLegalMoves", "coverage": "supported" },
+        { "id": "lineOfN", "coverage": "supported" },
         { "id": "elimination", "coverage": "deferred" },
         { "id": "raceToGoal", "coverage": "deferred" },
         { "id": "threshold", "coverage": "deferred" },

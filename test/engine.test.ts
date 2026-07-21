@@ -27,7 +27,9 @@ describe("reference engine — well-gonu", () => {
   });
 
   it("enumerates only the single legal opening move", () => {
-    expect(legalMoves(def, createInitialState(def))).toEqual([{ piece: "a1", to: "W" }]);
+    expect(legalMoves(def, createInitialState(def))).toEqual([
+      { rule: "slide-adjacent-empty", piece: "a1", to: "W" },
+    ]);
   });
 
   it("matches the Golden Replay snapshots exactly", () => {
@@ -42,7 +44,7 @@ describe("reference engine — well-gonu", () => {
     const final = replay(def, commands).at(-1)!;
     expect(final.status).toBe("ended");
     expect(final.winner).toBe("B");
-    expect(noLegalMoves(def, final)).toBe(true);
+    expect(noLegalMoves(def, final, "A")).toBe(true);
   });
 
   it("rejects an illegal move", () => {

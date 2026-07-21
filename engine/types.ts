@@ -1,33 +1,51 @@
 // Game Definition + runtime state types (schemaVersion 1.x).
 // The engine (engine.ts) is game-agnostic; every game is expressed purely as a
-// GameDefinition. Runtime state is minimal and deterministic (B4).
+// GameDefinition — a vector across the element-matrix axes plus a rule graph
+// over general primitives. Runtime state is minimal and deterministic (B4).
 
 export type LocalizedText = Record<string, string>;
 
-export interface BoardDef {
+// Axis A — Space / Board
+export interface NodeGraphBoard {
   type: "nodeGraph";
   nodes: string[];
   edges: [string, string][];
 }
+export interface SquareGridBoard {
+  type: "squareGrid";
+  width: number;
+  height: number;
+  adjacency?: "orthogonal" | "king";
+}
+export type BoardDef = NodeGraphBoard | SquareGridBoard;
 
+// Axis B — Components / Pieces. `node` omitted => the piece starts in reserve
+// (off-board), available to a `place` action.
 export interface PieceDef {
   id: string;
   owner: string;
-  node: string;
+  node?: string;
   kind?: string;
 }
 
+// Axis E — Actions / Moves. One entry per active move rule.
+export type MoveRule = "slide-adjacent-empty" | "place";
 export interface MoveDef {
   id: string;
-  rule: "slide-adjacent-empty";
+  rule: MoveRule;
 }
 
+// Axis J — Scoring / Victory, as combinations of general primitives (B2).
+export type WinPrimitive = "noLegalMoves" | "lineOfN";
 export interface WinConditionDef {
-  primitive: "noLegalMoves";
-  subject: "active";
-  outcome: "activeLoses";
+  primitive: WinPrimitive;
+  /** Whom the primitive is evaluated for: the player to move, or the one who just moved. */
+  subject: "active" | "lastMoved";
+  outcome: "activeLoses" | "subjectWins" | "draw";
+  params?: { n?: number };
 }
 
+// Axis D — Turn / Flow
 export interface TurnDef {
   order: string[];
   mode: "sequential";
@@ -50,8 +68,8 @@ export interface GameState {
   winner: string | null;
   /** Index into turn.order of the player to move. */
   turnIndex: number;
-  /** pieceId -> current board node. */
-  pieces: Record<string, string>;
+  /** pieceId -> current board node, or null when the piece is in reserve. */
+  pieces: Record<string, string | null>;
 }
 
 export interface MoveCommand {
@@ -59,10 +77,15 @@ export interface MoveCommand {
   piece: string;
   to: string;
 }
-
-export type Command = MoveCommand;
+export interface PlaceCommand {
+  type: "place";
+  to: string;
+}
+export type Command = MoveCommand | PlaceCommand;
 
 export interface LegalMove {
-  piece: string;
+  rule: MoveRule;
+  /** Present for moves that reposition a specific on-board piece. */
+  piece?: string;
   to: string;
 }

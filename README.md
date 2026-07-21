@@ -19,14 +19,21 @@ migrations/  # Definition migrations across major versions   — added when a v2
 
 ## What this increment ships (Phase 3a foundation)
 
-- **Schema v1** (`schema/game-definition.schema.json`): `nodeGraph` board, pieces, sequential turns, the `slide-adjacent-empty` move rule, and the `noLegalMoves` win primitive.
-- **Deterministic reference engine** (`engine/`): `createInitialState`, `legalMoves`, `applyCommand`, `replay`. Same command sequence ⇒ same state (B4) — the precondition for Golden Replay parity between this TS engine and the Unity C# engine.
-- **Primitive library** (`engine/primitives.ts`): rules are combinations of general primitives, never named per-game rules (§3.1). v1 ships `noLegalMoves`.
-- **Fixture** `well-gonu`: 우물고누 with simplified v1 rules, proving the schema→engine→replay loop end to end.
+Filled matrix cells (each executable, each justified by a real reference game):
 
-### Not yet (next increments toward the Phase 3a DoD)
+| Axis | Cell | Reference game (fixture) |
+|------|------|--------------------------|
+| A Space | `nodeGraph`, `squareGrid` (adjacency + coordinates) | 우물고누 / 틱택토·오목 |
+| E Actions | `slide-adjacent-empty`, `place` | 우물고누 / 틱택토·오목 |
+| J Victory | `noLegalMoves`, `lineOfN` | 우물고누 / 틱택토·오목 |
 
-The Phase 3a Definition-of-Done is 고누·체스·장기 playable by JSON swap alone with 30+ Golden Replay fixtures. That needs **capture** and **typed piece movement** primitives plus a **check / threat** primitive (체스 checkmate = `IsThreatened(King) AND NoLegalMoves(owner)`). Those primitives — and chess/janggi fixtures — are deliberately deferred to keep this increment minimal and each primitive general.
+- **Deterministic reference engine** (`engine/`): `createInitialState`, `legalMoves`, `applyCommand`, `replay`; move rules dispatch per axis-E option, victory is evaluated per axis-J primitive. Same command sequence ⇒ same state (B4).
+- **Primitive library** (`engine/primitives.ts`): `noLegalMoves`, `lineOfN` — general, reusable across ≥2 games (§8), never named per-game rules (§3.1).
+- **The thesis, proven:** `tic-tac-toe` and `gomoku` fixtures share one cell set and differ only in data (board size, `lineOfN` `n`) — the engine is byte-identical between them.
+
+### Next cells (chess/janggi direction)
+
+`E.move` (typed piece movement) + `E.capture`, then `F` combinators (AND/OR/compare) + primitives (`PieceCanReach`, `IsThreatened`), then `J.threshold` — so checkmate = `AND(IsThreatened(King), NoLegalMoves(owner))`. Reference games: checkers (capture) → chess/janggi (typed move + check). Deferred deliberately; each new cell is a general primitive, not a game.
 
 ## Develop
 

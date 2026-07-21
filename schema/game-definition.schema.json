@@ -27,18 +27,34 @@
       }
     },
     "board": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["type", "nodes", "edges"],
-      "properties": {
-        "type": { "const": "nodeGraph" },
-        "nodes": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string" } },
-        "edges": {
-          "type": "array",
-          "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "string" } },
-          "description": "Undirected adjacency; each pair connects two board nodes."
+      "description": "Element axis A (Space). One of the supported topologies.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "nodes", "edges"],
+          "properties": {
+            "type": { "const": "nodeGraph" },
+            "nodes": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string" } },
+            "edges": {
+              "type": "array",
+              "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "string" } },
+              "description": "Undirected adjacency; each pair connects two board nodes."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "width", "height"],
+          "properties": {
+            "type": { "const": "squareGrid" },
+            "width": { "type": "integer", "minimum": 1 },
+            "height": { "type": "integer", "minimum": 1 },
+            "adjacency": { "enum": ["orthogonal", "king"], "description": "Neighbour set (default orthogonal)." }
+          }
         }
-      }
+      ]
     },
     "players": { "type": "array", "minItems": 2, "uniqueItems": true, "items": { "type": "string" } },
     "turn": {
@@ -56,11 +72,11 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "owner", "node"],
+        "required": ["id", "owner"],
         "properties": {
           "id": { "type": "string" },
           "owner": { "type": "string" },
-          "node": { "type": "string", "description": "Starting board node." },
+          "node": { "type": "string", "description": "Starting board node. Omit to start in reserve (off-board), placeable via a place action." },
           "kind": { "type": "string" }
         }
       }
@@ -75,8 +91,8 @@
         "properties": {
           "id": { "type": "string" },
           "rule": {
-            "enum": ["slide-adjacent-empty"],
-            "description": "v1 primitive: move an owned piece to an adjacent empty node."
+            "enum": ["slide-adjacent-empty", "place"],
+            "description": "Element axis E. slide-adjacent-empty: move an owned on-board piece to an adjacent empty node. place: put an owned reserve piece on an empty node."
           }
         }
       }
@@ -88,10 +104,16 @@
         "type": "object",
         "additionalProperties": false,
         "required": ["primitive", "subject", "outcome"],
+        "description": "Element axis J. A victory is a general primitive evaluated for a subject player (B2). Evaluated in declaration order (determinism).",
         "properties": {
-          "primitive": { "enum": ["noLegalMoves"] },
-          "subject": { "enum": ["active"] },
-          "outcome": { "enum": ["activeLoses"] }
+          "primitive": { "enum": ["noLegalMoves", "lineOfN"] },
+          "subject": { "enum": ["active", "lastMoved"] },
+          "outcome": { "enum": ["activeLoses", "subjectWins", "draw"] },
+          "params": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": { "n": { "type": "integer", "minimum": 1 } }
+          }
         }
       }
     }

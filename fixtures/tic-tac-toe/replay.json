@@ -1,0 +1,18 @@
+{
+  "game": "tic-tac-toe",
+  "note": "Golden Replay — X wins with the top row (0,0)(1,0)(2,0). Proves place + lineOfN(n=3) + squareGrid end to end. place assigns the lowest-id reserve token of the mover.",
+  "commands": [
+    { "type": "place", "to": "r0c0" },
+    { "type": "place", "to": "r1c0" },
+    { "type": "place", "to": "r0c1" },
+    { "type": "place", "to": "r1c1" },
+    { "type": "place", "to": "r0c2" }
+  ],
+  "snapshots": [
+    { "status": "playing", "winner": null, "turnIndex": 1, "pieces": { "x1": "r0c0", "x2": null, "x3": null, "x4": null, "x5": null, "o1": null, "o2": null, "o3": null, "o4": null } },
+    { "status": "playing", "winner": null, "turnIndex": 0, "pieces": { "x1": "r0c0", "x2": null, "x3": null, "x4": null, "x5": null, "o1": "r1c0", "o2": null, "o3": null, "o4": null } },
+    { "status": "playing", "winner": null, "turnIndex": 1, "pieces": { "x1": "r0c0", "x2": "r0c1", "x3": null, "x4": null, "x5": null, "o1": "r1c0", "o2": null, "o3": null, "o4": null } },
+    { "status": "playing", "winner": null, "turnIndex": 0, "pieces": { "x1": "r0c0", "x2": "r0c1", "x3": null, "x4": null, "x5": null, "o1": "r1c0", "o2": "r1c1", "o3": null, "o4": null } },
+    { "status": "ended", "winner": "X", "turnIndex": 1, "pieces": { "x1": "r0c0", "x2": "r0c1", "x3": "r0c2", "x4": null, "x5": null, "o1": "r1c0", "o2": "r1c1", "o3": null, "o4": null } }
+  ]
+}
