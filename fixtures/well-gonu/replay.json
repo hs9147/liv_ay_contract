@@ -1,0 +1,12 @@
+{
+  "game": "well-gonu",
+  "note": "Golden Replay: command sequence + expected state snapshot after each command. TS and Unity engines must reproduce these exactly (boardgame-runtime-final §4.1). Only 'W' is empty at start, so A's sole legal move is a1->W; B then frees BL via b1->TL, trapping A, who has no legal move and loses.",
+  "commands": [
+    { "type": "move", "piece": "a1", "to": "W" },
+    { "type": "move", "piece": "b1", "to": "TL" }
+  ],
+  "snapshots": [
+    { "status": "playing", "winner": null, "turnIndex": 1, "pieces": { "a1": "W", "a2": "TR", "b1": "BL", "b2": "BR" } },
+    { "status": "ended", "winner": "B", "turnIndex": 0, "pieces": { "a1": "W", "a2": "TR", "b1": "TL", "b2": "BR" } }
+  ]
+}
