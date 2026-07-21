@@ -140,6 +140,29 @@
         { "id": "solo", "coverage": "deferred" },
         { "id": "oneVsMany", "coverage": "deferred" }
       ]
+    },
+    "specialRules": {
+      "title": "Exceptions / Special Rules",
+      "slot": null,
+      "note": "\"Special\" rules decompose into general sub-mechanisms across five dimensions (State, Guard, Trigger, Effect, Constraint) — the Trigger->Condition->Action rule engine plus per-piece state. Options below are those sub-mechanisms, not named game rules (B2). See docs/boardgame-element-matrix-v1.0.md axis L. All deferred; the fill order is transform-kind -> history/flags -> compound/extra-capture -> screen/zone -> mandatory/continue.",
+      "options": [
+        { "id": "state-flags", "coverage": "deferred" },
+        { "id": "state-history", "coverage": "deferred" },
+        { "id": "guard-history", "coverage": "deferred" },
+        { "id": "guard-path-clear", "coverage": "deferred" },
+        { "id": "guard-screen-count", "coverage": "deferred" },
+        { "id": "guard-zone", "coverage": "deferred" },
+        { "id": "guard-through-safety", "coverage": "deferred" },
+        { "id": "trigger-reach-zone", "coverage": "deferred" },
+        { "id": "trigger-on-capture", "coverage": "deferred" },
+        { "id": "trigger-on-move-complete", "coverage": "deferred" },
+        { "id": "effect-transform-kind", "coverage": "deferred" },
+        { "id": "effect-compound-move", "coverage": "deferred" },
+        { "id": "effect-extra-capture", "coverage": "deferred" },
+        { "id": "effect-continue-turn", "coverage": "deferred" },
+        { "id": "constraint-mandatory-capture", "coverage": "deferred" },
+        { "id": "constraint-must-continue", "coverage": "deferred" }
+      ]
     }
   }
 }

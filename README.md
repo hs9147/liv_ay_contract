@@ -35,7 +35,7 @@ Filled matrix cells (each executable, each justified by a real reference game):
 
 ### Next cells
 
-Tier 1 movement/capture/victory cells are essentially covered. Next are refinements and higher tiers: chess/janggi special rules (castling, en passant, promotion, cannon) and checkers refinements (forced capture, multi-jump, kinging), then Tier 2/3 axes — turn phases (`D`), cards/decks (`B`), resources (`I`), hidden information (`G`) for splendor/avalon. Deferred deliberately; each new cell is a general primitive, not a game.
+Tier 1 movement/capture/victory cells are essentially covered. **Special rules are conceptualized as their own axis (L)** — castling, en passant, promotion, kinging, cannon, forced capture, multi-jump decompose into general sub-mechanisms (State/Guard/Trigger/Effect/Constraint), never named per-game rules (B2). See the matrix doc, axis L; fill order is `transform-kind → history/flags → compound-move → screen/zone → mandatory/continue`. Beyond that, Tier 2/3 axes — turn phases (`D`), cards/decks (`B`), resources (`I`), hidden information (`G`) for splendor/avalon.
 
 ## Develop
 

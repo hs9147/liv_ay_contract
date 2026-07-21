@@ -25,7 +25,7 @@
 
 ## 1. 요소 축(Axis) — 게임의 "주기율표"
 
-한 게임은 **아래 11개 직교 축에서 각각 옵션을 고르고, 그 위에 프리미티브 규칙 그래프를 얹은 벡터**다. 축은 서로 독립적으로 조합된다(체스의 보드축을 Track으로 바꿔도 나머지는 유지). 각 축은 런타임 엔진 모듈 하나에 대응한다(관심사 분리).
+한 게임은 **아래 축에서 각각 옵션을 고르고, 그 위에 프리미티브 규칙 그래프를 얹은 벡터**다. 축은 서로 독립적으로 조합된다(체스의 보드축을 Track으로 바꿔도 나머지는 유지). 각 축은 런타임 엔진 모듈 하나에 대응한다(관심사 분리).
 
 | # | 축 (Element Category) | 질문 | 대응 엔진 모듈 | 스키마 슬롯 | v1(3a) |
 |---|----------------------|------|----------------|-------------|:------:|
@@ -40,6 +40,7 @@
 | **I** | **Economy / Resources** (경제) | 축적·소모·전환되는 자원은? | Resource Engine | (`resources` 예정) | ⏸ |
 | **J** | **Scoring / Victory** (종료) | 언제 누가 이기나? | Rule Engine(승리 프리미티브) | `winConditions` | ✅ 4 프리미티브(noLegalMoves·lineOfN·elimination·raceToGoal) |
 | **K** | **Players / Interaction** (플레이어) | 몇 명이 어떻게 얽히나? | Session | `players`·`turn.order` | ✅ 2인 경쟁 |
+| **L** | **Exceptions / Special Rules** (특수 규칙) | 예외는 어떻게 일반화하나? | Rule Engine(F 심화) | (`state`·`triggers` 예정) | ⏸ (개념화 완료) |
 
 > **직교성 주의:** 완벽한 직교는 이상이다. 실제로 E(액션)와 F(해결), I(경제)와 J(득점)는 결합이 잦다. 축은 *설계·에디터·커버리지 관리의 단위*이지 물리적 독립성 주장이 아니다.
 
@@ -181,6 +182,34 @@
 | one-vs-many(팀/배신) | 🟣 |
 | hotseat / AI(휴리스틱) / network | ✅(hotseat), 🟣(AI), ⏸(network) |
 
+### L. Exceptions / Special Rules — 특수 규칙 (조합으로 분해)
+
+**핵심 명제: "특수 규칙"은 특수하지 않다.** 캐슬링·앙파상·프로모션·킹 승격·포(cannon)·강제 포획·연속 점프는 통짜 규칙이 아니라 **소수의 범용 하위 메커니즘의 조합**이다. 이들을 게임별 규칙으로 엔진에 넣으면 곧 위장된 `ChessManager`(B2 위반)다. 그래서 이 축은 *옵션 목록*이 아니라 **하위 차원(sub-dimension)의 매트릭스**로 잡는다. 이는 boardgame-runtime-final §3.1의 **Trigger→Condition→Action** 규칙 엔진을 예외 케이스에 적용한 것 + **기물 상태(State/History)** 를 명시화한 것 — 즉 **축 L = 축 F의 완전 실현**이지 새 마법이 아니다.
+
+**하위 차원:**
+1. **State/History (상태·이력)** — 규칙이 읽는 지속 상태: 기물별 플래그(`hasMoved`), 직전 수(마지막 2칸 전진), 턴 카운트. 결정론(B4) 위해 반드시 상태로 명시.
+2. **Guard (수 조건)** — 한 수의 사전조건: `history`(hasMoved) · `path-clear`(경로 비어있음) · `screen-count`(사잇 기물 수 = 포) · `zone`(궁·강) · `through-safety`(경유 칸 안전 = 캐슬링).
+3. **Trigger (계기)** — 이벤트: `reach-zone`(끝열 도달) · `on-capture` · `on-move-complete` · `on-turn-end`.
+4. **Effect (효과)** — 발동 결과: `transform-kind`(프로모션·킹 승격) · `compound-move`(2기물 동시 = 캐슬링) · `extra-capture`(앙파상: 지나친 폰 제거) · `continue-turn`(연속 점프) · `set-flag`.
+5. **Constraint (행동 제약)** — 수 선택 필터: `mandatory-capture`(강제 포획) · `must-continue`(연속 점프 강제).
+
+**분해표 (실례 → 하위 메커니즘):** 특수 규칙마다 어느 하위 셀을 켜는지의 벡터로 남김없이 표현된다.
+
+| 특수 규칙 | 게임 | State | Guard | Trigger | Effect | Constraint |
+|-----------|------|-------|-------|---------|--------|-----------|
+| 프로모션 | 체스 | — | reach-far-rank | on-move-complete | transform-kind(폰→퀸) | — |
+| 킹 승격 | 체커 | — | reach-far-rank | on-move-complete | transform-kind(맨→킹) | — |
+| 캐슬링 | 체스 | king/rook `hasMoved` | history·path-clear·through-safety | (수) | compound-move(K+R) | — |
+| 앙파상 | 체스 | last-double-step | history(직전 상대 2칸 전진 인접) | (수) | extra-capture(지나친 폰) | — |
+| 포(cannon) | 장기·샹치 | — | screen-count==1 | (수) | (screen 너머 이동/포획) | — |
+| 강제 포획 | 체커 | — | capture-available | (필터) | — | mandatory-capture |
+| 연속 점프 | 체커 | — | another-jump-exists | on-capture | continue-turn(같은 기물) | must-continue |
+| 궁/강 | 장기·샹치 | zone map | in-zone | (guard) | zone-restricted move | — |
+
+> **관찰:** 열의 재사용 패턴이 곧 §8 심사(2게임 이상 범용) 통과 여부다. `transform-kind`=프로모션+킹승격(2+), `history-guard`=캐슬링+앙파상(2+), `screen-count`는 포 계열(장기·샹치) — 모두 **범용 프리미티브로 성립**. 게임 전용은 없다.
+
+**커버리지 & 로드맵(전부 deferred):** 재사용도 높은 하위 메커니즘부터 채운다 — ① `transform-kind`(프로모션·킹승격, 최저비용·최고재사용) → ② `per-piece flags`+`history-guard`(State 축 도입: 캐슬링·앙파상 기반) → ③ `compound-move`·`extra-capture`(효과) → ④ `screen-count`·`zone` guard(장기·샹치) → ⑤ `mandatory-capture`·`must-continue`(체커 정식). **원칙: "캐슬링을 구현한다"가 아니라 "compound-move·history-guard를 구현하면 캐슬링은 데이터로 성립".**
+
 ---
 
 ## 3. 조립 모델 — 게임 = 축 벡터 + 규칙 그래프
@@ -240,4 +269,8 @@ Game = ⟨ A:board, B:pieces, C:setup, D:flow, E:actionSet,
 
 **채워진 셀(✅, 실행 검증됨):** `A.nodeGraph`·`A.squareGrid` / `B.기물 종류별 이동` / `E.slide-adjacent-empty`·`E.place`·`E.step`(+치환 포획, +사거리>1 슬라이딩)·`E.jump-capture`(점프 포획) / `F.조합기 all`·`F.왕 안전(check)`·`isThreatened` / `J.noLegalMoves`·`J.lineOfN`·`J.elimination`·`J.raceToGoal`·`J.checkmate`·`J.stalemate`. 근거 게임(픽스처 7종): 우물고누·틱택토·오목·브레이크스루·여우와 사냥개·**체커(미니)**·**미니 체크메이트(K+R 대 K)**.
 
-**Tier 1 능력 셀은 사실상 소진.** 다음은 **정제·상위 Tier**: 정식 체스/장기 특수 규칙(캐슬링·앙파상·프로모션·포/차) + 체커 정제(강제 포획·연속 점프·킹) → 이후 **Tier 2**(`D.round/phase`·`B.카드/덱`·`I.자원` — 스플렌더·도미니언), **Tier 3**(`G.은닉정보`·`E.vote` — 아발론). 각 셀 = Golden Replay 픽스처. 30개 픽스처 목표는 "게임 N개"가 아니라 **"셀 커버리지 × 대표 시퀀스"** 로 달성한다.
+**Tier 1 능력 셀은 사실상 소진.** 다음은 두 갈래다:
+- **축 L(특수 규칙) 하위 메커니즘** — 정식 체스/장기·체커 정제는 §2.L의 로드맵대로 `transform-kind`→`history/flags`→`compound-move`→`screen/zone`→`mandatory/continue` 순으로 채운다. **게임이 아니라 하위 메커니즘을 구현**하고 특수 규칙은 데이터로 조립.
+- **상위 Tier** — **Tier 2**(`D.round/phase`·`B.카드/덱`·`I.자원` — 스플렌더·도미니언), **Tier 3**(`G.은닉정보`·`E.vote` — 아발론).
+
+각 셀 = Golden Replay 픽스처. 30개 픽스처 목표는 "게임 N개"가 아니라 **"셀 커버리지 × 대표 시퀀스"** 로 달성한다.
