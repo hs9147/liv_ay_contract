@@ -9,3 +9,4 @@ export {
 } from "./engine";
 export { noLegalMoves } from "./primitives";
 export { validateDefinition, assertDefinition } from "./validate";
+export { checkCapabilities, assertSupported, type CapabilityIssue } from "./capabilities";

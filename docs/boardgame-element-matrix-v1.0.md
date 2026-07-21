@@ -1,0 +1,228 @@
+# 보드게임 요소 분류 · 조립 매트릭스 (v1.0)
+
+> **문서 지위:** `liv_ay_contract`(Game Definition의 소유 저장소)의 설계 근간. 스키마·엔진·프리미티브 라이브러리가 무엇을 표현해야 하는지를 규정한다.
+> **상위 문맥:** [boardgame-runtime-final-v1.1](../../liv_ay_studio/docs/boardgame-runtime-final-v1.1.md)(3-Tier·프리미티브 원칙·결정론)와 [unity-runtime-impl-final-v1.1](../../liv_ay_studio/docs/unity-runtime-impl-final-v1.1.md)(실행·표현)을 요소 축으로 재정리한다. 충돌 시 프리미티브 원칙(B2)·결정론(B4)·스키마 권위(B7)가 우선.
+> **핵심 전환:** 우물고누·체스는 *예시*일 뿐이다. 이 시스템은 **특정 게임의 룰을 구현하는 라이브러리가 아니라, 모든 보드게임을 직교 요소(element)로 분해하고 다시 조립하는 샌드박스**다. 따라서 본 문서의 산출물은 "체스 엔진"이 아니라 **요소의 카테고리 분류와 옵션 매트릭스**다.
+
+---
+
+## 0. 왜 매트릭스인가 — 참조 자료
+
+"모든 보드게임을 데이터로"라는 목표는 **게임을 요소로 분해할 수 있다**는 전제에 선다. 이 전제는 학술·업계에 축적된 자료가 뒷받침한다. 본 매트릭스는 아래를 종합·재구성한 것이다:
+
+| 자료 | 기여 | 본 매트릭스에의 반영 |
+|------|------|----------------------|
+| **Ludii / Digital Ludeme Project** (Browne et al.) — 게임을 재사용 단위 **ludeme**(게임 정보의 최소 단위)로 기술하는 범용 게임 시스템 | "게임 = 요소의 조합"의 실증. 요소를 데이터로 두고 엔진이 해석 | 축(axis)·옵션(option) = ludeme에 대응. §1 축 정의의 뼈대 |
+| **General Game Playing (GGP) / GDL** (Stanford) — 임의 게임을 논리로 기술 | 게임 규칙을 선언적 조건/효과로 환원 | §F 해결(Resolution) = Trigger→Condition→Action + 프리미티브 조합(B2) |
+| **G. Engelstein & I. Shalev, _Building Blocks of Tabletop Game Design_ (2019/2022)** — ~200 메커니즘의 계열 분류 | 액션·경제·정보·득점 메커니즘의 표준 분류 | §E 액션·§I 경제·§J 득점 옵션 셀의 출처 |
+| **BoardGameGeek Mechanisms** (~180+) | 산업 통용 메커니즘 어휘 | 옵션 명명·태그(Game DNA) 정합 |
+| **MDA Framework** (Hunicke·LeBlanc·Zubek) | Mechanics→Dynamics→Aesthetics 계층 | 본 시스템은 **Mechanics 층만** 데이터화(Dynamics/Aesthetics는 창발) — 범위 경계 근거 |
+| **Elias·Garfield·Gutschera, _Characteristics of Games_ (2012)** | 플레이어 수·정보·운(luck) 축의 형식화 | §G 정보·§H 무작위·§K 플레이어 축 |
+
+> 결론: 요소 분해는 임의 발명이 아니라 **기존 게임학의 합의된 축**을 플랫폼 스키마로 옮기는 작업이다. 새 축·옵션 추가의 심사 기준도 여기서 나온다(§4 거버넌스).
+
+---
+
+## 1. 요소 축(Axis) — 게임의 "주기율표"
+
+한 게임은 **아래 11개 직교 축에서 각각 옵션을 고르고, 그 위에 프리미티브 규칙 그래프를 얹은 벡터**다. 축은 서로 독립적으로 조합된다(체스의 보드축을 Track으로 바꿔도 나머지는 유지). 각 축은 런타임 엔진 모듈 하나에 대응한다(관심사 분리).
+
+| # | 축 (Element Category) | 질문 | 대응 엔진 모듈 | 스키마 슬롯 | v1(3a) |
+|---|----------------------|------|----------------|-------------|:------:|
+| **A** | **Space / Board** (공간) | 말이 놓이는 위상은? | Board Engine | `board` | ✅ 부분 |
+| **B** | **Components / Pieces** (구성물) | 무엇을 움직이나? 속성은? | Piece Engine | `pieces` | ✅ 부분 |
+| **C** | **Setup** (초기 배치) | 시작 상태는 어떻게 만들어지나? | Loader | `pieces[].node`(+`setup` 예정) | ✅ 고정배치 |
+| **D** | **Turn / Flow** (진행) | 누가 언제 행동하나? | Turn Engine | `turn` | ✅ 부분 |
+| **E** | **Actions / Moves** (행동) | 어떤 동사를 쓸 수 있나? | Action Engine | `moves` | ✅ 1종 |
+| **F** | **Resolution / Rules** (해결) | 행동의 효과·합법성·연쇄는? | Rule Engine | `moves[].rule`·(`rules` 예정) | ✅ 최소 |
+| **G** | **Information** (정보) | 무엇이 누구에게 보이나? | State + UI Engine | (`visibility` 예정) | ✅ 완전정보만 |
+| **H** | **Randomness** (무작위) | 운은 어디서 개입하나? | Seeded RNG | (`rng` 예정) | ✅ 무작위 없음 |
+| **I** | **Economy / Resources** (경제) | 축적·소모·전환되는 자원은? | Resource Engine | (`resources` 예정) | ⏸ |
+| **J** | **Scoring / Victory** (종료) | 언제 누가 이기나? | Rule Engine(승리 프리미티브) | `winConditions` | ✅ 1 프리미티브 |
+| **K** | **Players / Interaction** (플레이어) | 몇 명이 어떻게 얽히나? | Session | `players`·`turn.order` | ✅ 2인 경쟁 |
+
+> **직교성 주의:** 완벽한 직교는 이상이다. 실제로 E(액션)와 F(해결), I(경제)와 J(득점)는 결합이 잦다. 축은 *설계·에디터·커버리지 관리의 단위*이지 물리적 독립성 주장이 아니다.
+
+---
+
+## 2. 축별 옵션 매트릭스
+
+**커버리지 범례:** ✅ v1(3a 실행 가능) · 🔶 3b · 🟣 3c · ⏸ later(범위 외, 프리미티브 추가 시). 각 셀은 "구현 여부"가 아니라 **엔진이 데이터로 해석 가능한가**를 뜻한다.
+
+### A. Space / Board — 공간 위상
+| 옵션 | 설명 | 레퍼런스 | 커버리지 |
+|------|------|----------|:------:|
+| `nodeGraph` | 점 + 인접 간선(임의 그래프). 격자·트랙의 상위 일반형 | 고누, 나인멘스모리스 | ✅ |
+| `squareGrid` | N×M 격자(직교 인접, 대각 옵션) | 체스, 장기, 오목 | 🔶(3a 프레젠테이션 병행) |
+| `track` | 선형/원형 경로(루프) | 주사위 경주류 | 🔶 |
+| `hex` | 육각 좌표계 | 카탄급 | ⏸ |
+| `area/region` | 영역·구역 인접(비격자) | 리스크·영역지배 | ⏸ |
+| `free/continuous` | 연속 좌표(자·거리 측정) | 미니어처 | ⏸ |
+| `none` | 공간 없음(순수 카드/자원 게임) | 도미니언 | 🔶 |
+
+> `squareGrid`·`track`은 **`nodeGraph`로 표현 가능**(격자·루프를 그래프로 전개)하므로 v1 엔진은 `nodeGraph` 하나로 셋을 흡수한다. 전용 타입은 좌표 생성·에디터·성능을 위한 **표현(presentation) 최적화**이지 새 의미론이 아니다.
+
+### B. Components / Pieces — 구성물
+| 옵션 | 설명 | 커버리지 |
+|------|------|:------:|
+| 속성 = **key-value `Stats` + `Tags`** | HP/공격 등 고정필드 금지. 게임마다 다른 속성을 데이터로 | ✅(모델), 🔶(Stats 소비) |
+| 종류: Pawn/Token/Meeple/Unit | 보드 위 말 | ✅ |
+| 종류: Card | 손·덱·버림더미 소속 | 🔶 |
+| 종류: Tile | 배치형 조각(모듈 보드) | ⏸ |
+| 종류: Die/Marker/Cube | 무작위원·추적자·자원 큐브 | 🔶 |
+| 소유: owned / neutral / shared | 소유자 축(플레이어별·중립·공용) | ✅(owned), 🔶(neutral/shared) |
+
+### C. Setup — 초기 배치
+| 옵션 | 커버리지 |
+|------|:------:|
+| 고정 배치(정적 시작 좌표) | ✅ |
+| 딜/드로우(초기 손패 분배) | 🔶 |
+| 모듈러/가변 보드(무작위 셋업) | ⏸ |
+| 드래프트 셋업 | 🟣 |
+| 비대칭 팩션(플레이어별 상이 시작) | 🔶 |
+
+### D. Turn / Flow — 진행 구조
+| 옵션 | 설명 | 커버리지 |
+|------|------|:------:|
+| `sequential` | 순차 1인 1턴 | ✅ |
+| `round` | 라운드 단위 반복 | ✅(구조), 🔶(페이즈) |
+| `phase` | 턴 내 페이즈·`allowedActions` | 🔶 |
+| `actionPoint` | 행동점 배분 | 🔶 |
+| `priority/pass` | 전원 패스까지 진행 | 🔶 |
+| `simultaneous` | 동시 행동 선택 후 공개 | 🟣 |
+| `variableOrder/bidding` | 턴순 경매·가변 | 🟣 |
+| `realTime/timer` | 실시간 | ⏸ |
+
+> **의미론 소유권(U2):** `phase`·`allowedActions`의 의미는 **본 저장소가 정의**하고 TS·Unity 엔진은 해석만 한다.
+
+### E. Actions / Moves — 행동 동사(메커니즘)
+| 옵션 | 설명 | 계열(Engelstein) | 커버리지 |
+|------|------|------------------|:------:|
+| `slide-adjacent-empty` | 인접 빈 칸으로 이동 | Movement | ✅ |
+| `move`(경로/사거리) | 규칙적 이동(기물 타입별) | Movement | 🔶 |
+| `capture/remove` | 포획·제거 | Capture | 🔶 |
+| `place/deploy` | 신규 배치 | Placement | 🔶 |
+| `draw/play/discard` | 카드 조작 | Hand Mgmt | 🔶 |
+| `gain/spend/convert` | 자원 조작 | Economy | 🔶 |
+| `draft/pick` | 드래프트 | Drafting | 🟣 |
+| `bid/auction` | 경매 | Auction | 🟣 |
+| `vote` | 투표 | Voting | 🟣 |
+| `trade/negotiate` | 협상 | Negotiation | ⏸(스크립트 슬롯 검토) |
+| `roll` | 주사위 굴림(시드) | Dice | 🔶 |
+| `pass` | 패스 | — | 🔶 |
+
+### F. Resolution / Rules — 해결 구조 (시스템의 심장)
+| 요소 | 규칙 | 커버리지 |
+|------|------|:------:|
+| 구조 = **Trigger → Condition → Action** | 이벤트 구동 규칙 | 🔶 |
+| **프리미티브 조합**(AND/OR/NOT·비교·산술) | 명명된 게임 규칙 금지(B2). 예: 체크메이트 = `AND(IsThreatened(King), NoLegalMoves(owner))` | ✅(1종), 🔶(조합기) |
+| 프리미티브 라이브러리 | `NoLegalMoves`(✅) → `PieceCanReach`·`IsThreatened`·`ResourceCount`·`Adjacent`·`CountPieces`(🔶) | 점진 |
+| 규칙 실행 순서 | 선언 순서 + `priority` 필드로 결정론 보장(B4) | 🔶 |
+| 참조 무결성 | 존재하지 않는 id 참조 등 Loader 검증(B7) | 🔶 |
+
+> **v1의 유일 실행 프리미티브는 `NoLegalMoves`.** 나머지는 매트릭스에 *분류*돼 있으나 아직 엔진 미탑재 — 셀이 채워지는 순서가 곧 로드맵이다.
+
+### G. Information — 정보 가시성
+| 옵션 | 레퍼런스 | 커버리지 |
+|------|----------|:------:|
+| perfect(완전 정보) | 체스·고누 | ✅ |
+| hidden hand(비공개 손패) | 카드게임 | 🔶 |
+| face-down state(비공개 보드) | 정보 은닉 | 🟣 |
+| simultaneous reveal | 동시 공개 | 🟣 |
+| hidden roles/traitor | 아발론·마피아 | 🟣 |
+| fog/partial | 부분 관측 | ⏸ |
+
+### H. Randomness — 무작위 (전부 시드 RNG, B4)
+| 옵션 | 커버리지 |
+|------|:------:|
+| none | ✅ |
+| seeded dice | 🔶 |
+| seeded shuffle/draw | 🔶 |
+| random setup | ⏸ |
+
+> **부동소수점 금지·시드 RNG 경유**는 v1부터 불변 제약(사후 도입 불가, B4).
+
+### I. Economy / Resources — 경제
+| 옵션 | 레퍼런스 | 커버리지 |
+|------|----------|:------:|
+| none | 추상 전략 | ✅ |
+| resource tracks | 워커플레이스먼트 | 🔶 |
+| currency | 구매·시장 | 🔶 |
+| engine-building/production | 도미니언·스플렌더 | 🔶 |
+| conversion chains | 생산 사슬 | 🟣 |
+| market/stock | 시장 변동 | ⏸ |
+
+### J. Scoring / Victory — 종료 조건 (승리 = 프리미티브 조합)
+| 옵션 | 프리미티브 예 | 커버리지 |
+|------|---------------|:------:|
+| no-legal-moves(교착) | `NoLegalMoves(active)` → 패 | ✅ |
+| elimination/last-standing | `PlayersRemaining == 1` | 🔶 |
+| race-to-goal | `PieceAt(p, goal)` | 🔶 |
+| threshold(점수/자원) | `Resource(p, vp) >= 15` | 🔶 |
+| objective/set-collection | `HasSet(p, ...)` | 🟣 |
+| territory/majority | `Majority(p, area)` | ⏸ |
+| timed/most-at-end | 라운드 종료 시 최다 | 🔶 |
+| cooperative(대게임) | `AllObjectivesMet()` | 🟣 |
+
+### K. Players / Interaction — 플레이어
+| 옵션 | 커버리지 |
+|------|:------:|
+| count(min/max/exact) | ✅(2인), 🔶(N인) |
+| competitive | ✅ |
+| cooperative / semi-coop | 🟣 |
+| solo | 🟣 |
+| one-vs-many(팀/배신) | 🟣 |
+| hotseat / AI(휴리스틱) / network | ✅(hotseat), 🟣(AI), ⏸(network) |
+
+---
+
+## 3. 조립 모델 — 게임 = 축 벡터 + 규칙 그래프
+
+```
+Game = ⟨ A:board, B:pieces, C:setup, D:flow, E:actionSet,
+         F:ruleGraph(primitives), G:visibility, H:rng,
+         I:economy, J:victory, K:players ⟩
+```
+
+엔진은 게임을 모른다. 각 축의 옵션을 **해석**하고, F(규칙 그래프)를 프리미티브 조합으로 **평가**할 뿐이다. 같은 축 집합에 값만 바꾸면 다른 게임이 된다.
+
+**매트릭스 위의 좌표 예시** (구현이 아니라 *분류* — 각 게임이 어느 셀을 고르는지):
+
+| 게임 | A | D | E(주요) | G | H | I | J |
+|------|---|---|---------|---|---|---|---|
+| **우물고누** (v1 ✅) | nodeGraph | sequential | slide | perfect | none | none | no-legal-moves |
+| 체스 | squareGrid | sequential | move·capture | perfect | none | none | threshold(=checkmate 조합) |
+| 스플렌더 | none | round | draft·gain·convert | hidden hand | seeded draw | engine-building | threshold(15 pts) |
+| 아발론 | none | round·vote | vote | hidden roles | none | none | objective(팀) |
+
+> 이 표가 보여주는 것: 네 게임의 차이는 **축의 선택 벡터**로 남김없이 표현된다. 엔진 로드맵은 "체스를 만든다"가 아니라 **이 표의 셀(squareGrid·capture·threshold …)을 프리미티브로 채운다**로 재정의된다. 게임은 셀이 채워지면 *데이터로 저절로* 가능해진다.
+
+---
+
+## 4. 거버넌스 — 셀을 채우는 규칙
+
+새 게임 요구가 오면 **게임을 구현하지 않는다.** 대신:
+
+1. 그 게임이 요구하는 **축·옵션(매트릭스 셀)** 을 식별한다.
+2. 셀이 이미 ✅면 → **JSON만으로** 게임 성립(런타임 무수정, 목표 달성).
+3. 셀이 비었으면 → **범용 프리미티브/옵션**을 추가한다(런타임 작업임을 숨기지 않음, B2-4).
+4. 추가 심사 기준(§8 리스크): **"2개 이상 게임에서 쓰이는 범용 요소인가?"** 특정 게임 전용이면 반려. 분기별 중복·통폐합 리뷰.
+5. 절차: 매트릭스 셀 정의 → JSON Schema 반영 → **TS 참조 엔진 구현** → Golden Replay 픽스처 → Unity C# 구현(U3). 순서 불변.
+
+이로써 프리미티브 팽창은 **게임 수가 아니라 축·옵션 수**에 비례해 수렴한다 — 샌드박스가 성립하는 이유.
+
+---
+
+## 5. 산출물과 스키마의 관계 (정직한 경계)
+
+- **매트릭스(본 문서 + `schema/element-vocabulary.json`)** = 전체 요소 공간. 축·옵션·커버리지를 **데이터로** 버전 관리한다.
+- **실행 스키마(`schema/game-definition.schema.json`) + 엔진** = 매트릭스의 **✅ 부분집합만** 실행. 셀이 채워질수록 스키마가 자란다.
+- **Loader 커버리지 게이트(`engine/capabilities.ts`)** = Definition이 선언한 축 값이 **`supported`(✅) 집합 안인지** 검사하고, `deferred` 셀을 쓰면 사람이 읽을 오류를 반환(B7·§3.2). → 매트릭스가 *소비되는* 실제 코드.
+
+> **의도적 미확장:** 아직 실행 못 하는 축 슬롯(`resources`·`visibility`·`rng` …)을 스키마에 빈 채로 넣지 않는다(추측 배제, 단순성 우선). 매트릭스는 *어휘*로 존재하고, 스키마는 *실행 가능한 것*만 담는다. 셀이 프리미티브로 채워지는 증분마다 스키마에 슬롯이 추가된다.
+
+---
+
+## 6. 다음 증분 (매트릭스 기준 로드맵)
+
+3a DoD(고누·체스·장기)를 매트릭스 언어로: **A.squareGrid 해석 + E.move(기물 타입)·E.capture + F.조합기(AND/OR/비교) + F.프리미티브(PieceCanReach·IsThreatened) + J.threshold** 셀을 채운다. 각 셀 = 픽스처. 30개 픽스처 목표는 "게임 3개"가 아니라 **"셀 커버리지 × 대표 시퀀스"** 로 달성한다.

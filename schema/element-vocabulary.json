@@ -1,0 +1,140 @@
+{
+  "vocabularyVersion": "1.0.0",
+  "description": "The board-game element matrix as data (see docs/boardgame-element-matrix-v1.0.md). 11 orthogonal axes; each option carries a coverage flag. 'supported' = executable by the v1 engine; 'deferred' = classified but not yet executable (a later increment fills the cell with a general primitive). Axes with a non-null `slot` are enforced by engine/capabilities.ts against the corresponding Game Definition field.",
+  "coverage": {
+    "supported": "v1 / Phase 3a — engine executes this today",
+    "deferred": "classified in the matrix; not yet executable (fills in a later increment)"
+  },
+  "axes": {
+    "board": {
+      "title": "Space / Board",
+      "slot": "board.type",
+      "options": [
+        { "id": "nodeGraph", "coverage": "supported" },
+        { "id": "squareGrid", "coverage": "deferred" },
+        { "id": "track", "coverage": "deferred" },
+        { "id": "hex", "coverage": "deferred" },
+        { "id": "area", "coverage": "deferred" },
+        { "id": "free", "coverage": "deferred" },
+        { "id": "none", "coverage": "deferred" }
+      ]
+    },
+    "move": {
+      "title": "Actions / Moves",
+      "slot": "moves[].rule",
+      "options": [
+        { "id": "slide-adjacent-empty", "coverage": "supported" },
+        { "id": "move", "coverage": "deferred" },
+        { "id": "capture", "coverage": "deferred" },
+        { "id": "place", "coverage": "deferred" },
+        { "id": "draw", "coverage": "deferred" },
+        { "id": "play", "coverage": "deferred" },
+        { "id": "discard", "coverage": "deferred" },
+        { "id": "gain", "coverage": "deferred" },
+        { "id": "spend", "coverage": "deferred" },
+        { "id": "convert", "coverage": "deferred" },
+        { "id": "draft", "coverage": "deferred" },
+        { "id": "bid", "coverage": "deferred" },
+        { "id": "vote", "coverage": "deferred" },
+        { "id": "trade", "coverage": "deferred" },
+        { "id": "roll", "coverage": "deferred" },
+        { "id": "pass", "coverage": "deferred" }
+      ]
+    },
+    "winPrimitive": {
+      "title": "Scoring / Victory",
+      "slot": "winConditions[].primitive",
+      "options": [
+        { "id": "noLegalMoves", "coverage": "supported" },
+        { "id": "elimination", "coverage": "deferred" },
+        { "id": "raceToGoal", "coverage": "deferred" },
+        { "id": "threshold", "coverage": "deferred" },
+        { "id": "setCollection", "coverage": "deferred" },
+        { "id": "majority", "coverage": "deferred" },
+        { "id": "mostAtEnd", "coverage": "deferred" },
+        { "id": "cooperative", "coverage": "deferred" }
+      ]
+    },
+    "setup": {
+      "title": "Setup",
+      "slot": null,
+      "options": [
+        { "id": "fixed", "coverage": "supported" },
+        { "id": "deal", "coverage": "deferred" },
+        { "id": "modular", "coverage": "deferred" },
+        { "id": "draftSetup", "coverage": "deferred" },
+        { "id": "asymmetric", "coverage": "deferred" }
+      ]
+    },
+    "flow": {
+      "title": "Turn / Flow",
+      "slot": null,
+      "options": [
+        { "id": "sequential", "coverage": "supported" },
+        { "id": "round", "coverage": "deferred" },
+        { "id": "phase", "coverage": "deferred" },
+        { "id": "actionPoint", "coverage": "deferred" },
+        { "id": "priorityPass", "coverage": "deferred" },
+        { "id": "simultaneous", "coverage": "deferred" },
+        { "id": "variableOrder", "coverage": "deferred" },
+        { "id": "realTime", "coverage": "deferred" }
+      ]
+    },
+    "information": {
+      "title": "Information",
+      "slot": null,
+      "options": [
+        { "id": "perfect", "coverage": "supported" },
+        { "id": "hiddenHand", "coverage": "deferred" },
+        { "id": "faceDownState", "coverage": "deferred" },
+        { "id": "simultaneousReveal", "coverage": "deferred" },
+        { "id": "hiddenRoles", "coverage": "deferred" },
+        { "id": "fog", "coverage": "deferred" }
+      ]
+    },
+    "randomness": {
+      "title": "Randomness",
+      "slot": null,
+      "options": [
+        { "id": "none", "coverage": "supported" },
+        { "id": "seededDice", "coverage": "deferred" },
+        { "id": "seededShuffle", "coverage": "deferred" },
+        { "id": "randomSetup", "coverage": "deferred" }
+      ]
+    },
+    "economy": {
+      "title": "Economy / Resources",
+      "slot": null,
+      "options": [
+        { "id": "none", "coverage": "supported" },
+        { "id": "resourceTracks", "coverage": "deferred" },
+        { "id": "currency", "coverage": "deferred" },
+        { "id": "engineBuilding", "coverage": "deferred" },
+        { "id": "conversion", "coverage": "deferred" },
+        { "id": "market", "coverage": "deferred" }
+      ]
+    },
+    "pieceKind": {
+      "title": "Components / Pieces",
+      "slot": null,
+      "options": [
+        { "id": "token", "coverage": "supported" },
+        { "id": "card", "coverage": "deferred" },
+        { "id": "tile", "coverage": "deferred" },
+        { "id": "die", "coverage": "deferred" },
+        { "id": "resourceCube", "coverage": "deferred" }
+      ]
+    },
+    "interaction": {
+      "title": "Players / Interaction",
+      "slot": null,
+      "options": [
+        { "id": "competitive", "coverage": "supported" },
+        { "id": "cooperative", "coverage": "deferred" },
+        { "id": "semiCoop", "coverage": "deferred" },
+        { "id": "solo", "coverage": "deferred" },
+        { "id": "oneVsMany", "coverage": "deferred" }
+      ]
+    }
+  }
+}

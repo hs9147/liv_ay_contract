@@ -2,11 +2,14 @@
 
 **Game Definition** — the single contract that links `liv_ay_studio`, `liv_ay_backend`, and `liv_ay_runtime`. A game is defined by data (JSON), not code; the runtime executes the Definition. Studio and Runtime never talk directly — their only shared artifact is this repo's versioned output (repo-operations-final §5).
 
+This is **not a library of specific game rules**. It is a **sandbox that decomposes any board game into orthogonal element categories and reassembles them** — a game is a vector across those axes plus a rule graph over general primitives. The design centre is the **element taxonomy + composition matrix**, not chess or gonu; those are single points in the matrix. See **[docs/boardgame-element-matrix-v1.0.md](./docs/boardgame-element-matrix-v1.0.md)** — grounded in board-game literature (Ludii/ludemes, GGP/GDL, Engelstein's *Building Blocks*, BGG mechanisms, MDA).
+
 ## Layout
 
 ```
-schema/      # Game Definition JSON Schema (schemaVersion — B7)
-engine/      # TypeScript reference engine — the authoritative, executable semantics (B3)
+docs/        # Element taxonomy & composition matrix — the design centre
+schema/      # game-definition.schema.json (executable subset) + element-vocabulary.json (the matrix as data)
+engine/      # TypeScript reference engine + Loader capability gate — authoritative semantics (B3)
 fixtures/    # Golden Replay: command sequences + expected state snapshots (§4.1)
 codegen/     # TS/C#/Python type + validator generation      — Phase 3b+
 migrations/  # Definition migrations across major versions   — added when a v2 major lands
