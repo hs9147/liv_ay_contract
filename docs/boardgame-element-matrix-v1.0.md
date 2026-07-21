@@ -67,6 +67,7 @@
 |------|------|:------:|
 | 속성 = **key-value `Stats` + `Tags`** | HP/공격 등 고정필드 금지. 게임마다 다른 속성을 데이터로 | ✅(모델), 🔶(Stats 소비) |
 | 종류: Pawn/Token/Meeple/Unit | 보드 위 말 | ✅ |
+| **이동 = 기물 종류(kind)별 규칙** | 종류마다 다른 이동(여우≠사냥개, 폰≠룩). step 규칙을 kind에 키잉 | ✅ |
 | 종류: Card | 손·덱·버림더미 소속 | 🔶 |
 | 종류: Tile | 배치형 조각(모듈 보드) | ⏸ |
 | 종류: Die/Marker/Cube | 무작위원·추적자·자원 큐브 | 🔶 |
@@ -197,6 +198,7 @@ Game = ⟨ A:board, B:pieces, C:setup, D:flow, E:actionSet,
 | **틱택토** (v1 ✅) | squareGrid | sequential | place | perfect | none | none | line-of-N(3) |
 | **오목** (v1 ✅) | squareGrid | sequential | place | perfect | none | none | line-of-N(5) |
 | **브레이크스루** (v1 ✅) | squareGrid | sequential | step·capture(치환) | perfect | none | none | raceToGoal / elimination |
+| **여우와 사냥개** (v1 ✅) | squareGrid | sequential | step(기물별) | perfect | none | none | raceToGoal / noLegalMoves |
 | 체스 | squareGrid | sequential | step(사거리·기물별)·capture | perfect | none | none | threshold(=checkmate 조합) |
 | 스플렌더 | none | round | draft·gain·convert | hidden hand | seeded draw | engine-building | threshold(15 pts) |
 | 아발론 | none | round·vote | vote | hidden roles | none | none | objective(팀) |
@@ -231,6 +233,6 @@ Game = ⟨ A:board, B:pieces, C:setup, D:flow, E:actionSet,
 
 ## 6. 채워진 셀 · 다음 증분 (매트릭스 기준 로드맵)
 
-**채워진 셀(✅, 실행 검증됨):** `A.nodeGraph`·`A.squareGrid` / `E.slide-adjacent-empty`·`E.place`·`E.step`(+치환 포획) / `J.noLegalMoves`·`J.lineOfN`·`J.elimination`·`J.raceToGoal`. 근거 게임(픽스처): 우물고누(slide+noLegalMoves), 틱택토·오목(squareGrid+place+lineOfN), 브레이크스루(step+치환 포획+raceToGoal/elimination).
+**채워진 셀(✅, 실행 검증됨):** `A.nodeGraph`·`A.squareGrid` / `B.기물 종류별 이동` / `E.slide-adjacent-empty`·`E.place`·`E.step`(+치환 포획) / `J.noLegalMoves`·`J.lineOfN`·`J.elimination`·`J.raceToGoal`. 근거 게임(픽스처): 우물고누(slide+noLegalMoves), 틱택토·오목(squareGrid+place+lineOfN), 브레이크스루(step+치환 포획+raceToGoal/elimination), 여우와 사냥개(기물별 이동).
 
-**다음 셀(체스·장기 방면):** `E.step` 확장(사거리>1 슬라이딩 + **기물 종류별 이동 = axis B의 `pieceTypes`**) + `F.조합기`(AND/OR/비교) + `F.프리미티브`(`IsThreatened`) → 체크메이트 = `AND(IsThreatened(King), NoLegalMoves(owner))` = `J.threshold` 조합. 근거 게임 = 체커(점프 포획) → 장기/체스(기물별 이동 + 장군). 각 셀 = Golden Replay 픽스처. 30개 픽스처 목표는 "게임 N개"가 아니라 **"셀 커버리지 × 대표 시퀀스"** 로 달성한다.
+**다음 셀(체스·장기 방면):** `E.step` 확장(사거리>1 슬라이딩) + `F.조합기`(AND/OR/비교) + `F.프리미티브`(`IsThreatened`) → 체크메이트 = `AND(IsThreatened(King), NoLegalMoves(owner))` = `J.threshold` 조합. 근거 게임 = 체커(점프 포획) → 장기/체스(슬라이딩 기물 + 장군). 각 셀 = Golden Replay 픽스처. 30개 픽스처 목표는 "게임 N개"가 아니라 **"셀 커버리지 × 대표 시퀀스"** 로 달성한다.

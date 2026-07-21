@@ -43,6 +43,8 @@ export interface StepParams {
 export interface MoveDef {
   id: string;
   rule: MoveRule;
+  /** Restrict this rule to pieces of one kind (typed movement: fox vs hound, pawn vs rook). Absent = all of the mover's pieces. */
+  kind?: string;
   params?: StepParams;
 }
 
@@ -50,8 +52,8 @@ export interface MoveDef {
 export type WinPrimitive = "noLegalMoves" | "lineOfN" | "elimination" | "raceToGoal";
 export interface WinConditionDef {
   primitive: WinPrimitive;
-  /** Whom the primitive is evaluated for: the player to move, or the one who just moved. */
-  subject: "active" | "lastMoved";
+  /** Whom the primitive is evaluated for: "active" (player to move), "lastMoved", or a literal player id. */
+  subject: string;
   outcome: "activeLoses" | "subjectWins" | "draw";
   params?: { n?: number };
 }

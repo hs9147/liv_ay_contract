@@ -24,8 +24,9 @@ Filled matrix cells (each executable, each justified by a real reference game):
 | Axis | Cell | Reference game (fixture) |
 |------|------|--------------------------|
 | A Space | `nodeGraph`, `squareGrid` (adjacency + coordinates) | 우물고누 / 틱택토·오목 |
+| B Pieces | per-kind movement (typed pieces) | 여우와 사냥개 |
 | E Actions | `slide-adjacent-empty`, `place`, `step` (+ replacement capture) | 우물고누 / 틱택토·오목 / 브레이크스루 |
-| J Victory | `noLegalMoves`, `lineOfN`, `elimination`, `raceToGoal` | 우물고누 / 틱택토·오목 / 브레이크스루 |
+| J Victory | `noLegalMoves`, `lineOfN`, `elimination`, `raceToGoal` | 우물고누 / 틱택토·오목 / 브레이크스루 / 여우와 사냥개 |
 
 - **Deterministic reference engine** (`engine/`): `createInitialState`, `legalMoves`, `applyCommand`, `replay`; move rules dispatch per axis-E option, victory is evaluated per axis-J primitive. Same command sequence ⇒ same state (B4).
 - **Primitive library** (`engine/primitives.ts`): `noLegalMoves`, `lineOfN`, `elimination`, `raceToGoal` — general, reusable across ≥2 games (§8), never named per-game rules (§3.1).
@@ -33,7 +34,7 @@ Filled matrix cells (each executable, each justified by a real reference game):
 
 ### Next cells (chess/janggi direction)
 
-`E.step` extended to range > 1 (sliding) and to **per-piece-kind movement** (axis B `pieceTypes`), then `F` combinators (AND/OR/compare) + `IsThreatened` — so checkmate = `AND(IsThreatened(King), NoLegalMoves(owner))` (a `J.threshold` combination). Reference games: checkers (jump capture) → chess/janggi (typed move + check). Deferred deliberately; each new cell is a general primitive, not a game.
+`E.step` extended to range > 1 (sliding pieces), then `F` combinators (AND/OR/compare) + `IsThreatened` — so checkmate = `AND(IsThreatened(King), NoLegalMoves(owner))` (a `J.threshold` combination). Reference games: checkers (jump capture) → chess/janggi (sliding pieces + check). Deferred deliberately; each new cell is a general primitive, not a game.
 
 ## Develop
 

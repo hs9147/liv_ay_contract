@@ -60,6 +60,7 @@ export function legalMovesFor(def: GameDefinition, state: GameState, player: str
       const f = forward ? facing(def, player) : 1;
       for (const p of def.pieces) {
         if (p.owner !== player) continue;
+        if (mv.kind && p.kind !== mv.kind) continue;
         const from = state.pieces[p.id];
         if (from == null) continue;
         const c = board.coordOf(from);
@@ -110,7 +111,8 @@ function primitiveHolds(
 
 function evaluateWin(def: GameDefinition, state: GameState, lastMoved: string): GameState {
   for (const wc of def.winConditions) {
-    const subject = wc.subject === "active" ? activePlayer(def, state) : lastMoved;
+    const subject =
+      wc.subject === "active" ? activePlayer(def, state) : wc.subject === "lastMoved" ? lastMoved : wc.subject;
     if (!primitiveHolds(def, state, wc.primitive, subject, wc.params)) continue;
     if (wc.outcome === "subjectWins") return { ...state, status: "ended", winner: subject };
     if (wc.outcome === "draw") return { ...state, status: "ended", winner: null };
