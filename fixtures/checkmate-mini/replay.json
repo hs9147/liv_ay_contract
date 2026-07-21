@@ -1,0 +1,10 @@
+{
+  "game": "checkmate-mini",
+  "note": "Golden Replay. White slides the rook up the far file to r3c3, checking the black king on r3c0 along the top rank. The white king on r1c0 covers r2c0/r2c1, the rook covers r3c1; the black king has no legal (check-escaping) move -> checkmate. all(isThreatened, noLegalMoves) for the active player (Black) -> Black loses.",
+  "commands": [
+    { "type": "move", "piece": "wr", "to": "r3c3" }
+  ],
+  "snapshots": [
+    { "status": "ended", "winner": "W", "turnIndex": 1, "pieces": { "wk": "r1c0", "wr": "r3c3", "bk": "r3c0" } }
+  ]
+}

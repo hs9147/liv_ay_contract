@@ -50,6 +50,8 @@
         { "id": "lineOfN", "coverage": "supported" },
         { "id": "elimination", "coverage": "supported" },
         { "id": "raceToGoal", "coverage": "supported" },
+        { "id": "isThreatened", "coverage": "supported" },
+        { "id": "all", "coverage": "supported" },
         { "id": "threshold", "coverage": "deferred" },
         { "id": "setCollection", "coverage": "deferred" },
         { "id": "majority", "coverage": "deferred" },

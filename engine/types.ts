@@ -35,10 +35,12 @@ export interface StepParams {
   /** [dx, dy] offsets from the piece's cell; dy is multiplied by facing when `forward`. */
   vectors: [number, number][];
   forward?: boolean;
-  /** Destination must be empty, or occupied by an enemy (for captures). */
-  target: "empty" | "enemy";
+  /** empty: quiet move. enemy: capture only. move-or-capture: slide to empty or take the first enemy (rook/bishop). */
+  target: "empty" | "enemy" | "move-or-capture";
   /** "replace": the enemy on the destination is removed (chess/breakthrough capture). */
   capture?: "replace";
+  /** Max squares travelled along each vector (default 1). Sliding pieces stop at the first blocker. */
+  range?: number;
 }
 export interface MoveDef {
   id: string;
@@ -49,13 +51,27 @@ export interface MoveDef {
 }
 
 // Axis J — Scoring / Victory, as combinations of general primitives (B2).
-export type WinPrimitive = "noLegalMoves" | "lineOfN" | "elimination" | "raceToGoal";
+export type WinPrimitive =
+  | "noLegalMoves"
+  | "lineOfN"
+  | "elimination"
+  | "raceToGoal"
+  | "isThreatened"
+  | "all";
+/** A leaf primitive within an `all` combinator, optionally negated. */
+export interface SubCondition {
+  primitive: WinPrimitive;
+  not?: boolean;
+  params?: { n?: number };
+}
 export interface WinConditionDef {
   primitive: WinPrimitive;
   /** Whom the primitive is evaluated for: "active" (player to move), "lastMoved", or a literal player id. */
   subject: string;
   outcome: "activeLoses" | "subjectWins" | "draw";
   params?: { n?: number };
+  /** Sub-conditions for the `all` combinator (AND). checkmate = all(isThreatened, noLegalMoves). */
+  of?: SubCondition[];
 }
 
 // Axis D — Turn / Flow
@@ -74,6 +90,8 @@ export interface GameDefinition {
   pieces: PieceDef[];
   moves: MoveDef[];
   winConditions: WinConditionDef[];
+  /** Declares a royal piece kind whose safety constrains movement (chess/janggi check). Omit for games without check. */
+  royal?: { kind: string };
 }
 
 export interface GameState {

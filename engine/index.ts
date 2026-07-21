@@ -5,10 +5,11 @@ export {
   createInitialState,
   legalMoves,
   legalMovesFor,
+  pseudoMovesFor,
   applyCommand,
   replay,
 } from "./engine";
-export { noLegalMoves, lineOfN, elimination, raceToGoal } from "./primitives";
+export { noLegalMoves, lineOfN, elimination, raceToGoal, isThreatened } from "./primitives";
 export { buildBoard, ownerMap, facing, type Board } from "./board";
 export { validateDefinition, assertDefinition } from "./validate";
 export { checkCapabilities, assertSupported, type CapabilityIssue } from "./capabilities";

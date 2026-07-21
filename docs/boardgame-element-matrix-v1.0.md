@@ -34,7 +34,7 @@
 | **C** | **Setup** (초기 배치) | 시작 상태는 어떻게 만들어지나? | Loader | `pieces[].node`(+`setup` 예정) | ✅ 고정배치 |
 | **D** | **Turn / Flow** (진행) | 누가 언제 행동하나? | Turn Engine | `turn` | ✅ 부분 |
 | **E** | **Actions / Moves** (행동) | 어떤 동사를 쓸 수 있나? | Action Engine | `moves` | ✅ 3종(slide·place·step) |
-| **F** | **Resolution / Rules** (해결) | 행동의 효과·합법성·연쇄는? | Rule Engine | `moves[].rule`·(`rules` 예정) | ✅ 최소 |
+| **F** | **Resolution / Rules** (해결) | 행동의 효과·합법성·연쇄는? | Rule Engine | `moves[].rule`·`winConditions[].of`·`royal` | ✅ 조합기(all)·check·isThreatened |
 | **G** | **Information** (정보) | 무엇이 누구에게 보이나? | State + UI Engine | (`visibility` 예정) | ✅ 완전정보만 |
 | **H** | **Randomness** (무작위) | 운은 어디서 개입하나? | Seeded RNG | (`rng` 예정) | ✅ 무작위 없음 |
 | **I** | **Economy / Resources** (경제) | 축적·소모·전환되는 자원은? | Resource Engine | (`resources` 예정) | ⏸ |
@@ -103,8 +103,8 @@
 | `place` | 빈 칸에 예비 말 배치 | Placement | ✅ |
 | `step` | 소유자 상대 방향 벡터 이동(+치환 포획) | Movement/Capture | ✅ |
 | capture(치환) | 적 칸으로 이동해 제거(체스·장기형) | Capture | ✅(step `capture:replace`) |
+| `step` 슬라이딩(range>1) | 방향으로 미끄러져 이동, 첫 장애물서 정지(룩·비숍·차·포) | Movement | ✅ |
 | capture(점프) | 인접 적을 뛰어넘어 제거(체커형) | Capture | 🔶 |
-| `move`(사거리>1) | 슬라이딩 이동(룩·비숍) | Movement | 🔶 |
 | `draw/play/discard` | 카드 조작 | Hand Mgmt | 🔶 |
 | `gain/spend/convert` | 자원 조작 | Economy | 🔶 |
 | `draft/pick` | 드래프트 | Drafting | 🟣 |
@@ -118,8 +118,9 @@
 | 요소 | 규칙 | 커버리지 |
 |------|------|:------:|
 | 구조 = **Trigger → Condition → Action** | 이벤트 구동 규칙 | 🔶 |
-| **프리미티브 조합**(AND/OR/NOT·비교·산술) | 명명된 게임 규칙 금지(B2). 예: 체크메이트 = `AND(IsThreatened(King), NoLegalMoves(owner))` | ✅(1종), 🔶(조합기) |
-| 프리미티브 라이브러리 | `NoLegalMoves`(✅) → `PieceCanReach`·`IsThreatened`·`ResourceCount`·`Adjacent`·`CountPieces`(🔶) | 점진 |
+| **프리미티브 조합**(AND `all`, NOT `not`) | 명명된 게임 규칙 금지(B2). 체크메이트 = `all(isThreatened, noLegalMoves)`, 스테일메이트 = `all(not isThreatened, noLegalMoves)→무` | ✅ |
+| **왕 안전(check)** | `royal` 선언 시 자기 왕이 잡히는 수 금지 → 합법수 필터. `isThreatened` = 적 의사수가 왕을 잡는가 | ✅ |
+| 프리미티브 라이브러리 | `NoLegalMoves`·`LineOfN`·`Elimination`·`RaceToGoal`·`IsThreatened`(✅) → `PieceCanReach`·`ResourceCount`(🔶) | 점진 |
 | 규칙 실행 순서 | 선언 순서 + `priority` 필드로 결정론 보장(B4) | 🔶 |
 | 참조 무결성 | 존재하지 않는 id 참조 등 Loader 검증(B7) | 🔶 |
 
@@ -165,6 +166,8 @@
 | threshold(점수/자원) | `Resource(p, vp) >= 15` | 🔶 |
 | objective/set-collection | `HasSet(p, ...)` | 🟣 |
 | territory/majority | `Majority(p, area)` | ⏸ |
+| checkmate(장군+외통) | `all(isThreatened(king), noLegalMoves)` → 패 (체스·장기) | ✅ |
+| stalemate(교착 무승부) | `all(not isThreatened, noLegalMoves)` → 무 | ✅ |
 | timed/most-at-end | 라운드 종료 시 최다 | 🔶 |
 | cooperative(대게임) | `AllObjectivesMet()` | 🟣 |
 
@@ -199,7 +202,8 @@ Game = ⟨ A:board, B:pieces, C:setup, D:flow, E:actionSet,
 | **오목** (v1 ✅) | squareGrid | sequential | place | perfect | none | none | line-of-N(5) |
 | **브레이크스루** (v1 ✅) | squareGrid | sequential | step·capture(치환) | perfect | none | none | raceToGoal / elimination |
 | **여우와 사냥개** (v1 ✅) | squareGrid | sequential | step(기물별) | perfect | none | none | raceToGoal / noLegalMoves |
-| 체스 | squareGrid | sequential | step(사거리·기물별)·capture | perfect | none | none | threshold(=checkmate 조합) |
+| **미니 체크메이트** (v1 ✅) | squareGrid | sequential | step(슬라이딩·기물별)·capture | perfect | none | none | **checkmate = all(isThreatened, noLegalMoves)** |
+| 체스(정식) | squareGrid | sequential | +캐슬링·앙파상·프로모션 | perfect | none | none | checkmate |
 | 스플렌더 | none | round | draft·gain·convert | hidden hand | seeded draw | engine-building | threshold(15 pts) |
 | 아발론 | none | round·vote | vote | hidden roles | none | none | objective(팀) |
 
@@ -233,6 +237,6 @@ Game = ⟨ A:board, B:pieces, C:setup, D:flow, E:actionSet,
 
 ## 6. 채워진 셀 · 다음 증분 (매트릭스 기준 로드맵)
 
-**채워진 셀(✅, 실행 검증됨):** `A.nodeGraph`·`A.squareGrid` / `B.기물 종류별 이동` / `E.slide-adjacent-empty`·`E.place`·`E.step`(+치환 포획) / `J.noLegalMoves`·`J.lineOfN`·`J.elimination`·`J.raceToGoal`. 근거 게임(픽스처): 우물고누(slide+noLegalMoves), 틱택토·오목(squareGrid+place+lineOfN), 브레이크스루(step+치환 포획+raceToGoal/elimination), 여우와 사냥개(기물별 이동).
+**채워진 셀(✅, 실행 검증됨):** `A.nodeGraph`·`A.squareGrid` / `B.기물 종류별 이동` / `E.slide-adjacent-empty`·`E.place`·`E.step`(+치환 포획, +사거리>1 슬라이딩) / `F.조합기 all`·`F.왕 안전(check)`·`isThreatened` / `J.noLegalMoves`·`J.lineOfN`·`J.elimination`·`J.raceToGoal`·`J.checkmate`·`J.stalemate`. 근거 게임(픽스처): 우물고누·틱택토·오목·브레이크스루·여우와 사냥개·**미니 체크메이트(K+R 대 K)**.
 
-**다음 셀(체스·장기 방면):** `E.step` 확장(사거리>1 슬라이딩) + `F.조합기`(AND/OR/비교) + `F.프리미티브`(`IsThreatened`) → 체크메이트 = `AND(IsThreatened(King), NoLegalMoves(owner))` = `J.threshold` 조합. 근거 게임 = 체커(점프 포획) → 장기/체스(슬라이딩 기물 + 장군). 각 셀 = Golden Replay 픽스처. 30개 픽스처 목표는 "게임 N개"가 아니라 **"셀 커버리지 × 대표 시퀀스"** 로 달성한다.
+**다음 셀:** 정식 체스/장기의 특수 규칙(캐슬링·앙파상·프로모션·포/차 구분) + `E.capture`(점프, 체커) + `D.round/phase`·`I.자원`·`G.은닉정보`(→ Tier 2/3 스플렌더·아발론). 각 셀 = Golden Replay 픽스처. 30개 픽스처 목표는 "게임 N개"가 아니라 **"셀 커버리지 × 대표 시퀀스"** 로 달성한다.

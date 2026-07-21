@@ -106,8 +106,9 @@
                 "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer" } }
               },
               "forward": { "type": "boolean" },
-              "target": { "enum": ["empty", "enemy"] },
-              "capture": { "enum": ["replace"] }
+              "target": { "enum": ["empty", "enemy", "move-or-capture"] },
+              "capture": { "enum": ["replace"] },
+              "range": { "type": "integer", "minimum": 1 }
             }
           }
         }
@@ -120,18 +121,44 @@
         "type": "object",
         "additionalProperties": false,
         "required": ["primitive", "subject", "outcome"],
-        "description": "Element axis J. A victory is a general primitive evaluated for a subject player (B2). Evaluated in declaration order (determinism).",
+        "description": "Element axis J. A victory is a general primitive (or an `all` combination of primitives) evaluated for a subject player (B2). Evaluated in declaration order (determinism). checkmate = all(isThreatened, noLegalMoves).",
         "properties": {
-          "primitive": { "enum": ["noLegalMoves", "lineOfN", "elimination", "raceToGoal"] },
+          "primitive": { "enum": ["noLegalMoves", "lineOfN", "elimination", "raceToGoal", "isThreatened", "all"] },
           "subject": { "type": "string", "description": "\"active\", \"lastMoved\", or a literal player id." },
           "outcome": { "enum": ["activeLoses", "subjectWins", "draw"] },
           "params": {
             "type": "object",
             "additionalProperties": false,
             "properties": { "n": { "type": "integer", "minimum": 1 } }
+          },
+          "of": {
+            "type": "array",
+            "minItems": 1,
+            "description": "Sub-conditions for the `all` combinator (AND).",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["primitive"],
+              "properties": {
+                "primitive": { "enum": ["noLegalMoves", "lineOfN", "elimination", "raceToGoal", "isThreatened"] },
+                "not": { "type": "boolean" },
+                "params": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": { "n": { "type": "integer", "minimum": 1 } }
+                }
+              }
+            }
           }
         }
       }
+    },
+    "royal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "description": "Declares a royal piece kind whose safety constrains movement (check). Omit for games without check.",
+      "properties": { "kind": { "type": "string" } }
     }
   }
 }

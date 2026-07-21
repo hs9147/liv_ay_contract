@@ -4,7 +4,7 @@
 // they are the executable "cells" of the element matrix (axes F/J).
 
 import type { GameDefinition, GameState } from "./types";
-import { legalMovesFor } from "./engine";
+import { legalMovesFor, pseudoMovesFor } from "./engine";
 import { buildBoard, facing, ownerMap } from "./board";
 
 /** True when `player` has no legal action. Powers stalemate/trap victory (gonu, chess draw). */
@@ -60,6 +60,26 @@ function key(x: number, y: number): string {
 /** True when every piece not owned by `player` is off-board. Powers last-standing victory (breakthrough, chess loss-of-all). */
 export function elimination(def: GameDefinition, state: GameState, player: string): boolean {
   return def.pieces.filter((p) => p.owner !== player).every((p) => state.pieces[p.id] == null);
+}
+
+/**
+ * True when any enemy pseudo-move would capture `player`'s royal piece — i.e. the
+ * royal is in check. Uses pseudo-moves (unfiltered) for attack detection to avoid
+ * recursion. Powers check/checkmate: checkmate = all(isThreatened, noLegalMoves).
+ */
+export function isThreatened(def: GameDefinition, state: GameState, player: string): boolean {
+  if (!def.royal) return false;
+  const royalIds = new Set(
+    def.pieces.filter((p) => p.owner === player && p.kind === def.royal!.kind).map((p) => p.id),
+  );
+  if (royalIds.size === 0) return false;
+  for (const enemy of def.turn.order) {
+    if (enemy === player) continue;
+    for (const m of pseudoMovesFor(def, state, enemy)) {
+      if (m.captures && royalIds.has(m.captures)) return true;
+    }
+  }
+  return false;
 }
 
 /**
