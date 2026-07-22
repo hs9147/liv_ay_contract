@@ -29,6 +29,18 @@ function nextRng(s: number): number {
   return (t ^ (t >>> 14)) >>> 0;
 }
 
+/** Seeded Fisher–Yates shuffle. Returns the shuffled copy and the advanced PRNG state (B4). */
+function seededShuffle<T>(arr: T[], seed: number): [T[], number] {
+  const a = [...arr];
+  let r = seed;
+  for (let i = a.length - 1; i > 0; i--) {
+    r = nextRng(r);
+    const j = r % (i + 1);
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return [a, r];
+}
+
 function usesThreshold(def: GameDefinition): boolean {
   return def.winConditions.some(
     (wc) => wc.primitive === "threshold" || (wc.of ?? []).some((s) => s.primitive === "threshold"),
@@ -57,7 +69,13 @@ export function createInitialState(def: GameDefinition): GameState {
       }
     }
     const size = def.market?.size ?? 0;
-    const deck = def.market?.deck ?? [];
+    let deck = def.market?.deck ?? [];
+    if (def.market?.shuffle && def.rngSeed !== undefined) {
+      const [shuffled, rngAfter] = seededShuffle(deck, def.rngSeed);
+      deck = shuffled;
+      state.deck = shuffled; // persist the shuffled order for market refills
+      state.rng = rngAfter;
+    }
     state.resources = resources;
     state.bonuses = bonuses;
     state.supply = { ...(def.supply ?? {}) };
@@ -65,8 +83,8 @@ export function createInitialState(def: GameDefinition): GameState {
     state.deckPos = size;
   }
   if (def.rngSeed !== undefined) {
-    state.rng = def.rngSeed;
-    state.pending = 0;
+    if (state.rng === undefined) state.rng = def.rngSeed;
+    if (def.moves.some((m) => m.rule === "roll" || m.rule === "hold")) state.pending = 0;
   }
   return state;
 }
@@ -319,7 +337,7 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
     if (card.bonus) bonuses[mover][card.bonus] = (bonuses[mover][card.bonus] ?? 0) + 1;
     const market = (state.market ?? []).filter((c) => c !== cmd.card);
     let deckPos = state.deckPos ?? 0;
-    const deck = def.market?.deck ?? [];
+    const deck = state.deck ?? def.market?.deck ?? [];
     if (deckPos < deck.length) {
       market.push(deck[deckPos]);
       deckPos++;

@@ -1,0 +1,14 @@
+{
+  "game": "splendor-shuffled",
+  "note": "Golden Replay (rngSeed 3). The deck [c1,c2,c3,c4] shuffles to [c2,c1,c4,c3], so the opening market is [c2,c1] (not the definition order) and the refill after a purchase draws c4. A takes green, B takes red, A buys c2 to reach the 1-point threshold.",
+  "commands": [
+    { "type": "gain", "resource": "g" },
+    { "type": "gain", "resource": "r" },
+    { "type": "buy", "card": "c2" }
+  ],
+  "snapshots": [
+    { "status": "playing", "winner": null, "turnIndex": 1, "pieces": {}, "points": { "A": 0, "B": 0 }, "resources": { "A": { "r": 0, "g": 1 }, "B": { "r": 0, "g": 0 } }, "bonuses": { "A": { "r": 0, "g": 0 }, "B": { "r": 0, "g": 0 } }, "supply": { "r": 4, "g": 3 }, "deck": ["c2", "c1", "c4", "c3"], "market": ["c2", "c1"], "deckPos": 2, "rng": 3505636526 },
+    { "status": "playing", "winner": null, "turnIndex": 0, "pieces": {}, "points": { "A": 0, "B": 0 }, "resources": { "A": { "r": 0, "g": 1 }, "B": { "r": 1, "g": 0 } }, "bonuses": { "A": { "r": 0, "g": 0 }, "B": { "r": 0, "g": 0 } }, "supply": { "r": 3, "g": 3 }, "deck": ["c2", "c1", "c4", "c3"], "market": ["c2", "c1"], "deckPos": 2, "rng": 3505636526 },
+    { "status": "ended", "winner": "A", "turnIndex": 1, "pieces": {}, "points": { "A": 1, "B": 0 }, "resources": { "A": { "r": 0, "g": 0 }, "B": { "r": 1, "g": 0 } }, "bonuses": { "A": { "r": 0, "g": 1 }, "B": { "r": 0, "g": 0 } }, "supply": { "r": 3, "g": 4 }, "deck": ["c2", "c1", "c4", "c3"], "market": ["c1", "c4"], "deckPos": 3, "rng": 3505636526 }
+  ]
+}

@@ -146,7 +146,8 @@
 |------|:------:|
 | none | ✅ |
 | seeded dice | ✅ |
-| seeded shuffle/draw | 🔶 |
+| seeded shuffle | ✅ (덱 셋업 셔플, 동일 PRNG 재사용) |
+| seeded draw | 🔶 |
 | random setup | ⏸ |
 
 > **부동소수점 금지·시드 RNG 경유**는 v1부터 불변 제약(사후 도입 불가, B4).
@@ -278,6 +279,6 @@ Game = ⟨ A:board, B:pieces, C:setup, D:flow, E:actionSet,
 
 **Tier 1 능력 셀은 사실상 소진.** 다음은 두 갈래다:
 - **축 L(특수 규칙) 하위 메커니즘** — 정식 체스/장기·체커 정제는 §2.L의 로드맵대로 `transform-kind`→`history/flags`→`compound-move`→`screen/zone`→`mandatory/continue` 순으로 채운다. **게임이 아니라 하위 메커니즘을 구현**하고 특수 규칙은 데이터로 조립.
-- **상위 Tier** — **Tier 2 진행 중**: `I.자원`·`E.gain/buy`·시장·엔진빌딩(스플렌더 미니) + `H.시드 주사위`·`E.roll/hold`·`D.턴 연장`(피그). 시드 RNG는 이제 모든 무작위의 토대 — 잔여 Tier 2 = `H.시드 셔플`(피그의 RNG 재사용) + `B.손패 카드/덱`·`D.round/phase`(도미니언). **Tier 3**(`G.은닉정보`·`E.vote` — 아발론).
+- **상위 Tier** — **Tier 2 진행 중**: `I.자원`·`E.gain/buy`·시장·엔진빌딩(스플렌더) + `H.시드 주사위`·`E.roll/hold`·`D.턴 연장`(피그) + `H.시드 셔플`(스플렌더 셔플판 — 동일 PRNG 재사용). 잔여 Tier 2 = `G.은닉정보`(비공개 손패) + `B.손패 카드/덱`·`E.draw/play`·`D.round/phase`(도미니언). **Tier 3**(`G.은닉역할`·`E.vote` — 아발론).
 
 각 셀 = Golden Replay 픽스처. 30개 픽스처 목표는 "게임 N개"가 아니라 **"셀 커버리지 × 대표 시퀀스"** 로 달성한다.

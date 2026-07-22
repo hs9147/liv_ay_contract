@@ -190,7 +190,8 @@
       "required": ["size", "deck"],
       "properties": {
         "size": { "type": "integer", "minimum": 1 },
-        "deck": { "type": "array", "items": { "type": "string" } }
+        "deck": { "type": "array", "items": { "type": "string" } },
+        "shuffle": { "type": "boolean", "description": "Shuffle the deck at setup with the seeded PRNG (requires rngSeed)." }
       },
       "description": "Face-up market: the first `size` of `deck` start face-up; the rest refill on purchase."
     },

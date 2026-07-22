@@ -105,7 +105,7 @@
       "options": [
         { "id": "none", "coverage": "supported" },
         { "id": "seededDice", "coverage": "supported" },
-        { "id": "seededShuffle", "coverage": "deferred" },
+        { "id": "seededShuffle", "coverage": "supported" },
         { "id": "randomSetup", "coverage": "deferred" }
       ]
     },

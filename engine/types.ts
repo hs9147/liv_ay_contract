@@ -69,6 +69,8 @@ export interface MarketDef {
   /** Face-up cards; the first `size` of `deck` start face-up, the rest form the draw pile. */
   size: number;
   deck: string[];
+  /** Shuffle the deck at setup with the seeded PRNG (requires rngSeed). Real decks are shuffled. */
+  shuffle?: boolean;
 }
 
 // Axis J — Scoring / Victory, as combinations of general primitives (B2).
@@ -139,6 +141,8 @@ export interface GameState {
   supply?: Record<string, number>;
   /** Face-up market cards. */
   market?: string[];
+  /** Working draw-pile order; present only when the deck was shuffled at setup (else the definition's order is used). */
+  deck?: string[];
   /** Index of the next card to draw from the deck. */
   deckPos?: number;
   // Axis H / press-luck state.

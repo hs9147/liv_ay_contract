@@ -27,9 +27,9 @@ Filled matrix cells (each executable, each justified by a real reference game):
 | B Pieces | per-kind movement (typed pieces) | 여우와 사냥개 |
 | E Actions | `slide-adjacent-empty`, `place`, `step` (+capture, +sliding), `jump-capture`, `gain`, `buy`, `roll`, `hold` | …스플렌더(미니) / 피그 |
 | F Rules | `all` combinator (AND/NOT), royal check, `isThreatened` | 미니 체크메이트 |
-| H Randomness | seeded PRNG (dice), press-your-luck turn continuation | 피그 |
+| H Randomness | seeded PRNG (dice + deck shuffle), press-your-luck turn continuation | 피그 / 스플렌더(셔플) |
 | I Economy | resources, card market (deck refill), engine-building bonuses | 스플렌더(미니) |
-| J Victory | `noLegalMoves`, `lineOfN`, `elimination`, `raceToGoal`, checkmate, stalemate, **threshold** | 9 games |
+| J Victory | `noLegalMoves`, `lineOfN`, `elimination`, `raceToGoal`, checkmate, stalemate, **threshold** | 10 games |
 
 - **Deterministic reference engine** (`engine/`): move rules dispatch per axis-E option; victory per axis-J primitive or an `all(...)` combination. With a declared `royal`, moves that leave the king in check are filtered out (`pseudoMovesFor` vs `legalMovesFor`). Same command sequence ⇒ same state (B4).
 - **Primitive library** (`engine/primitives.ts`): `noLegalMoves`, `lineOfN`, `elimination`, `raceToGoal`, `isThreatened` — general, reusable across ≥2 games (§8), never named per-game rules (§3.1).
@@ -37,7 +37,7 @@ Filled matrix cells (each executable, each justified by a real reference game):
 
 ### Next cells
 
-Tier 1 cells covered; **Tier 2 underway** — reduced Splendor (resources, card market, engine-building, threshold) and Pig (seeded PRNG dice + press-your-luck turn continuation). Seeded RNG now underpins all randomness. Remaining Tier 2: seeded shuffle (reuses the PRNG), hand cards/decks (`B`), turn phases (`D`) for Dominion; then Tier 3 hidden info (`G`) + voting (`E`) for Avalon. Special rules (castling, en passant, promotion, cannon, forced capture) are held as a **provisional axis L** — decomposed into general sub-mechanisms in the matrix doc, definition deferred until more real examples are studied. Each new cell is a general primitive, not a game.
+Tier 1 cells covered; **Tier 2 underway** — reduced Splendor (resources, card market, engine-building, threshold), Pig (seeded PRNG dice + press-your-luck), and shuffled Splendor (seeded deck shuffle, reusing the PRNG). Remaining Tier 2: hidden hand info (`G`), hand cards/decks (`B`) with draw/play, turn phases (`D`) for Dominion; then Tier 3 hidden roles (`G`) + voting (`E`) for Avalon. Special rules (castling, en passant, promotion, cannon, forced capture) are held as a **provisional axis L** — decomposed into general sub-mechanisms in the matrix doc, definition deferred until more real examples are studied. Each new cell is a general primitive, not a game.
 
 ## Develop
 
