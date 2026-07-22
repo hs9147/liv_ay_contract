@@ -90,8 +90,8 @@
         "properties": {
           "id": { "type": "string" },
           "rule": {
-            "enum": ["slide-adjacent-empty", "place", "step", "jump-capture", "gain", "buy", "roll", "hold"],
-            "description": "Element axis E. Board: slide-adjacent-empty, place, step (params), jump-capture. Economy: gain, buy. Press-luck: roll (draw a die from the seeded PRNG; a 1 busts and passes the turn, else accumulate and keep rolling), hold (bank the turn's pending points and pass)."
+            "enum": ["slide-adjacent-empty", "place", "step", "jump-capture", "gain", "buy", "roll", "hold", "draw", "play"],
+            "description": "Element axis E. Board: slide-adjacent-empty, place, step, jump-capture. Economy: gain, buy. Press-luck: roll, hold. Deck: draw (top of deck to hand; reshuffle discard when empty), play (a hand card to discard, applying its effect)."
           },
           "kind": { "type": "string", "description": "Restrict this rule to pieces of one kind (typed movement). Omit to apply to all of the mover's pieces." },
           "params": {
@@ -175,14 +175,14 @@
       "additionalProperties": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["cost", "points"],
+        "required": ["points"],
         "properties": {
           "cost": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } },
           "points": { "type": "integer", "minimum": 0 },
           "bonus": { "type": "string" }
         }
       },
-      "description": "Purchasable cards by id: cost (resources), prestige points, optional permanent bonus (discount)."
+      "description": "Cards by id: points, optional cost (market cards) + permanent bonus (discount)."
     },
     "market": {
       "type": "object",
@@ -199,6 +199,11 @@
       "type": "integer",
       "minimum": 0,
       "description": "Element axis H. Seed for the deterministic PRNG (dice/shuffle). Same seed + commands => same states (B4)."
+    },
+    "playerDecks": {
+      "type": "object",
+      "additionalProperties": { "type": "array", "items": { "type": "string" } },
+      "description": "Element axis B/G (deck games). Per-player starting deck of card-type ids (duplicates allowed)."
     }
   }
 }

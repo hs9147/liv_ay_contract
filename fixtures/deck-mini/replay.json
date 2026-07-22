@@ -1,0 +1,14 @@
+{
+  "game": "deck-mini",
+  "note": "Golden Replay. A draws the top of its deck (gold) into hand, B draws gold, then A plays gold from hand to its discard, scoring 2 points to reach the threshold. Drawn cards leave the deck; played cards go to the discard.",
+  "commands": [
+    { "type": "draw" },
+    { "type": "draw" },
+    { "type": "play", "card": "gold" }
+  ],
+  "snapshots": [
+    { "status": "playing", "winner": null, "turnIndex": 1, "pieces": {}, "points": { "A": 0, "B": 0 }, "rng": 1, "deckZone": { "A": ["estate"], "B": ["gold", "estate"] }, "hand": { "A": ["gold"], "B": [] }, "discard": { "A": [], "B": [] } },
+    { "status": "playing", "winner": null, "turnIndex": 0, "pieces": {}, "points": { "A": 0, "B": 0 }, "rng": 1, "deckZone": { "A": ["estate"], "B": ["estate"] }, "hand": { "A": ["gold"], "B": ["gold"] }, "discard": { "A": [], "B": [] } },
+    { "status": "ended", "winner": "A", "turnIndex": 1, "pieces": {}, "points": { "A": 2, "B": 0 }, "rng": 1, "deckZone": { "A": ["estate"], "B": ["estate"] }, "hand": { "A": [], "B": ["gold"] }, "discard": { "A": ["gold"], "B": [] } }
+  ]
+}

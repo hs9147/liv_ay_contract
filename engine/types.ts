@@ -37,7 +37,9 @@ export type MoveRule =
   | "gain"
   | "buy"
   | "roll"
-  | "hold";
+  | "hold"
+  | "draw"
+  | "play";
 /** Config for the `step` rule: move along owner-relative direction vectors. */
 export interface StepParams {
   /** [dx, dy] offsets from the piece's cell; dy is multiplied by facing when `forward`. */
@@ -60,7 +62,8 @@ export interface MoveDef {
 
 // Axis B/I — Tier 2 economy: purchasable cards and a shared market over a deck.
 export interface CardDef {
-  cost: Record<string, number>;
+  /** Purchase cost (market cards). Omit for deck cards played from hand. */
+  cost?: Record<string, number>;
   points: number;
   /** Permanent resource discount granted on purchase (engine-building). */
   bonus?: string;
@@ -125,6 +128,8 @@ export interface GameDefinition {
   market?: MarketDef;
   // Axis H — randomness. Seed for the deterministic PRNG (dice/shuffle). Same seed + commands => same states (B4).
   rngSeed?: number;
+  // Axis B/G — deck games (Tier 2). Per-player starting decks of card-type ids (duplicates allowed).
+  playerDecks?: Record<string, string[]>;
 }
 
 export interface GameState {
@@ -150,6 +155,10 @@ export interface GameState {
   rng?: number;
   /** Unbanked points accumulated this turn (press-your-luck). */
   pending?: number;
+  // Axis B/G — deck-game zones (per player).
+  deckZone?: Record<string, string[]>;
+  hand?: Record<string, string[]>;
+  discard?: Record<string, string[]>;
 }
 
 export interface MoveCommand {
@@ -175,7 +184,22 @@ export interface RollCommand {
 export interface HoldCommand {
   type: "hold";
 }
-export type Command = MoveCommand | PlaceCommand | GainCommand | BuyCommand | RollCommand | HoldCommand;
+export interface DrawCommand {
+  type: "draw";
+}
+export interface PlayCommand {
+  type: "play";
+  card: string;
+}
+export type Command =
+  | MoveCommand
+  | PlaceCommand
+  | GainCommand
+  | BuyCommand
+  | RollCommand
+  | HoldCommand
+  | DrawCommand
+  | PlayCommand;
 
 export interface LegalMove {
   rule: MoveRule;

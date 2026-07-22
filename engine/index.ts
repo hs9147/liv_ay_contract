@@ -8,6 +8,7 @@ export {
   pseudoMovesFor,
   applyCommand,
   replay,
+  view,
 } from "./engine";
 export { noLegalMoves, lineOfN, elimination, raceToGoal, isThreatened } from "./primitives";
 export { buildBoard, ownerMap, facing, type Board } from "./board";

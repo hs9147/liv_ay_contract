@@ -35,7 +35,7 @@
 | **D** | **Turn / Flow** (진행) | 누가 언제 행동하나? | Turn Engine | `turn` | ✅ 부분 |
 | **E** | **Actions / Moves** (행동) | 어떤 동사를 쓸 수 있나? | Action Engine | `moves` | ✅ 6종(slide·place·step·jump·gain·buy) |
 | **F** | **Resolution / Rules** (해결) | 행동의 효과·합법성·연쇄는? | Rule Engine | `moves[].rule`·`winConditions[].of`·`royal` | ✅ 조합기(all)·check·isThreatened |
-| **G** | **Information** (정보) | 무엇이 누구에게 보이나? | State + UI Engine | (`visibility` 예정) | ✅ 완전정보만 |
+| **G** | **Information** (정보) | 무엇이 누구에게 보이나? | State + `view()` | `playerDecks`(상태 `hand`·`deckZone`) | ✅ 완전정보·비공개 손패 |
 | **H** | **Randomness** (무작위) | 운은 어디서 개입하나? | Seeded RNG | `rngSeed`·상태 `rng` | ✅ 없음·시드 주사위 |
 | **I** | **Economy / Resources** (경제) | 축적·소모·전환되는 자원은? | Resource Engine | `resourceTypes`·`supply`·`cards`·`market` | ✅ 자원·카드시장·엔진빌딩 |
 | **J** | **Scoring / Victory** (종료) | 언제 누가 이기나? | Rule Engine(승리 프리미티브) | `winConditions` | ✅ 7 프리미티브(…·checkmate·threshold) |
@@ -69,7 +69,7 @@
 | 속성 = **key-value `Stats` + `Tags`** | HP/공격 등 고정필드 금지. 게임마다 다른 속성을 데이터로 | ✅(모델), 🔶(Stats 소비) |
 | 종류: Pawn/Token/Meeple/Unit | 보드 위 말 | ✅ |
 | **이동 = 기물 종류(kind)별 규칙** | 종류마다 다른 이동(여우≠사냥개, 폰≠룩). step 규칙을 kind에 키잉 | ✅ |
-| 종류: Card | 손·덱·버림더미 소속 | 🔶 |
+| 종류: Card + 존(zone) | 덱→손→버림더미 이동, 카드 타입(중복 허용) | ✅ |
 | 종류: Tile | 배치형 조각(모듈 보드) | ⏸ |
 | 종류: Die/Marker/Cube | 무작위원·추적자·자원 큐브 | 🔶 |
 | 소유: owned / neutral / shared | 소유자 축(플레이어별·중립·공용) | ✅(owned), 🔶(neutral/shared) |
@@ -110,7 +110,7 @@
 | `gain` | 공급처에서 자원 토큰 획득 | Economy | ✅ |
 | `buy` | 시장 카드 구매(비용−보너스 지불) | Economy | ✅ |
 | `roll` / `hold` | 시드 주사위 굴림(프레스-럭) / 뱅킹 | Dice/Press-luck | ✅ |
-| `draw/play/discard` | 손패 카드 조작(덱→손→버림) | Hand Mgmt | 🔶 |
+| `draw` / `play` | 덱→손 뽑기(빈 덱은 버림더미 리셔플) / 손패→버림더미 효과 | Hand Mgmt | ✅ |
 | `spend/convert` | 자원 소모·전환 | Economy | 🔶 |
 | `draft/pick` | 드래프트 | Drafting | 🟣 |
 | `bid/auction` | 경매 | Auction | 🟣 |
@@ -135,7 +135,7 @@
 | 옵션 | 레퍼런스 | 커버리지 |
 |------|----------|:------:|
 | perfect(완전 정보) | 체스·고누 | ✅ |
-| hidden hand(비공개 손패) | 카드게임 | 🔶 |
+| hidden hand(비공개 손패) | 카드게임 | ✅ (`view()`가 상대 손패·덱 순서 은닉) |
 | face-down state(비공개 보드) | 정보 은닉 | 🟣 |
 | simultaneous reveal | 동시 공개 | 🟣 |
 | hidden roles/traitor | 아발론·마피아 | 🟣 |
@@ -243,6 +243,7 @@ Game = ⟨ A:board, B:pieces, C:setup, D:flow, E:actionSet,
 | 체스(정식) | squareGrid | sequential | +캐슬링·앙파상·프로모션 | perfect | none | none | checkmate |
 | **스플렌더(미니)** (v1 ✅) | none | sequential | gain·buy | perfect | none | resource·market·engine-building | threshold(n pts) |
 | **피그** (v1 ✅) | none | 연장 | roll·hold | perfect | seeded dice | 점수 뱅킹 | threshold(n pts) |
+| **덱 게임(미니)** (v1 ✅) | none | sequential | draw·play | **hidden hand** | seeded shuffle(리셔플) | 덱/손/버림 | threshold(n pts) |
 | 아발론 | none | round·vote | vote | hidden roles | none | none | objective(팀) |
 
 > **틱택토 ↔ 오목이 이 표의 핵심 증명이다:** 둘의 차이는 `A.width/height`와 `J.line-of-N`의 `n`이라는 **데이터 두 값**뿐 — 엔진은 한 줄도 다르지 않다(`fixtures/tic-tac-toe`·`fixtures/gomoku`, 실제 픽스처로 검증됨). 게임의 차이는 **축의 선택 벡터**로 남김없이 표현되고, 엔진 로드맵은 "체스를 만든다"가 아니라 **이 표의 셀(capture·threshold …)을 프리미티브로 채운다**로 재정의된다. 셀이 채워지면 그 셀을 쓰는 모든 게임이 *데이터로 저절로* 가능해진다.
@@ -279,6 +280,6 @@ Game = ⟨ A:board, B:pieces, C:setup, D:flow, E:actionSet,
 
 **Tier 1 능력 셀은 사실상 소진.** 다음은 두 갈래다:
 - **축 L(특수 규칙) 하위 메커니즘** — 정식 체스/장기·체커 정제는 §2.L의 로드맵대로 `transform-kind`→`history/flags`→`compound-move`→`screen/zone`→`mandatory/continue` 순으로 채운다. **게임이 아니라 하위 메커니즘을 구현**하고 특수 규칙은 데이터로 조립.
-- **상위 Tier** — **Tier 2 진행 중**: `I.자원`·`E.gain/buy`·시장·엔진빌딩(스플렌더) + `H.시드 주사위`·`E.roll/hold`·`D.턴 연장`(피그) + `H.시드 셔플`(스플렌더 셔플판 — 동일 PRNG 재사용). 잔여 Tier 2 = `G.은닉정보`(비공개 손패) + `B.손패 카드/덱`·`E.draw/play`·`D.round/phase`(도미니언). **Tier 3**(`G.은닉역할`·`E.vote` — 아발론).
+- **상위 Tier** — **Tier 2 능력 셀 소진**: 자원·시장·엔진빌딩(스플렌더) / 시드 주사위·프레스-럭(피그) / 시드 셔플(스플렌더 셔플판) / 덱·손·버림 존·draw·play·**비공개 손패**(덱 게임). 잔여 Tier 2 정제 = `D.round/phase`(턴 페이즈)·카드 효과(+draw/+coins). **Tier 3**(`G.은닉역할`·`E.vote`·팀 승리 — 아발론).
 
 각 셀 = Golden Replay 픽스처. 30개 픽스처 목표는 "게임 N개"가 아니라 **"셀 커버리지 × 대표 시퀀스"** 로 달성한다.

@@ -29,10 +29,10 @@
         { "id": "jump-capture", "coverage": "supported" },
         { "id": "gain", "coverage": "supported" },
         { "id": "buy", "coverage": "supported" },
+        { "id": "draw", "coverage": "supported" },
+        { "id": "play", "coverage": "supported" },
         { "id": "move", "coverage": "deferred" },
         { "id": "capture", "coverage": "deferred" },
-        { "id": "draw", "coverage": "deferred" },
-        { "id": "play", "coverage": "deferred" },
         { "id": "discard", "coverage": "deferred" },
         { "id": "spend", "coverage": "deferred" },
         { "id": "convert", "coverage": "deferred" },
@@ -92,7 +92,7 @@
       "slot": null,
       "options": [
         { "id": "perfect", "coverage": "supported" },
-        { "id": "hiddenHand", "coverage": "deferred" },
+        { "id": "hiddenHand", "coverage": "supported" },
         { "id": "faceDownState", "coverage": "deferred" },
         { "id": "simultaneousReveal", "coverage": "deferred" },
         { "id": "hiddenRoles", "coverage": "deferred" },
@@ -126,7 +126,7 @@
       "slot": null,
       "options": [
         { "id": "token", "coverage": "supported" },
-        { "id": "card", "coverage": "deferred" },
+        { "id": "card", "coverage": "supported" },
         { "id": "tile", "coverage": "deferred" },
         { "id": "die", "coverage": "deferred" },
         { "id": "resourceCube", "coverage": "deferred" }

@@ -82,6 +82,19 @@ export function createInitialState(def: GameDefinition): GameState {
     state.market = deck.slice(0, size);
     state.deckPos = size;
   }
+  if (def.playerDecks) {
+    const deckZone: Record<string, string[]> = {};
+    const hand: Record<string, string[]> = {};
+    const discard: Record<string, string[]> = {};
+    for (const player of def.players) {
+      deckZone[player] = [...(def.playerDecks[player] ?? [])];
+      hand[player] = [];
+      discard[player] = [];
+    }
+    state.deckZone = deckZone;
+    state.hand = hand;
+    state.discard = discard;
+  }
   if (def.rngSeed !== undefined) {
     if (state.rng === undefined) state.rng = def.rngSeed;
     if (def.moves.some((m) => m.rule === "roll" || m.rule === "hold")) state.pending = 0;
@@ -135,6 +148,12 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
       out.push({ rule: "roll" });
     } else if (mv.rule === "hold") {
       out.push({ rule: "hold" });
+    } else if (mv.rule === "draw") {
+      if ((state.deckZone?.[player]?.length ?? 0) + (state.discard?.[player]?.length ?? 0) > 0) {
+        out.push({ rule: "draw" });
+      }
+    } else if (mv.rule === "play") {
+      for (const card of new Set(state.hand?.[player] ?? [])) out.push({ rule: "play", card });
     } else if (mv.rule === "step" && mv.params && board) {
       const { vectors, forward, target, capture, range } = mv.params;
       const f = forward ? facing(def, player) : 1;
@@ -206,7 +225,7 @@ function canAfford(def: GameDefinition, state: GameState, player: string, cardId
   if (!card) return false;
   const res = state.resources?.[player] ?? {};
   const bon = state.bonuses?.[player] ?? {};
-  for (const [gem, need] of Object.entries(card.cost)) {
+  for (const [gem, need] of Object.entries(card.cost ?? {})) {
     const pay = Math.max(0, need - (bon[gem] ?? 0));
     if ((res[gem] ?? 0) < pay) return false;
   }
@@ -238,6 +257,28 @@ function lowestReserve(def: GameDefinition, state: GameState, player: string): s
 
 function cloneCounts(src?: Record<string, Record<string, number>>): Record<string, Record<string, number>> {
   return Object.fromEntries(Object.entries(src ?? {}).map(([k, m]) => [k, { ...m }]));
+}
+
+function cloneZones(src?: Record<string, string[]>): Record<string, string[]> {
+  return Object.fromEntries(Object.entries(src ?? {}).map(([k, a]) => [k, [...a]]));
+}
+
+/**
+ * Axis G — the state as one player may see it: their own hand is visible, other
+ * players' hand cards are redacted to "hidden" (count preserved), and every
+ * deck's order/content is hidden (count preserved). Discards are face-up.
+ * Deterministic engine state is complete; visibility is a per-viewer projection.
+ */
+export function view(def: GameDefinition, state: GameState, viewer: string): GameState {
+  if (!state.hand && !state.deckZone) return state;
+  const hide = (cards: string[]) => cards.map(() => "hidden");
+  const hand = state.hand
+    ? Object.fromEntries(Object.entries(state.hand).map(([p, c]) => [p, p === viewer ? [...c] : hide(c)]))
+    : undefined;
+  const deckZone = state.deckZone
+    ? Object.fromEntries(Object.entries(state.deckZone).map(([p, c]) => [p, hide(c)]))
+    : undefined;
+  return { ...state, ...(hand ? { hand } : {}), ...(deckZone ? { deckZone } : {}) };
 }
 
 function leafHolds(
@@ -326,7 +367,7 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
     const card = def.cards![cmd.card];
     const supply = { ...state.supply };
     const resources = cloneCounts(state.resources);
-    for (const [gem, need] of Object.entries(card.cost)) {
+    for (const [gem, need] of Object.entries(card.cost ?? {})) {
       const pay = Math.max(0, need - (state.bonuses?.[mover][gem] ?? 0));
       resources[mover][gem] = (resources[mover][gem] ?? 0) - pay;
       supply[gem] = (supply[gem] ?? 0) + pay;
@@ -363,6 +404,35 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
     const points = { ...state.points };
     points[mover] = (points[mover] ?? 0) + (state.pending ?? 0);
     return advance({ points, pending: 0 });
+  }
+
+  if (cmd.type === "draw") {
+    if (!legalMovesFor(def, state, mover).some((m) => m.rule === "draw")) throw new EngineError("ILLEGAL_MOVE");
+    const deckZone = cloneZones(state.deckZone);
+    const discard = cloneZones(state.discard);
+    const hand = cloneZones(state.hand);
+    let rng = state.rng ?? def.rngSeed ?? 0;
+    if (deckZone[mover].length === 0) {
+      // reshuffle the discard into the deck (seeded), then draw
+      const [shuffled, rngAfter] = seededShuffle(discard[mover], rng);
+      deckZone[mover] = shuffled;
+      discard[mover] = [];
+      rng = rngAfter;
+    }
+    hand[mover].push(deckZone[mover].shift()!);
+    return advance({ deckZone, discard, hand, rng });
+  }
+
+  if (cmd.type === "play") {
+    const legal = legalMovesFor(def, state, mover).some((m) => m.rule === "play" && m.card === cmd.card);
+    if (!legal) throw new EngineError("ILLEGAL_MOVE");
+    const hand = cloneZones(state.hand);
+    const discard = cloneZones(state.discard);
+    hand[mover].splice(hand[mover].indexOf(cmd.card), 1);
+    discard[mover].push(cmd.card);
+    const points = { ...state.points };
+    points[mover] = (points[mover] ?? 0) + (def.cards?.[cmd.card]?.points ?? 0);
+    return advance({ hand, discard, points });
   }
 
   throw new EngineError("UNKNOWN_COMMAND");
