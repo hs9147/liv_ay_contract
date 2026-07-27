@@ -8,6 +8,8 @@ This is **not a library of specific game rules**. It is a **sandbox that decompo
 
 ```
 docs/        # Element taxonomy & composition matrix — the design centre
+             # + coverage audit: popular games surveyed against the matrix
+tools/       # coverage.ts — which unimplemented cell blocks the most real games
 schema/      # game-definition.schema.json (executable subset) + element-vocabulary.json (the matrix as data)
 engine/      # TypeScript reference engine + Loader capability gate — authoritative semantics (B3)
 fixtures/    # Golden Replay: command sequences + expected state snapshots (§4.1)
@@ -47,9 +49,15 @@ the smallest form that exercises it (15 fixtures, all Golden-Replay verified):
 
 ### Next cells
 
-Tier 1–3 ability cells are covered. Remaining: turn phases and card effects (Tier 2
-refinement), multi-objective cooperative victory (`AllObjectivesMet`), and Hanabi's
-hint action. Special rules — castling, en passant, promotion, cannon, forced capture —
+Tier 1–3 ability cells are covered (51 of 119 classified cells). Which cell to fill next
+is **derived, not asserted**: [`docs/game-survey.json`](./docs/game-survey.json) decomposes
+top-ranked published games into matrix cells, and `npm run coverage` reports which
+unimplemented cell blocks the most of them. As of the current audit the answer is
+`flow:round` (blocks 6 of 8 surveyed ranked games), then end-of-game scoring
+(`mostAtEnd` / `objectivePoints` / `endTrigger`) and `variablePlayerPowers`. See
+[docs/coverage-audit-v1.0.md](./docs/coverage-audit-v1.0.md) for the findings, the
+procedure, and its data-provenance limits. Also remaining: turn phases and card effects,
+multi-objective cooperative victory, and Hanabi's hint action. Special rules — castling, en passant, promotion, cannon, forced capture —
 are held as a **provisional axis L**: decomposed into general sub-mechanisms in the
 matrix doc, with the definition deferred until more real examples are studied.
 
@@ -57,8 +65,9 @@ matrix doc, with the definition deferred until more real examples are studied.
 
 ```bash
 npm install
-npm run test        # vitest: schema validation + Golden Replay determinism
+npm run test        # vitest: schema validation + Golden Replay determinism + survey integrity
 npm run typecheck   # tsc --noEmit
+npm run coverage    # coverage report: cells implemented, and which gaps block popular games
 ```
 
 ## Versioning

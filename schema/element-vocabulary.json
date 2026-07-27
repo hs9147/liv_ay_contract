@@ -10,147 +10,472 @@
       "title": "Space / Board",
       "slot": "board.type",
       "options": [
-        { "id": "nodeGraph", "coverage": "supported" },
-        { "id": "squareGrid", "coverage": "supported" },
-        { "id": "track", "coverage": "deferred" },
-        { "id": "hex", "coverage": "deferred" },
-        { "id": "area", "coverage": "deferred" },
-        { "id": "free", "coverage": "deferred" },
-        { "id": "none", "coverage": "deferred" }
+        {
+          "id": "nodeGraph",
+          "coverage": "supported"
+        },
+        {
+          "id": "squareGrid",
+          "coverage": "supported"
+        },
+        {
+          "id": "track",
+          "coverage": "deferred"
+        },
+        {
+          "id": "hex",
+          "coverage": "deferred"
+        },
+        {
+          "id": "area",
+          "coverage": "deferred"
+        },
+        {
+          "id": "network",
+          "coverage": "deferred"
+        },
+        {
+          "id": "free",
+          "coverage": "deferred"
+        },
+        {
+          "id": "none",
+          "coverage": "deferred"
+        }
       ]
     },
     "move": {
       "title": "Actions / Moves",
       "slot": "moves[].rule",
       "options": [
-        { "id": "slide-adjacent-empty", "coverage": "supported" },
-        { "id": "place", "coverage": "supported" },
-        { "id": "step", "coverage": "supported" },
-        { "id": "jump-capture", "coverage": "supported" },
-        { "id": "gain", "coverage": "supported" },
-        { "id": "buy", "coverage": "supported" },
-        { "id": "draw", "coverage": "supported" },
-        { "id": "play", "coverage": "supported" },
-        { "id": "vote", "coverage": "supported" },
-        { "id": "questVote", "coverage": "supported" },
-        { "id": "propose", "coverage": "supported" },
-        { "id": "approve", "coverage": "supported" },
-        { "id": "playSequence", "coverage": "supported" },
-        { "id": "move", "coverage": "deferred" },
-        { "id": "capture", "coverage": "deferred" },
-        { "id": "discard", "coverage": "deferred" },
-        { "id": "spend", "coverage": "deferred" },
-        { "id": "convert", "coverage": "deferred" },
-        { "id": "draft", "coverage": "deferred" },
-        { "id": "bid", "coverage": "deferred" },
-        { "id": "trade", "coverage": "deferred" },
-        { "id": "roll", "coverage": "supported" },
-        { "id": "hold", "coverage": "supported" },
-        { "id": "pass", "coverage": "deferred" }
+        {
+          "id": "slide-adjacent-empty",
+          "coverage": "supported"
+        },
+        {
+          "id": "place",
+          "coverage": "supported"
+        },
+        {
+          "id": "step",
+          "coverage": "supported"
+        },
+        {
+          "id": "jump-capture",
+          "coverage": "supported"
+        },
+        {
+          "id": "gain",
+          "coverage": "supported"
+        },
+        {
+          "id": "buy",
+          "coverage": "supported"
+        },
+        {
+          "id": "draw",
+          "coverage": "supported"
+        },
+        {
+          "id": "play",
+          "coverage": "supported"
+        },
+        {
+          "id": "vote",
+          "coverage": "supported"
+        },
+        {
+          "id": "questVote",
+          "coverage": "supported"
+        },
+        {
+          "id": "propose",
+          "coverage": "supported"
+        },
+        {
+          "id": "approve",
+          "coverage": "supported"
+        },
+        {
+          "id": "playSequence",
+          "coverage": "supported"
+        },
+        {
+          "id": "move",
+          "coverage": "deferred"
+        },
+        {
+          "id": "capture",
+          "coverage": "deferred"
+        },
+        {
+          "id": "discard",
+          "coverage": "deferred"
+        },
+        {
+          "id": "spend",
+          "coverage": "deferred"
+        },
+        {
+          "id": "convert",
+          "coverage": "deferred"
+        },
+        {
+          "id": "draft",
+          "coverage": "deferred"
+        },
+        {
+          "id": "bid",
+          "coverage": "deferred"
+        },
+        {
+          "id": "trade",
+          "coverage": "deferred"
+        },
+        {
+          "id": "workerPlace",
+          "coverage": "deferred"
+        },
+        {
+          "id": "tilePlace",
+          "coverage": "deferred"
+        },
+        {
+          "id": "build",
+          "coverage": "deferred"
+        },
+        {
+          "id": "deckBuild",
+          "coverage": "deferred"
+        },
+        {
+          "id": "cardDriven",
+          "coverage": "deferred"
+        },
+        {
+          "id": "roll",
+          "coverage": "supported"
+        },
+        {
+          "id": "hold",
+          "coverage": "supported"
+        },
+        {
+          "id": "pass",
+          "coverage": "deferred"
+        }
       ]
     },
     "winPrimitive": {
       "title": "Scoring / Victory",
       "slot": "winConditions[].primitive",
       "options": [
-        { "id": "noLegalMoves", "coverage": "supported" },
-        { "id": "lineOfN", "coverage": "supported" },
-        { "id": "elimination", "coverage": "supported" },
-        { "id": "raceToGoal", "coverage": "supported" },
-        { "id": "isThreatened", "coverage": "supported" },
-        { "id": "all", "coverage": "supported" },
-        { "id": "threshold", "coverage": "supported" },
-        { "id": "teamElimination", "coverage": "supported" },
-        { "id": "teamParity", "coverage": "supported" },
-        { "id": "teamThreshold", "coverage": "supported" },
-        { "id": "rejectionLimit", "coverage": "supported" },
-        { "id": "sequenceComplete", "coverage": "supported" },
-        { "id": "strikeLimit", "coverage": "supported" },
-        { "id": "setCollection", "coverage": "deferred" },
-        { "id": "majority", "coverage": "deferred" },
-        { "id": "mostAtEnd", "coverage": "deferred" },
-        { "id": "cooperative", "coverage": "deferred" }
+        {
+          "id": "noLegalMoves",
+          "coverage": "supported"
+        },
+        {
+          "id": "lineOfN",
+          "coverage": "supported"
+        },
+        {
+          "id": "elimination",
+          "coverage": "supported"
+        },
+        {
+          "id": "raceToGoal",
+          "coverage": "supported"
+        },
+        {
+          "id": "isThreatened",
+          "coverage": "supported"
+        },
+        {
+          "id": "all",
+          "coverage": "supported"
+        },
+        {
+          "id": "threshold",
+          "coverage": "supported"
+        },
+        {
+          "id": "teamElimination",
+          "coverage": "supported"
+        },
+        {
+          "id": "teamParity",
+          "coverage": "supported"
+        },
+        {
+          "id": "teamThreshold",
+          "coverage": "supported"
+        },
+        {
+          "id": "rejectionLimit",
+          "coverage": "supported"
+        },
+        {
+          "id": "sequenceComplete",
+          "coverage": "supported"
+        },
+        {
+          "id": "strikeLimit",
+          "coverage": "supported"
+        },
+        {
+          "id": "setCollection",
+          "coverage": "deferred"
+        },
+        {
+          "id": "majority",
+          "coverage": "deferred"
+        },
+        {
+          "id": "mostAtEnd",
+          "coverage": "deferred"
+        },
+        {
+          "id": "endTrigger",
+          "coverage": "deferred"
+        },
+        {
+          "id": "objectivePoints",
+          "coverage": "deferred"
+        },
+        {
+          "id": "cooperative",
+          "coverage": "deferred"
+        }
       ]
     },
     "setup": {
       "title": "Setup",
       "slot": null,
       "options": [
-        { "id": "fixed", "coverage": "supported" },
-        { "id": "deal", "coverage": "supported" },
-        { "id": "modular", "coverage": "deferred" },
-        { "id": "draftSetup", "coverage": "deferred" },
-        { "id": "asymmetric", "coverage": "deferred" }
+        {
+          "id": "fixed",
+          "coverage": "supported"
+        },
+        {
+          "id": "deal",
+          "coverage": "supported"
+        },
+        {
+          "id": "modular",
+          "coverage": "deferred"
+        },
+        {
+          "id": "campaign",
+          "coverage": "deferred"
+        },
+        {
+          "id": "draftSetup",
+          "coverage": "deferred"
+        },
+        {
+          "id": "asymmetric",
+          "coverage": "deferred"
+        }
       ]
     },
     "flow": {
       "title": "Turn / Flow",
       "slot": null,
       "options": [
-        { "id": "sequential", "coverage": "supported" },
-        { "id": "round", "coverage": "deferred" },
-        { "id": "phase", "coverage": "deferred" },
-        { "id": "actionPoint", "coverage": "deferred" },
-        { "id": "priorityPass", "coverage": "deferred" },
-        { "id": "simultaneous", "coverage": "supported" },
-        { "id": "variableOrder", "coverage": "deferred" },
-        { "id": "realTime", "coverage": "deferred" }
+        {
+          "id": "sequential",
+          "coverage": "supported"
+        },
+        {
+          "id": "round",
+          "coverage": "deferred"
+        },
+        {
+          "id": "phase",
+          "coverage": "deferred"
+        },
+        {
+          "id": "actionPoint",
+          "coverage": "deferred"
+        },
+        {
+          "id": "priorityPass",
+          "coverage": "deferred"
+        },
+        {
+          "id": "simultaneous",
+          "coverage": "supported"
+        },
+        {
+          "id": "variableOrder",
+          "coverage": "deferred"
+        },
+        {
+          "id": "realTime",
+          "coverage": "deferred"
+        }
       ]
     },
     "information": {
       "title": "Information",
       "slot": null,
       "options": [
-        { "id": "perfect", "coverage": "supported" },
-        { "id": "hiddenHand", "coverage": "supported" },
-        { "id": "faceDownState", "coverage": "deferred" },
-        { "id": "simultaneousReveal", "coverage": "supported" },
-        { "id": "hiddenRoles", "coverage": "supported" },
-        { "id": "fog", "coverage": "deferred" }
+        {
+          "id": "perfect",
+          "coverage": "supported"
+        },
+        {
+          "id": "hiddenHand",
+          "coverage": "supported"
+        },
+        {
+          "id": "faceDownState",
+          "coverage": "deferred"
+        },
+        {
+          "id": "simultaneousReveal",
+          "coverage": "supported"
+        },
+        {
+          "id": "hiddenRoles",
+          "coverage": "supported"
+        },
+        {
+          "id": "fog",
+          "coverage": "deferred"
+        }
       ]
     },
     "randomness": {
       "title": "Randomness",
       "slot": null,
       "options": [
-        { "id": "none", "coverage": "supported" },
-        { "id": "seededDice", "coverage": "supported" },
-        { "id": "seededShuffle", "coverage": "supported" },
-        { "id": "randomSetup", "coverage": "deferred" }
+        {
+          "id": "none",
+          "coverage": "supported"
+        },
+        {
+          "id": "seededDice",
+          "coverage": "supported"
+        },
+        {
+          "id": "seededShuffle",
+          "coverage": "supported"
+        },
+        {
+          "id": "randomSetup",
+          "coverage": "deferred"
+        },
+        {
+          "id": "actionDice",
+          "coverage": "deferred"
+        },
+        {
+          "id": "deckWithInsert",
+          "coverage": "deferred"
+        }
       ]
     },
     "economy": {
       "title": "Economy / Resources",
       "slot": null,
       "options": [
-        { "id": "none", "coverage": "supported" },
-        { "id": "resourceTracks", "coverage": "supported" },
-        { "id": "currency", "coverage": "supported" },
-        { "id": "engineBuilding", "coverage": "supported" },
-        { "id": "conversion", "coverage": "deferred" },
-        { "id": "market", "coverage": "supported" }
+        {
+          "id": "none",
+          "coverage": "supported"
+        },
+        {
+          "id": "resourceTracks",
+          "coverage": "supported"
+        },
+        {
+          "id": "currency",
+          "coverage": "supported"
+        },
+        {
+          "id": "engineBuilding",
+          "coverage": "supported"
+        },
+        {
+          "id": "conversion",
+          "coverage": "deferred"
+        },
+        {
+          "id": "production",
+          "coverage": "deferred"
+        },
+        {
+          "id": "incomeTrack",
+          "coverage": "deferred"
+        },
+        {
+          "id": "influenceTrack",
+          "coverage": "deferred"
+        },
+        {
+          "id": "techTree",
+          "coverage": "deferred"
+        },
+        {
+          "id": "market",
+          "coverage": "supported"
+        }
       ]
     },
     "pieceKind": {
       "title": "Components / Pieces",
       "slot": null,
       "options": [
-        { "id": "token", "coverage": "supported" },
-        { "id": "card", "coverage": "supported" },
-        { "id": "tile", "coverage": "deferred" },
-        { "id": "die", "coverage": "deferred" },
-        { "id": "resourceCube", "coverage": "deferred" }
+        {
+          "id": "token",
+          "coverage": "supported"
+        },
+        {
+          "id": "card",
+          "coverage": "supported"
+        },
+        {
+          "id": "tile",
+          "coverage": "deferred"
+        },
+        {
+          "id": "die",
+          "coverage": "deferred"
+        },
+        {
+          "id": "resourceCube",
+          "coverage": "deferred"
+        }
       ]
     },
     "interaction": {
       "title": "Players / Interaction",
       "slot": null,
       "options": [
-        { "id": "competitive", "coverage": "supported" },
-        { "id": "cooperative", "coverage": "supported" },
-        { "id": "semiCoop", "coverage": "deferred" },
-        { "id": "solo", "coverage": "deferred" },
-        { "id": "oneVsMany", "coverage": "supported" }
+        {
+          "id": "competitive",
+          "coverage": "supported"
+        },
+        {
+          "id": "cooperative",
+          "coverage": "supported"
+        },
+        {
+          "id": "semiCoop",
+          "coverage": "deferred"
+        },
+        {
+          "id": "variablePlayerPowers",
+          "coverage": "deferred"
+        },
+        {
+          "id": "solo",
+          "coverage": "deferred"
+        },
+        {
+          "id": "oneVsMany",
+          "coverage": "supported"
+        }
       ]
     },
     "specialRules": {
@@ -158,22 +483,70 @@
       "slot": null,
       "note": "\"Special\" rules decompose into general sub-mechanisms across five dimensions (State, Guard, Trigger, Effect, Constraint) — the Trigger->Condition->Action rule engine plus per-piece state. Options below are those sub-mechanisms, not named game rules (B2). See docs/boardgame-element-matrix-v1.0.md axis L. All deferred; the fill order is transform-kind -> history/flags -> compound/extra-capture -> screen/zone -> mandatory/continue.",
       "options": [
-        { "id": "state-flags", "coverage": "deferred" },
-        { "id": "state-history", "coverage": "deferred" },
-        { "id": "guard-history", "coverage": "deferred" },
-        { "id": "guard-path-clear", "coverage": "deferred" },
-        { "id": "guard-screen-count", "coverage": "deferred" },
-        { "id": "guard-zone", "coverage": "deferred" },
-        { "id": "guard-through-safety", "coverage": "deferred" },
-        { "id": "trigger-reach-zone", "coverage": "deferred" },
-        { "id": "trigger-on-capture", "coverage": "deferred" },
-        { "id": "trigger-on-move-complete", "coverage": "deferred" },
-        { "id": "effect-transform-kind", "coverage": "deferred" },
-        { "id": "effect-compound-move", "coverage": "deferred" },
-        { "id": "effect-extra-capture", "coverage": "deferred" },
-        { "id": "effect-continue-turn", "coverage": "deferred" },
-        { "id": "constraint-mandatory-capture", "coverage": "deferred" },
-        { "id": "constraint-must-continue", "coverage": "deferred" }
+        {
+          "id": "state-flags",
+          "coverage": "deferred"
+        },
+        {
+          "id": "state-history",
+          "coverage": "deferred"
+        },
+        {
+          "id": "guard-history",
+          "coverage": "deferred"
+        },
+        {
+          "id": "guard-path-clear",
+          "coverage": "deferred"
+        },
+        {
+          "id": "guard-screen-count",
+          "coverage": "deferred"
+        },
+        {
+          "id": "guard-zone",
+          "coverage": "deferred"
+        },
+        {
+          "id": "guard-through-safety",
+          "coverage": "deferred"
+        },
+        {
+          "id": "trigger-reach-zone",
+          "coverage": "deferred"
+        },
+        {
+          "id": "trigger-on-capture",
+          "coverage": "deferred"
+        },
+        {
+          "id": "trigger-on-move-complete",
+          "coverage": "deferred"
+        },
+        {
+          "id": "effect-transform-kind",
+          "coverage": "deferred"
+        },
+        {
+          "id": "effect-compound-move",
+          "coverage": "deferred"
+        },
+        {
+          "id": "effect-extra-capture",
+          "coverage": "deferred"
+        },
+        {
+          "id": "effect-continue-turn",
+          "coverage": "deferred"
+        },
+        {
+          "id": "constraint-mandatory-capture",
+          "coverage": "deferred"
+        },
+        {
+          "id": "constraint-must-continue",
+          "coverage": "deferred"
+        }
       ]
     }
   }

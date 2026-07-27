@@ -1,0 +1,126 @@
+# 인기 보드게임 커버리지 감사 · 업데이트 체계 (v1.0)
+
+> **목적:** 매트릭스가 *실제로 인기 있는 게임*을 얼마나 표현할 수 있는지 측정하고, 다음에 채울 셀을 **의견이 아니라 데이터로** 정한다.
+> **산출물 3종:** ① 조사 데이터 [`game-survey.json`](./game-survey.json) ② 자동 리포트 [`tools/coverage.ts`](../tools/coverage.ts) (`npm run coverage`) ③ 무결성 테스트 [`test/survey.test.ts`](../test/survey.test.ts).
+> **상위 문맥:** [요소 매트릭스](./boardgame-element-matrix-v1.0.md) §4(거버넌스)의 "셀을 채우는 규칙"을 **실행 가능한 절차**로 구체화한 문서.
+
+---
+
+## 0. 데이터 출처와 그 한계 (먼저 밝힘)
+
+**BGG 실시간 순위를 이 세션에서 가져오지 못했다.** `boardgamegeek.com`(브라우즈 페이지·공개 XML API 모두)과 `en.wikipedia.org`는 본 실행 환경의 네트워크 정책에서 **거부(HTTP 403, 프록시 정책 차단)** 된다. `curl`·WebFetch 모두 동일하게 막혔다.
+
+따라서 순위는 **웹 검색 결과 스니펫**에서 확보했고, 그 한계는 다음과 같다:
+
+| 항목 | 상태 |
+|------|------|
+| 1~4위 (Brass: Birmingham, Pandemic Legacy S1, Ark Nova, Gloomhaven) | 검색 스니펫이 BGG 순위로 인용 — 2025년 중반 기준 |
+| 6~9위 (Dune: Imperium, Twilight Imperium 4e, War of the Ring 2e, Terraforming Mars) | 동일 |
+| **5위** | **확인 실패 — 조사에서 제외** |
+| 정확한 현재 순위 | **미검증.** 순위는 수시로 바뀐다 |
+
+> **중요:** 이 조사의 가치는 *순위*가 아니라 **메커니즘 매핑**에 있다. 순위가 한두 계단 바뀌어도 "이 게임을 표현하려면 어떤 셀이 필요한가"는 그대로다. 순위는 조사 대상 선정 기준일 뿐이다.
+> **갱신 시:** BGG 접근이 허용되는 환경에서 순위를 다시 받아 `game-survey.json`의 `rank`/`name`/`year`를 갱신하고 §3 절차로 `requires`를 재도출한다.
+
+---
+
+## 1. 방법론
+
+1. **조사 대상 선정** — 대표 순위(BGG)의 상위 게임.
+2. **셀 분해** — 각 게임을 매트릭스 축의 `axis:option` 집합으로 분해한다. 게임의 *모든* 세부 규칙이 아니라 **그 게임을 그 게임답게 만드는 능력**만 적는다(축소 원칙 — 픽스처를 만들 때와 동일한 기준).
+3. **미분류 메커니즘 등재** — 분해 중 어휘에 없는 메커니즘이 나오면 **`deferred`로 어휘에 추가**한다. "분류돼 있으나 미구현"이 매트릭스의 정상 상태이며, 이것이 곧 갭의 표현이다.
+4. **자동 조인** — `npm run coverage`가 조사×어휘를 조인해 리포트를 낸다.
+5. **교정 대조군(control)** — 이미 구현된 게임(**Splendor**)을 조사에 포함한다. 방법론이 건전하면 반드시 `COVERED`로 나와야 하며, 이는 테스트로 강제된다. 대조군이 깨지면 순위표가 아니라 **분해 기준이 흔들린 것**이다.
+
+---
+
+## 2. 감사 결과 (2026-07-27 기준)
+
+```
+Cells implemented : 51/119 (43%)
+Surveyed games    : 1/9 expressible today   (Splendor — 대조군)
+```
+
+### 2.1 최우선 차단 셀 — 로드맵의 근거
+
+| 차단 게임 수 | 셀 | 막고 있는 게임 |
+|:---:|------|----------------|
+| **6** | `flow:round` | Brass, Ark Nova, Dune, TI4, WotR, Terraforming Mars |
+| **5** | `interaction:variablePlayerPowers` | Pandemic Legacy, Gloomhaven, TI4, WotR, Terraforming Mars |
+| **5** | `winPrimitive:objectivePoints` | Ark Nova, Dune, TI4, WotR, Terraforming Mars |
+| 3 | `board:area` | Pandemic Legacy, TI4, WotR |
+| 3 | `economy:production` | Brass, TI4, Terraforming Mars |
+| 3 | `move:cardDriven` | Brass, Ark Nova, Terraforming Mars |
+| 3 | `pieceKind:tile` | Brass, Ark Nova, Terraforming Mars |
+| 3 | `winPrimitive:mostAtEnd` | Brass, Dune, Terraforming Mars |
+
+### 2.2 이 숫자가 말하는 것
+
+- **`flow:round`가 단일 최대 병목이다.** 조사 대상 랭킹 게임 8개 중 6개를 막는다. 지금까지 구현한 15개 픽스처가 전부 "한 수 두면 턴 넘김" 구조였기 때문에 라운드 개념이 필요 없었으나, **현대 유로게임은 거의 전부 라운드/페이즈 구조**다. 비용 대비 효과가 가장 큰 다음 셀.
+- **`winPrimitive:objectivePoints` + `mostAtEnd`가 함께 8게임 중 6개를 막는다.** 현 승리 프리미티브 12종은 전부 *즉시 종료형*(외통·정렬·임계 도달)인데, 유로게임의 지배적 종료 방식은 **"종료 조건 발동 → 최종 점수 집계 → 최다 득점자 승"** 이다. 이 계열이 통째로 비어 있다는 것이 감사의 핵심 발견이다.
+- **`interaction:variablePlayerPowers`(플레이어별 상이 능력)가 5게임을 막는다.** 이는 축 B(기물 속성 `Stats`+`Tags`)의 플레이어 단위 확장으로, 이미 확보한 모델의 자연스러운 연장선이다.
+- **Tier 구분의 재확인:** 조사 대상 중 표현 가능한 것은 대조군 Splendor뿐이다. 이는 실패가 아니라 **예상된 결과**다 — 지금까지의 로드맵은 [매트릭스 §2](./boardgame-element-matrix-v1.0.md)의 3-Tier 능력 모델을 따라 Tier 1~3의 *능력 축*을 채우는 데 집중했고, BGG 상위권은 정의상 그보다 무거운 게임들이다. 이 감사는 그 다음 단계(무게 있는 유로게임)로 가는 좌표를 준다.
+
+### 2.3 권고 순서
+
+차단 수와 구현 비용을 함께 고려한 순서:
+
+1. **`flow:round` + `flow:phase`** — 6게임 차단, 기존 `turnIndex` 위의 얕은 확장.
+2. **`winPrimitive:mostAtEnd` + `objectivePoints` + `endTrigger`** — 6게임 차단. "종료 트리거 → 최종 집계 → 비교"라는 새 승리 *계열*을 연다.
+3. **`interaction:variablePlayerPowers`** — 5게임 차단, 기존 Stats/Tags 모델의 연장.
+4. **`board:area`** — 3게임 차단. `nodeGraph`로 이미 표현 가능하나 영역 인접·통제 의미론이 별도로 필요한지 판정 필요.
+5. 이후 `economy:production` · `move:cardDriven` · `pieceKind:tile`(각 3게임).
+
+> **주의:** 이 순서는 **다음 증분의 자동 지시가 아니다.** 매트릭스 §4의 심사 기준(“2개 이상 게임에서 쓰이는 범용 요소인가?”)은 여전히 적용되며, 위 셀은 모두 3게임 이상이라 그 기준을 통과한다. 다만 *언제* 착수할지는 제품 우선순위(스튜디오·런타임 일정)와 함께 판단할 사안이다.
+
+---
+
+## 3. 업데이트 절차 (반복 실행)
+
+### 3.1 리포트 실행
+
+```bash
+npm run coverage           # 사람이 읽는 리포트
+npm run coverage -- --json # 기계 판독용(대시보드·CI 연동)
+npm run test               # 조사↔어휘 무결성 검증
+```
+
+### 3.2 게임 추가 / 갱신
+
+1. `docs/game-survey.json`의 `games[]`에 항목 추가 — `name`·`year`·`note`(메커니즘 한 줄)·`requires`(`axis:option` 배열). `rank`는 확인된 경우만.
+2. `requires`에 어휘에 없는 셀을 적으면 → `npm run coverage`가 **UNKNOWN**으로 보고하고 `npm run test`가 **실패**한다. 둘 중 하나를 택한다:
+   - 그 메커니즘이 실재하는 새 요소라면 → `schema/element-vocabulary.json`에 **`deferred`로 등재**
+   - 오타·중복이라면 → 조사 수정
+3. `npm run coverage`로 차단 순위 변화를 확인한다.
+
+### 3.3 셀 구현 후
+
+1. 어휘의 해당 옵션을 `deferred` → `supported`로 전환(구현·픽스처·테스트가 실제로 통과한 뒤에만).
+2. `npm run coverage` 재실행 → 차단 수가 줄고, 표현 가능 게임이 늘어난다. **이 수치의 개선이 곧 증분의 성과 지표다.**
+3. 대조군(Splendor)이 여전히 `COVERED`인지 테스트로 확인 — 회귀 감지.
+
+### 3.4 주기
+
+| 시점 | 할 일 |
+|------|------|
+| 셀을 채우는 증분마다 | 3.3 실행(어휘 갱신 + 리포트 재확인) |
+| 분기 1회 | 순위 재확인, 조사 대상 갱신(§0의 갱신 지침), 신작 반영 |
+| 새 장르 착수 전 | 해당 장르 대표작 3종 이상을 조사에 추가해 갭을 먼저 확인 |
+
+> **원칙 재확인:** 이 체계는 "인기 게임을 하나씩 구현한다"가 **아니다.** 매트릭스 §4 그대로 — 게임이 아니라 **셀**을 채우고, 셀이 채워지면 그 셀을 쓰는 모든 게임이 데이터로 성립한다. 조사는 *어느 셀부터* 채울지를 정하는 근거일 뿐이다.
+
+---
+
+## 4. 이번 감사로 어휘에 추가된 셀 (전부 `deferred`)
+
+| 축 | 추가 옵션 | 최초 요구 게임 |
+|----|-----------|----------------|
+| board | `network` | Brass: Birmingham |
+| move | `workerPlace`·`tilePlace`·`build`·`deckBuild`·`cardDriven` | Dune·Ark Nova·Brass·Dune·Brass |
+| economy | `production`·`incomeTrack`·`influenceTrack`·`techTree` | Terraforming Mars·Brass·Dune·TI4 |
+| setup | `campaign` | Pandemic Legacy·Gloomhaven |
+| winPrimitive | `endTrigger`·`objectivePoints` | Ark Nova·TI4 |
+| randomness | `actionDice`·`deckWithInsert` | War of the Ring·Pandemic Legacy |
+| interaction | `variablePlayerPowers` | Pandemic Legacy 외 4종 |
+
+어휘 규모: **11축 · 119셀**(구현 51 / 분류만 68).

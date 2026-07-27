@@ -1,12 +1,13 @@
 {
   "name": "@liv-ay/contract",
   "version": "1.0.0",
-  "description": "Liv-ay Game Definition — JSON Schema + TypeScript reference engine + Golden Replay fixtures. The single contract linking studio, backend, and runtime.",
+  "description": "Liv-ay Game Definition \u2014 JSON Schema + TypeScript reference engine + Golden Replay fixtures. The single contract linking studio, backend, and runtime.",
   "type": "module",
   "main": "engine/index.ts",
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "coverage": "vite-node tools/coverage.ts"
   },
   "license": "UNLICENSED",
   "dependencies": {

@@ -1,0 +1,212 @@
+{
+  "surveyVersion": "1.0.0",
+  "surveyedAt": "2026-07-27",
+  "description": "Popular published board games surveyed against the element matrix. Each game lists the matrix cells (axis:option) it requires. Joined against schema/element-vocabulary.json by tools/coverage.ts, this turns the roadmap into data: an unsupported cell's priority is how many surveyed games it blocks. Re-run per docs/coverage-audit-v1.0.md when rankings shift or new cells land.",
+  "provenance": {
+    "intendedSource": "BoardGameGeek ranked list (https://boardgamegeek.com/browse/boardgame)",
+    "actualSource": "Web search result snippets — boardgamegeek.com and en.wikipedia.org were denied by this environment's network policy (HTTP 403 at the agent proxy), so ranks could not be read from BGG directly.",
+    "confidence": "Ranks 1-4 and 6-9 corroborated by search snippets citing BGG standings around mid-2025; rank 5 was not confirmed and is omitted. Ranks drift — treat them as ordering hints, not facts to rely on. The mechanic mapping, not the rank, is what this file is for.",
+    "refreshInstruction": "Re-fetch the BGG ranked list from an environment whose policy permits boardgamegeek.com, update rank/name/year, then re-derive `requires` per the audit doc's procedure."
+  },
+  "cellIdFormat": "axis:option, both as they appear in schema/element-vocabulary.json",
+  "games": [
+    {
+      "rank": 1,
+      "name": "Brass: Birmingham",
+      "year": 2018,
+      "note": "Network/route building across an area map over two eras, funded by a loan/income economy; cards drive which actions are available.",
+      "requires": [
+        "board:network",
+        "move:build",
+        "move:cardDriven",
+        "flow:round",
+        "economy:currency",
+        "economy:incomeTrack",
+        "economy:production",
+        "winPrimitive:mostAtEnd",
+        "pieceKind:tile",
+        "interaction:competitive",
+        "information:hiddenHand"
+      ]
+    },
+    {
+      "rank": 2,
+      "name": "Pandemic Legacy: Season 1",
+      "year": 2015,
+      "note": "Cooperative area-control containment with action points and variable player powers, over a campaign whose state persists between sessions; the epidemic mechanism reshuffles discards back on top of the deck.",
+      "requires": [
+        "board:area",
+        "flow:actionPoint",
+        "setup:campaign",
+        "interaction:cooperative",
+        "interaction:variablePlayerPowers",
+        "information:hiddenHand",
+        "randomness:seededShuffle",
+        "randomness:deckWithInsert",
+        "move:draw",
+        "move:play",
+        "pieceKind:card",
+        "pieceKind:resourceCube",
+        "winPrimitive:cooperative",
+        "winPrimitive:strikeLimit"
+      ]
+    },
+    {
+      "rank": 3,
+      "name": "Ark Nova",
+      "year": 2021,
+      "note": "Card-driven tableau and tile building; actions are chosen from a sliding track that strengthens the longer an action goes unused; two victory tracks converge from opposite ends.",
+      "requires": [
+        "move:cardDriven",
+        "move:tilePlace",
+        "move:buy",
+        "flow:round",
+        "economy:currency",
+        "economy:engineBuilding",
+        "winPrimitive:endTrigger",
+        "winPrimitive:objectivePoints",
+        "pieceKind:tile",
+        "pieceKind:card",
+        "information:hiddenHand",
+        "interaction:competitive"
+      ]
+    },
+    {
+      "rank": 4,
+      "name": "Gloomhaven",
+      "year": 2017,
+      "note": "Cooperative campaign of modular scenarios on a hex grid; each round players simultaneously commit two ability cards whose initiative sets turn order, and a shrinking hand drives exhaustion.",
+      "requires": [
+        "board:hex",
+        "setup:modular",
+        "setup:campaign",
+        "setup:deal",
+        "flow:simultaneous",
+        "flow:variableOrder",
+        "interaction:cooperative",
+        "interaction:variablePlayerPowers",
+        "information:hiddenHand",
+        "move:step",
+        "move:play",
+        "move:draw",
+        "randomness:seededShuffle",
+        "pieceKind:card",
+        "winPrimitive:cooperative"
+      ]
+    },
+    {
+      "rank": 6,
+      "name": "Dune: Imperium",
+      "year": 2020,
+      "note": "Worker placement and deck building fused: cards both send agents to board spaces and provide the resources to buy better cards; influence tracks and a per-round conflict resolve alongside.",
+      "requires": [
+        "move:workerPlace",
+        "move:deckBuild",
+        "move:buy",
+        "move:draw",
+        "move:play",
+        "flow:round",
+        "economy:currency",
+        "economy:influenceTrack",
+        "economy:engineBuilding",
+        "information:hiddenHand",
+        "randomness:seededShuffle",
+        "pieceKind:card",
+        "winPrimitive:mostAtEnd",
+        "winPrimitive:objectivePoints",
+        "interaction:competitive"
+      ]
+    },
+    {
+      "rank": 7,
+      "name": "Twilight Imperium: Fourth Edition",
+      "year": 2017,
+      "note": "Asymmetric factions contest a modular galaxy; a political phase votes on agenda cards, technology unlocks along a tree, and scoring comes from staged public objectives.",
+      "requires": [
+        "board:area",
+        "setup:modular",
+        "setup:asymmetric",
+        "flow:round",
+        "flow:phase",
+        "flow:variableOrder",
+        "move:vote",
+        "move:step",
+        "move:trade",
+        "economy:techTree",
+        "economy:production",
+        "interaction:variablePlayerPowers",
+        "interaction:competitive",
+        "randomness:seededDice",
+        "winPrimitive:objectivePoints",
+        "winPrimitive:threshold"
+      ]
+    },
+    {
+      "rank": 8,
+      "name": "War of the Ring (2e)",
+      "year": 2011,
+      "note": "Two asymmetric sides allocate rolled action dice to different action types across an area map; each side has its own distinct victory path (military conquest vs. the Ring's journey).",
+      "requires": [
+        "board:area",
+        "setup:asymmetric",
+        "flow:round",
+        "randomness:actionDice",
+        "randomness:seededDice",
+        "move:step",
+        "move:play",
+        "move:draw",
+        "interaction:variablePlayerPowers",
+        "interaction:competitive",
+        "information:hiddenHand",
+        "winPrimitive:raceToGoal",
+        "winPrimitive:threshold",
+        "winPrimitive:objectivePoints"
+      ]
+    },
+    {
+      "rank": 9,
+      "name": "Terraforming Mars",
+      "year": 2016,
+      "note": "Engine building on a shared tile-placed map; production income pays for cards, and the game ends when three global parameters complete, after which final scoring decides the winner.",
+      "requires": [
+        "move:tilePlace",
+        "move:buy",
+        "move:draft",
+        "move:cardDriven",
+        "flow:round",
+        "flow:phase",
+        "economy:production",
+        "economy:currency",
+        "economy:engineBuilding",
+        "winPrimitive:endTrigger",
+        "winPrimitive:mostAtEnd",
+        "winPrimitive:objectivePoints",
+        "pieceKind:tile",
+        "pieceKind:card",
+        "information:hiddenHand",
+        "interaction:variablePlayerPowers",
+        "interaction:competitive"
+      ]
+    },
+    {
+      "name": "Splendor",
+      "year": 2014,
+      "note": "Included as a calibration control, not for its rank: the platform already implements it (fixtures/splendor-mini, splendor-shuffled), so a correct survey must show it fully covered.",
+      "requires": [
+        "move:gain",
+        "move:buy",
+        "flow:sequential",
+        "economy:resourceTracks",
+        "economy:currency",
+        "economy:market",
+        "economy:engineBuilding",
+        "randomness:seededShuffle",
+        "pieceKind:card",
+        "information:perfect",
+        "interaction:competitive",
+        "winPrimitive:threshold",
+        "setup:fixed"
+      ]
+    }
+  ]
+}
