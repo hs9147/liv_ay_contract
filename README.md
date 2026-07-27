@@ -25,12 +25,14 @@ Filled matrix cells (each executable, each justified by a real reference game):
 |------|------|--------------------------|
 | A Space | `nodeGraph`, `squareGrid` (adjacency + coordinates) | 우물고누 / 틱택토·오목 |
 | B Pieces | per-kind movement (typed pieces); card zones (deck/hand/discard) | 여우와 사냥개 / 덱 게임 |
-| G Information | perfect info; hidden hand via `view()` (opponents' hands + deck order redacted) | 덱 게임(미니) |
-| E Actions | `slide-adjacent-empty`, `place`, `step` (+capture, +sliding), `jump-capture`, `gain`, `buy`, `roll`, `hold`, `draw`, `play` | …피그 / 덱 게임 |
+| D Flow | sequential (+turn continuation), **simultaneous** (round resolves once all living players act) | 피그 / **마피아(미니)** |
+| E Actions | …`draw`, `play`, **`vote`** | …덱 게임 / **마피아(미니)** |
 | F Rules | `all` combinator (AND/NOT), royal check, `isThreatened` | 미니 체크메이트 |
+| G Information | perfect info; hidden hand; **hidden roles** via `view()` (own role visible, others redacted) | 덱 게임 / **마피아(미니)** |
 | H Randomness | seeded PRNG (dice + deck shuffle + reshuffle), press-your-luck turn continuation | 피그 / 스플렌더(셔플) / 덱 게임 |
 | I Economy | resources, card market (deck refill), engine-building bonuses | 스플렌더(미니) |
-| J Victory | `noLegalMoves`, `lineOfN`, `elimination`, `raceToGoal`, checkmate, stalemate, **threshold** | 11 games |
+| J Victory | `noLegalMoves`, `lineOfN`, `elimination`, `raceToGoal`, checkmate, stalemate, threshold, **teamElimination**, **teamParity** | 12 games |
+| K Interaction | competitive; **one-vs-many (hidden traitor)** | 마피아(미니) |
 
 - **Deterministic reference engine** (`engine/`): move rules dispatch per axis-E option; victory per axis-J primitive or an `all(...)` combination. With a declared `royal`, moves that leave the king in check are filtered out (`pseudoMovesFor` vs `legalMovesFor`). Same command sequence ⇒ same state (B4).
 - **Primitive library** (`engine/primitives.ts`): `noLegalMoves`, `lineOfN`, `elimination`, `raceToGoal`, `isThreatened` — general, reusable across ≥2 games (§8), never named per-game rules (§3.1).
@@ -38,7 +40,7 @@ Filled matrix cells (each executable, each justified by a real reference game):
 
 ### Next cells
 
-Tier 1 covered; **Tier 2 ability cells covered** — reduced Splendor (resources, market, engine-building, threshold), Pig (seeded dice + press-your-luck), shuffled Splendor (seeded shuffle), and a reduced deck game (deck/hand/discard zones, draw/play, reshuffle, hidden hand via `view()`). Remaining Tier 2 is refinement (turn phases `D`, card effects). Then **Tier 3**: hidden roles (`G`) + voting (`E`) + team victory for Avalon. Special rules stay a provisional axis L. Each new cell is a general primitive, not a game. Special rules (castling, en passant, promotion, cannon, forced capture) are held as a **provisional axis L** — decomposed into general sub-mechanisms in the matrix doc, definition deferred until more real examples are studied. Each new cell is a general primitive, not a game.
+Tier 1 and Tier 2 ability cells covered; **Tier 3 underway** — Mafia (mini): hidden roles (`G`, via `view()`), simultaneous voting (`D`), and team victory (`J.teamElimination` / `J.teamParity`, `K.oneVsMany`), reduced to the single lynch-vote mechanic (no night phase / wolf-kill yet). Remaining Tier 3: quest/team-proposal voting (Avalon) — reuses this vote/simultaneous infrastructure. Special rules stay a provisional axis L. Each new cell is a general primitive, not a game. Special rules (castling, en passant, promotion, cannon, forced capture) are held as a **provisional axis L** — decomposed into general sub-mechanisms in the matrix doc, definition deferred until more real examples are studied. Each new cell is a general primitive, not a game.
 
 ## Develop
 

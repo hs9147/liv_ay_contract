@@ -1,0 +1,14 @@
+{
+  "game": "mafia-mini",
+  "note": "Golden Replay. V1 and V2 both vote for W; W votes for V1. Once all three living players have voted, the round resolves: W has 2 votes (plurality) and is eliminated. teamElimination(good) then holds (the only evil player, W, is dead) -> Good wins. Note: winner is the team name 'good', not a player id, for team-victory conditions.",
+  "commands": [
+    { "type": "vote", "voter": "V1", "target": "W" },
+    { "type": "vote", "voter": "V2", "target": "W" },
+    { "type": "vote", "voter": "W", "target": "V1" }
+  ],
+  "snapshots": [
+    { "status": "playing", "winner": null, "turnIndex": 0, "pieces": {}, "roles": { "V1": "villager", "V2": "villager", "W": "wolf" }, "alive": { "V1": true, "V2": true, "W": true }, "votes": { "V1": "W" } },
+    { "status": "playing", "winner": null, "turnIndex": 0, "pieces": {}, "roles": { "V1": "villager", "V2": "villager", "W": "wolf" }, "alive": { "V1": true, "V2": true, "W": true }, "votes": { "V1": "W", "V2": "W" } },
+    { "status": "ended", "winner": "good", "turnIndex": 0, "pieces": {}, "roles": { "V1": "villager", "V2": "villager", "W": "wolf" }, "alive": { "V1": true, "V2": true, "W": false }, "votes": {} }
+  ]
+}

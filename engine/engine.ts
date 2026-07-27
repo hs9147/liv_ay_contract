@@ -8,7 +8,15 @@
 
 import type { Command, GameDefinition, GameState, LegalMove, WinConditionDef } from "./types";
 import { buildBoard, facing, ownerMap } from "./board";
-import { elimination, isThreatened, lineOfN, noLegalMoves, raceToGoal } from "./primitives";
+import {
+  elimination,
+  isThreatened,
+  lineOfN,
+  noLegalMoves,
+  raceToGoal,
+  teamElimination,
+  teamParity,
+} from "./primitives";
 
 export class EngineError extends Error {
   constructor(public code: string, message?: string) {
@@ -95,6 +103,13 @@ export function createInitialState(def: GameDefinition): GameState {
     state.hand = hand;
     state.discard = discard;
   }
+  if (def.playerRoles) {
+    state.roles = { ...def.playerRoles };
+    const alive: Record<string, boolean> = {};
+    for (const player of def.players) alive[player] = true;
+    state.alive = alive;
+    state.votes = {};
+  }
   if (def.rngSeed !== undefined) {
     if (state.rng === undefined) state.rng = def.rngSeed;
     if (def.moves.some((m) => m.rule === "roll" || m.rule === "hold")) state.pending = 0;
@@ -154,6 +169,12 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
       }
     } else if (mv.rule === "play") {
       for (const card of new Set(state.hand?.[player] ?? [])) out.push({ rule: "play", card });
+    } else if (mv.rule === "vote") {
+      if (state.alive?.[player] && state.votes?.[player] === undefined) {
+        for (const target of def.players) {
+          if (target !== player && state.alive?.[target]) out.push({ rule: "vote", voter: player, to: target });
+        }
+      }
     } else if (mv.rule === "step" && mv.params && board) {
       const { vectors, forward, target, capture, range } = mv.params;
       const f = forward ? facing(def, player) : 1;
@@ -270,7 +291,7 @@ function cloneZones(src?: Record<string, string[]>): Record<string, string[]> {
  * Deterministic engine state is complete; visibility is a per-viewer projection.
  */
 export function view(def: GameDefinition, state: GameState, viewer: string): GameState {
-  if (!state.hand && !state.deckZone) return state;
+  if (!state.hand && !state.deckZone && !state.roles) return state;
   const hide = (cards: string[]) => cards.map(() => "hidden");
   const hand = state.hand
     ? Object.fromEntries(Object.entries(state.hand).map(([p, c]) => [p, p === viewer ? [...c] : hide(c)]))
@@ -278,7 +299,15 @@ export function view(def: GameDefinition, state: GameState, viewer: string): Gam
   const deckZone = state.deckZone
     ? Object.fromEntries(Object.entries(state.deckZone).map(([p, c]) => [p, hide(c)]))
     : undefined;
-  return { ...state, ...(hand ? { hand } : {}), ...(deckZone ? { deckZone } : {}) };
+  const roles = state.roles
+    ? Object.fromEntries(Object.entries(state.roles).map(([p, r]) => [p, p === viewer ? r : "hidden"]))
+    : undefined;
+  return {
+    ...state,
+    ...(hand ? { hand } : {}),
+    ...(deckZone ? { deckZone } : {}),
+    ...(roles ? { roles } : {}),
+  };
 }
 
 function leafHolds(
@@ -294,6 +323,8 @@ function leafHolds(
   if (primitive === "raceToGoal") return raceToGoal(def, state, player);
   if (primitive === "isThreatened") return isThreatened(def, state, player);
   if (primitive === "threshold") return (state.points?.[player] ?? 0) >= (params?.n ?? Infinity);
+  if (primitive === "teamElimination") return teamElimination(def, state, player);
+  if (primitive === "teamParity") return teamParity(def, state, player);
   return false;
 }
 
@@ -433,6 +464,26 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
     const points = { ...state.points };
     points[mover] = (points[mover] ?? 0) + (def.cards?.[cmd.card]?.points ?? 0);
     return advance({ hand, discard, points });
+  }
+
+  if (cmd.type === "vote") {
+    const legal = legalMovesFor(def, state, cmd.voter).some(
+      (m) => m.rule === "vote" && m.voter === cmd.voter && m.to === cmd.target,
+    );
+    if (!legal) throw new EngineError("ILLEGAL_MOVE");
+    const votes = { ...state.votes, [cmd.voter]: cmd.target };
+    const aliveCount = Object.values(state.alive ?? {}).filter(Boolean).length;
+    if (Object.keys(votes).length < aliveCount) {
+      return { ...state, votes }; // round not yet resolved
+    }
+    const tally: Record<string, number> = {};
+    for (const target of Object.values(votes)) tally[target] = (tally[target] ?? 0) + 1;
+    const maxVotes = Math.max(...Object.values(tally));
+    const eliminated = Object.keys(tally)
+      .filter((t) => tally[t] === maxVotes)
+      .sort(cmp)[0]; // deterministic tie-break (B4)
+    const alive = { ...state.alive, [eliminated]: false };
+    return evaluateWin(def, { ...state, alive, votes: {} }, cmd.voter);
   }
 
   throw new EngineError("UNKNOWN_COMMAND");

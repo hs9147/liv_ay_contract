@@ -31,6 +31,7 @@
         { "id": "buy", "coverage": "supported" },
         { "id": "draw", "coverage": "supported" },
         { "id": "play", "coverage": "supported" },
+        { "id": "vote", "coverage": "supported" },
         { "id": "move", "coverage": "deferred" },
         { "id": "capture", "coverage": "deferred" },
         { "id": "discard", "coverage": "deferred" },
@@ -38,7 +39,6 @@
         { "id": "convert", "coverage": "deferred" },
         { "id": "draft", "coverage": "deferred" },
         { "id": "bid", "coverage": "deferred" },
-        { "id": "vote", "coverage": "deferred" },
         { "id": "trade", "coverage": "deferred" },
         { "id": "roll", "coverage": "supported" },
         { "id": "hold", "coverage": "supported" },
@@ -56,6 +56,8 @@
         { "id": "isThreatened", "coverage": "supported" },
         { "id": "all", "coverage": "supported" },
         { "id": "threshold", "coverage": "supported" },
+        { "id": "teamElimination", "coverage": "supported" },
+        { "id": "teamParity", "coverage": "supported" },
         { "id": "setCollection", "coverage": "deferred" },
         { "id": "majority", "coverage": "deferred" },
         { "id": "mostAtEnd", "coverage": "deferred" },
@@ -82,7 +84,7 @@
         { "id": "phase", "coverage": "deferred" },
         { "id": "actionPoint", "coverage": "deferred" },
         { "id": "priorityPass", "coverage": "deferred" },
-        { "id": "simultaneous", "coverage": "deferred" },
+        { "id": "simultaneous", "coverage": "supported" },
         { "id": "variableOrder", "coverage": "deferred" },
         { "id": "realTime", "coverage": "deferred" }
       ]
@@ -95,7 +97,7 @@
         { "id": "hiddenHand", "coverage": "supported" },
         { "id": "faceDownState", "coverage": "deferred" },
         { "id": "simultaneousReveal", "coverage": "deferred" },
-        { "id": "hiddenRoles", "coverage": "deferred" },
+        { "id": "hiddenRoles", "coverage": "supported" },
         { "id": "fog", "coverage": "deferred" }
       ]
     },
@@ -140,7 +142,7 @@
         { "id": "cooperative", "coverage": "deferred" },
         { "id": "semiCoop", "coverage": "deferred" },
         { "id": "solo", "coverage": "deferred" },
-        { "id": "oneVsMany", "coverage": "deferred" }
+        { "id": "oneVsMany", "coverage": "supported" }
       ]
     },
     "specialRules": {

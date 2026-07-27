@@ -32,14 +32,14 @@
 | **A** | **Space / Board** (공간) | 말이 놓이는 위상은? | Board Engine | `board` | ✅ 부분 |
 | **B** | **Components / Pieces** (구성물) | 무엇을 움직이나? 속성은? | Piece Engine | `pieces` | ✅ 부분 |
 | **C** | **Setup** (초기 배치) | 시작 상태는 어떻게 만들어지나? | Loader | `pieces[].node`(+`setup` 예정) | ✅ 고정배치 |
-| **D** | **Turn / Flow** (진행) | 누가 언제 행동하나? | Turn Engine | `turn` | ✅ 부분 |
-| **E** | **Actions / Moves** (행동) | 어떤 동사를 쓸 수 있나? | Action Engine | `moves` | ✅ 6종(slide·place·step·jump·gain·buy) |
+| **D** | **Turn / Flow** (진행) | 누가 언제 행동하나? | Turn Engine | `turn.mode` | ✅ sequential(+연장)·simultaneous |
+| **E** | **Actions / Moves** (행동) | 어떤 동사를 쓸 수 있나? | Action Engine | `moves` | ✅ 11종(slide·place·step·jump·gain·buy·roll·hold·draw·play·vote) |
 | **F** | **Resolution / Rules** (해결) | 행동의 효과·합법성·연쇄는? | Rule Engine | `moves[].rule`·`winConditions[].of`·`royal` | ✅ 조합기(all)·check·isThreatened |
-| **G** | **Information** (정보) | 무엇이 누구에게 보이나? | State + `view()` | `playerDecks`(상태 `hand`·`deckZone`) | ✅ 완전정보·비공개 손패 |
+| **G** | **Information** (정보) | 무엇이 누구에게 보이나? | State + `view()` | `playerDecks`·`playerRoles`(상태 `hand`·`deckZone`·`roles`) | ✅ 완전정보·비공개 손패·**비공개 역할** |
 | **H** | **Randomness** (무작위) | 운은 어디서 개입하나? | Seeded RNG | `rngSeed`·상태 `rng` | ✅ 없음·시드 주사위 |
 | **I** | **Economy / Resources** (경제) | 축적·소모·전환되는 자원은? | Resource Engine | `resourceTypes`·`supply`·`cards`·`market` | ✅ 자원·카드시장·엔진빌딩 |
-| **J** | **Scoring / Victory** (종료) | 언제 누가 이기나? | Rule Engine(승리 프리미티브) | `winConditions` | ✅ 7 프리미티브(…·checkmate·threshold) |
-| **K** | **Players / Interaction** (플레이어) | 몇 명이 어떻게 얽히나? | Session | `players`·`turn.order` | ✅ 2인 경쟁 |
+| **J** | **Scoring / Victory** (종료) | 언제 누가 이기나? | Rule Engine(승리 프리미티브) | `winConditions` | ✅ 9 프리미티브(…·checkmate·threshold·teamElimination·teamParity) |
+| **K** | **Players / Interaction** (플레이어) | 몇 명이 어떻게 얽히나? | Session | `players`·`turn.order`·`roleTeams` | ✅ 2인 경쟁·**3인 팀/배신(1 vs 다수)** |
 | **L** | **Exceptions / Special Rules** (특수 규칙) | 예외는 어떻게 일반화하나? | Rule Engine(F 심화) | (`state`·`triggers` 예정) | ⏸ **잠정(정의 보류)** |
 
 > **직교성 주의:** 완벽한 직교는 이상이다. 실제로 E(액션)와 F(해결), I(경제)와 J(득점)는 결합이 잦다. 축은 *설계·에디터·커버리지 관리의 단위*이지 물리적 독립성 주장이 아니다.
@@ -92,7 +92,7 @@
 | `phase` | 턴 내 페이즈·`allowedActions` | 🔶 |
 | `actionPoint` | 행동점 배분 | 🔶 |
 | `priority/pass` | 전원 패스까지 진행 | 🔶 |
-| `simultaneous` | 동시 행동 선택 후 공개 | 🟣 |
+| `simultaneous` | 동시 행동 선택 후 공개(전원 행동 시 라운드 해결) | ✅ (마피아 투표) |
 | `variableOrder/bidding` | 턴순 경매·가변 | 🟣 |
 | `realTime/timer` | 실시간 | ⏸ |
 
@@ -111,6 +111,7 @@
 | `buy` | 시장 카드 구매(비용−보너스 지불) | Economy | ✅ |
 | `roll` / `hold` | 시드 주사위 굴림(프레스-럭) / 뱅킹 | Dice/Press-luck | ✅ |
 | `draw` / `play` | 덱→손 뽑기(빈 덱은 버림더미 리셔플) / 손패→버림더미 효과 | Hand Mgmt | ✅ |
+| `vote` | 동시 투표, 전원 투표 시 최다 득표 제거(동률은 결정론 타이브레이크) | Social | ✅ |
 | `spend/convert` | 자원 소모·전환 | Economy | 🔶 |
 | `draft/pick` | 드래프트 | Drafting | 🟣 |
 | `bid/auction` | 경매 | Auction | 🟣 |
@@ -138,7 +139,7 @@
 | hidden hand(비공개 손패) | 카드게임 | ✅ (`view()`가 상대 손패·덱 순서 은닉) |
 | face-down state(비공개 보드) | 정보 은닉 | 🟣 |
 | simultaneous reveal | 동시 공개 | 🟣 |
-| hidden roles/traitor | 아발론·마피아 | 🟣 |
+| hidden roles/traitor | 아발론·마피아 | ✅ (`view()`가 본인 외 역할 은닉, `def.playerRoles`) |
 | fog/partial | 부분 관측 | ⏸ |
 
 ### H. Randomness — 무작위 (전부 시드 RNG, B4)
@@ -174,17 +175,19 @@
 | checkmate(장군+외통) | `all(isThreatened(king), noLegalMoves)` → 패 (체스·장기) | ✅ |
 | stalemate(교착 무승부) | `all(not isThreatened, noLegalMoves)` → 무 | ✅ |
 | threshold(점수/자원) | `Threshold(subject, n)` → 점수 n 도달 시 승 (스플렌더) | ✅ |
+| team-elimination(팀 전멸) | `TeamElimination(team)` → 상대 팀 전원 제거 시 승 (마피아 선인 승) | ✅ |
+| team-parity(팀 균형) | `TeamParity(team)` → 생존 인원이 다른 팀 이상 시 승 (마피아 늑대 승) | ✅ |
 | timed/most-at-end | 라운드 종료 시 최다 | 🔶 |
 | cooperative(대게임) | `AllObjectivesMet()` | 🟣 |
 
 ### K. Players / Interaction — 플레이어
 | 옵션 | 커버리지 |
 |------|:------:|
-| count(min/max/exact) | ✅(2인), 🔶(N인) |
+| count(min/max/exact) | ✅(2인), 🔶(3인 이상 — 마피아 미니 3인), 🔶(임의 N) |
 | competitive | ✅ |
 | cooperative / semi-coop | 🟣 |
 | solo | 🟣 |
-| one-vs-many(팀/배신) | 🟣 |
+| one-vs-many(팀/배신) | ✅ (마피아 — 1 늑대 vs 2 마을주민, 은닉 배신자) |
 | hotseat / AI(휴리스틱) / network | ✅(hotseat), 🟣(AI), ⏸(network) |
 
 ### L. Exceptions / Special Rules — 특수 규칙 (조합으로 분해)
@@ -244,6 +247,7 @@ Game = ⟨ A:board, B:pieces, C:setup, D:flow, E:actionSet,
 | **스플렌더(미니)** (v1 ✅) | none | sequential | gain·buy | perfect | none | resource·market·engine-building | threshold(n pts) |
 | **피그** (v1 ✅) | none | 연장 | roll·hold | perfect | seeded dice | 점수 뱅킹 | threshold(n pts) |
 | **덱 게임(미니)** (v1 ✅) | none | sequential | draw·play | **hidden hand** | seeded shuffle(리셔플) | 덱/손/버림 | threshold(n pts) |
+| **마피아(미니)** (v1 ✅) | none | **simultaneous** | vote | **hidden roles** | none | none(팀) | **team-elimination / team-parity** |
 | 아발론 | none | round·vote | vote | hidden roles | none | none | objective(팀) |
 
 > **틱택토 ↔ 오목이 이 표의 핵심 증명이다:** 둘의 차이는 `A.width/height`와 `J.line-of-N`의 `n`이라는 **데이터 두 값**뿐 — 엔진은 한 줄도 다르지 않다(`fixtures/tic-tac-toe`·`fixtures/gomoku`, 실제 픽스처로 검증됨). 게임의 차이는 **축의 선택 벡터**로 남김없이 표현되고, 엔진 로드맵은 "체스를 만든다"가 아니라 **이 표의 셀(capture·threshold …)을 프리미티브로 채운다**로 재정의된다. 셀이 채워지면 그 셀을 쓰는 모든 게임이 *데이터로 저절로* 가능해진다.
@@ -280,6 +284,7 @@ Game = ⟨ A:board, B:pieces, C:setup, D:flow, E:actionSet,
 
 **Tier 1 능력 셀은 사실상 소진.** 다음은 두 갈래다:
 - **축 L(특수 규칙) 하위 메커니즘** — 정식 체스/장기·체커 정제는 §2.L의 로드맵대로 `transform-kind`→`history/flags`→`compound-move`→`screen/zone`→`mandatory/continue` 순으로 채운다. **게임이 아니라 하위 메커니즘을 구현**하고 특수 규칙은 데이터로 조립.
-- **상위 Tier** — **Tier 2 능력 셀 소진**: 자원·시장·엔진빌딩(스플렌더) / 시드 주사위·프레스-럭(피그) / 시드 셔플(스플렌더 셔플판) / 덱·손·버림 존·draw·play·**비공개 손패**(덱 게임). 잔여 Tier 2 정제 = `D.round/phase`(턴 페이즈)·카드 효과(+draw/+coins). **Tier 3**(`G.은닉역할`·`E.vote`·팀 승리 — 아발론).
+- **Tier 2 능력 셀 소진**: 자원·시장·엔진빌딩(스플렌더) / 시드 주사위·프레스-럭(피그) / 시드 셔플(스플렌더 셔플판) / 덱·손·버림 존·draw·play·비공개 손패(덱 게임). 잔여 정제 = `D.round/phase`(턴 페이즈)·카드 효과.
+- **Tier 3 착수**: `G.은닉역할`(`view()`가 본인 외 역할 은닉) + `D.simultaneous`(동시 투표, 전원 행동 시 라운드 해결·결정론 타이브레이크) + `J.teamElimination`/`teamParity`(팀 승리) + `K.oneVsMany`(1 늑대 vs 다수) = **마피아(미니)**. 근거: 실제 은닉 역할 소셜 추리 게임을 최소 "낮 투표" 메커니즘으로 축소(밤 페이즈·늑대 킬 액션은 후속). 잔여 Tier 3 = 아발론형 퀘스트/팀 제안(투표가 처형이 아니라 임무 성패를 결정) — 별개 셀로, 마피아의 vote/simultaneous 인프라를 재사용해 확장 가능.
 
 각 셀 = Golden Replay 픽스처. 30개 픽스처 목표는 "게임 N개"가 아니라 **"셀 커버리지 × 대표 시퀀스"** 로 달성한다.

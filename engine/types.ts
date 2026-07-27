@@ -39,7 +39,8 @@ export type MoveRule =
   | "roll"
   | "hold"
   | "draw"
-  | "play";
+  | "play"
+  | "vote";
 /** Config for the `step` rule: move along owner-relative direction vectors. */
 export interface StepParams {
   /** [dx, dy] offsets from the piece's cell; dy is multiplied by facing when `forward`. */
@@ -84,6 +85,8 @@ export type WinPrimitive =
   | "raceToGoal"
   | "isThreatened"
   | "threshold"
+  | "teamElimination"
+  | "teamParity"
   | "all";
 /** A leaf primitive within an `all` combinator, optionally negated. */
 export interface SubCondition {
@@ -104,7 +107,8 @@ export interface WinConditionDef {
 // Axis D — Turn / Flow
 export interface TurnDef {
   order: string[];
-  mode: "sequential";
+  /** simultaneous: every living player who hasn't yet acted this round may act (voting), resolved once all have. */
+  mode: "sequential" | "simultaneous";
 }
 
 export interface GameDefinition {
@@ -130,6 +134,10 @@ export interface GameDefinition {
   rngSeed?: number;
   // Axis B/G — deck games (Tier 2). Per-player starting decks of card-type ids (duplicates allowed).
   playerDecks?: Record<string, string[]>;
+  // Axis G/K — hidden roles + team victory (Tier 3). Each player is secretly assigned a role;
+  // roleTeams maps role -> team. Presence of playerRoles implies view() redacts others' roles.
+  playerRoles?: Record<string, string>;
+  roleTeams?: Record<string, string>;
 }
 
 export interface GameState {
@@ -159,6 +167,11 @@ export interface GameState {
   deckZone?: Record<string, string[]>;
   hand?: Record<string, string[]>;
   discard?: Record<string, string[]>;
+  // Axis G/D/K — hidden roles + simultaneous voting + team victory (Tier 3).
+  roles?: Record<string, string>;
+  alive?: Record<string, boolean>;
+  /** In-progress round votes: voter -> target. Cleared once the round resolves. */
+  votes?: Record<string, string>;
 }
 
 export interface MoveCommand {
@@ -191,6 +204,12 @@ export interface PlayCommand {
   type: "play";
   card: string;
 }
+export interface VoteCommand {
+  type: "vote";
+  /** The acting player. Simultaneous rounds have no single implicit mover, so the voter is explicit. */
+  voter: string;
+  target: string;
+}
 export type Command =
   | MoveCommand
   | PlaceCommand
@@ -199,13 +218,16 @@ export type Command =
   | RollCommand
   | HoldCommand
   | DrawCommand
-  | PlayCommand;
+  | PlayCommand
+  | VoteCommand;
 
 export interface LegalMove {
   rule: MoveRule;
   /** Present for moves that reposition a specific on-board piece. */
   piece?: string;
   to?: string;
+  /** Present for vote moves: the acting player (there is no single "active player" in simultaneous rounds). */
+  voter?: string;
   /** Piece id removed as a result (capture); absent for non-capturing moves. */
   captures?: string;
   /** Present for gain moves (resource taken). */

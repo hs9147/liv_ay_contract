@@ -57,6 +57,30 @@ function key(x: number, y: number): string {
   return `${x},${y}`;
 }
 
+/** True when every player whose role's team differs from `team` is dead. Powers team-elimination victory (Mafia/Werewolf lynch-out). */
+export function teamElimination(def: GameDefinition, state: GameState, team: string): boolean {
+  if (!def.roleTeams || !state.roles || !state.alive) return false;
+  return Object.entries(state.roles).every(([player, role]) => {
+    if (def.roleTeams![role] === team) return true;
+    return !state.alive![player];
+  });
+}
+
+/** True when `team`'s living headcount is >= every other team's, and at least one of `team` is alive. Powers parity victory (the hidden minority wins once it can no longer be outvoted). */
+export function teamParity(def: GameDefinition, state: GameState, team: string): boolean {
+  if (!def.roleTeams || !state.roles || !state.alive) return false;
+  let own = 0;
+  const otherCounts: Record<string, number> = {};
+  for (const [player, role] of Object.entries(state.roles)) {
+    if (!state.alive![player]) continue;
+    const t = def.roleTeams![role];
+    if (t === team) own++;
+    else otherCounts[t] = (otherCounts[t] ?? 0) + 1;
+  }
+  if (own === 0) return false;
+  return Object.values(otherCounts).every((n) => own >= n);
+}
+
 /** True when every piece not owned by `player` is off-board. Powers last-standing victory (breakthrough, chess loss-of-all). */
 export function elimination(def: GameDefinition, state: GameState, player: string): boolean {
   return (def.pieces ?? []).filter((p) => p.owner !== player).every((p) => state.pieces[p.id] == null);
