@@ -3,6 +3,8 @@
 // should drive the roadmap — which unimplemented cell blocks the most real games?
 //
 // Run: npm run coverage        (add --json for machine-readable output)
+// This module is side-effect free so tests can import buildReport(); the CLI
+// entry point is tools/coverage-cli.ts.
 //
 // This exists so the roadmap is derived, not asserted. A cell's priority is a count
 // of surveyed games it blocks, not anyone's opinion about what feels important.
@@ -80,7 +82,7 @@ export function buildReport(): Report {
   };
 }
 
-function render(r: Report): string {
+export function render(r: Report): string {
   const pct = ((r.cells.supported / r.cells.total) * 100).toFixed(0);
   const playable = r.games.filter((g) => g.missing.length === 0);
   const lines: string[] = [];
@@ -116,11 +118,4 @@ function render(r: Report): string {
   }
 
   return lines.join("\n");
-}
-
-// Only print when run as a CLI — tests import buildReport() directly.
-if (process.argv[1]?.endsWith("coverage.ts")) {
-  const report = buildReport();
-  if (process.argv.includes("--json")) console.log(JSON.stringify(report, null, 2));
-  else console.log(render(report));
 }

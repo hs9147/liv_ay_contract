@@ -1,0 +1,20 @@
+{
+  "game": "sushi-go-mini",
+  "note": "Golden Replay. Six plays = three full rounds. Note the round counter only advances when play wraps back to the first seat (0,1,1,2,2,3) — it is not incremented per move. At round 3 the roundLimit trigger fires and mostPointsWins compares totals: A 6 (nigiri 2 + sashimi 3 + dumpling 1) vs B 3 (nigiri 2 + dumpling 1 + wasabi 0), so A wins. Nobody reached a threshold; the game simply ran out of rounds and was then scored.",
+  "commands": [
+    { "type": "play", "card": "nigiri" },
+    { "type": "play", "card": "nigiri" },
+    { "type": "play", "card": "sashimi" },
+    { "type": "play", "card": "dumpling" },
+    { "type": "play", "card": "dumpling" },
+    { "type": "play", "card": "wasabi" }
+  ],
+  "snapshots": [
+    { "status": "playing", "winner": null, "turnIndex": 1, "pieces": {}, "points": { "A": 2, "B": 0 }, "deckZone": { "A": [], "B": [] }, "hand": { "A": ["sashimi", "dumpling"], "B": ["nigiri", "dumpling", "wasabi"] }, "discard": { "A": ["nigiri"], "B": [] }, "round": 0 },
+    { "status": "playing", "winner": null, "turnIndex": 0, "pieces": {}, "points": { "A": 2, "B": 2 }, "deckZone": { "A": [], "B": [] }, "hand": { "A": ["sashimi", "dumpling"], "B": ["dumpling", "wasabi"] }, "discard": { "A": ["nigiri"], "B": ["nigiri"] }, "round": 1 },
+    { "status": "playing", "winner": null, "turnIndex": 1, "pieces": {}, "points": { "A": 5, "B": 2 }, "deckZone": { "A": [], "B": [] }, "hand": { "A": ["dumpling"], "B": ["dumpling", "wasabi"] }, "discard": { "A": ["nigiri", "sashimi"], "B": ["nigiri"] }, "round": 1 },
+    { "status": "playing", "winner": null, "turnIndex": 0, "pieces": {}, "points": { "A": 5, "B": 3 }, "deckZone": { "A": [], "B": [] }, "hand": { "A": ["dumpling"], "B": ["wasabi"] }, "discard": { "A": ["nigiri", "sashimi"], "B": ["nigiri", "dumpling"] }, "round": 2 },
+    { "status": "playing", "winner": null, "turnIndex": 1, "pieces": {}, "points": { "A": 6, "B": 3 }, "deckZone": { "A": [], "B": [] }, "hand": { "A": [], "B": ["wasabi"] }, "discard": { "A": ["nigiri", "sashimi", "dumpling"], "B": ["nigiri", "dumpling"] }, "round": 2 },
+    { "status": "ended", "winner": "A", "turnIndex": 0, "pieces": {}, "points": { "A": 6, "B": 3 }, "deckZone": { "A": [], "B": [] }, "hand": { "A": [], "B": [] }, "discard": { "A": ["nigiri", "sashimi", "dumpling"], "B": ["nigiri", "dumpling", "wasabi"] }, "round": 3 }
+  ]
+}

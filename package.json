@@ -7,7 +7,7 @@
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "coverage": "vite-node tools/coverage.ts"
+    "coverage": "vite-node tools/coverage-cli.ts"
   },
   "license": "UNLICENSED",
   "dependencies": {

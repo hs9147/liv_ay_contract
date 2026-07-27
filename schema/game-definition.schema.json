@@ -125,9 +125,9 @@
         "required": ["primitive", "subject", "outcome"],
         "description": "Element axis J. A victory is a general primitive (or an `all` combination of primitives) evaluated for a subject player (B2). Evaluated in declaration order (determinism). checkmate = all(isThreatened, noLegalMoves).",
         "properties": {
-          "primitive": { "enum": ["noLegalMoves", "lineOfN", "elimination", "raceToGoal", "isThreatened", "threshold", "teamElimination", "teamParity", "teamThreshold", "rejectionLimit", "sequenceComplete", "strikeLimit", "all"] },
+          "primitive": { "enum": ["noLegalMoves", "lineOfN", "elimination", "raceToGoal", "isThreatened", "threshold", "teamElimination", "teamParity", "teamThreshold", "rejectionLimit", "sequenceComplete", "strikeLimit", "roundLimit", "all"] },
           "subject": { "type": "string", "description": "\"active\", \"lastMoved\", or a literal player id." },
-          "outcome": { "enum": ["activeLoses", "subjectWins", "draw"] },
+          "outcome": { "enum": ["activeLoses", "subjectWins", "draw", "mostPointsWins"], "description": "How the game resolves once the primitive holds. Trigger and resolution are orthogonal. mostPointsWins compares final points (ties -> no winner)." },
           "params": {
             "type": "object",
             "additionalProperties": false,
@@ -142,7 +142,7 @@
               "additionalProperties": false,
               "required": ["primitive"],
               "properties": {
-                "primitive": { "enum": ["noLegalMoves", "lineOfN", "elimination", "raceToGoal", "isThreatened", "threshold", "teamElimination", "teamParity", "teamThreshold", "rejectionLimit", "sequenceComplete", "strikeLimit"] },
+                "primitive": { "enum": ["noLegalMoves", "lineOfN", "elimination", "raceToGoal", "isThreatened", "threshold", "teamElimination", "teamParity", "teamThreshold", "rejectionLimit", "sequenceComplete", "strikeLimit", "roundLimit"] },
                 "not": { "type": "boolean" },
                 "params": {
                   "type": "object",
@@ -249,6 +249,11 @@
     "handVisibility": {
       "enum": ["own", "others"],
       "description": "Element axis G. \"own\" (default): a viewer sees only their own hand. \"others\": a viewer sees every hand except their own (Hanabi); such hands are addressed by position, never by card id."
+    },
+    "rounds": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Element axis D. Fixed-length play: a round completes when the turn order wraps, and roundLimit fires at this count."
     },
     "sequence": {
       "type": "object",

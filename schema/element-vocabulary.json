@@ -223,6 +223,10 @@
           "coverage": "supported"
         },
         {
+          "id": "roundLimit",
+          "coverage": "supported"
+        },
+        {
           "id": "setCollection",
           "coverage": "deferred"
         },
@@ -232,11 +236,11 @@
         },
         {
           "id": "mostAtEnd",
-          "coverage": "deferred"
+          "coverage": "supported"
         },
         {
           "id": "endTrigger",
-          "coverage": "deferred"
+          "coverage": "supported"
         },
         {
           "id": "objectivePoints",
@@ -288,7 +292,7 @@
         },
         {
           "id": "round",
-          "coverage": "deferred"
+          "coverage": "supported"
         },
         {
           "id": "phase",

@@ -97,6 +97,7 @@ export type WinPrimitive =
   | "rejectionLimit"
   | "sequenceComplete"
   | "strikeLimit"
+  | "roundLimit"
   | "all";
 /** A leaf primitive within an `all` combinator, optionally negated. */
 export interface SubCondition {
@@ -108,7 +109,13 @@ export interface WinConditionDef {
   primitive: WinPrimitive;
   /** Whom the primitive is evaluated for: "active" (player to move), "lastMoved", or a literal player id. */
   subject: string;
-  outcome: "activeLoses" | "subjectWins" | "draw";
+  /**
+   * How the game resolves once the primitive holds. A trigger (which primitive)
+   * and a resolution (this) are orthogonal: any end trigger can pair with any
+   * resolution. "mostPointsWins" compares final points — the dominant ending of
+   * modern euro games, where the game stops and totals are only then compared.
+   */
+  outcome: "activeLoses" | "subjectWins" | "draw" | "mostPointsWins";
   params?: { n?: number };
   /** Sub-conditions for the `all` combinator (AND). checkmate = all(isThreatened, noLegalMoves). */
   of?: SubCondition[];
@@ -168,6 +175,8 @@ export interface GameDefinition {
   handVisibility?: "own" | "others";
   /** Shared ascending stack built by playSequence; complete at `max`. */
   sequence?: { max: number };
+  /** Fixed-length play: rounds complete when the turn order wraps, and `roundLimit` fires at this count. */
+  rounds?: number;
 }
 
 export interface GameState {

@@ -32,13 +32,13 @@
 | **A** | **Space / Board** (공간) | 말이 놓이는 위상은? | Board Engine | `board` | ✅ 부분 |
 | **B** | **Components / Pieces** (구성물) | 무엇을 움직이나? 속성은? | Piece Engine | `pieces` | ✅ 부분 |
 | **C** | **Setup** (초기 배치) | 시작 상태는 어떻게 만들어지나? | Loader | `pieces[].node`·`initialHandSize` | ✅ 고정배치·**딜(초기 손패)** |
-| **D** | **Turn / Flow** (진행) | 누가 언제 행동하나? | Turn Engine | `turn.mode` | ✅ sequential(+연장)·simultaneous |
+| **D** | **Turn / Flow** (진행) | 누가 언제 행동하나? | Turn Engine | `turn.mode`·`rounds` | ✅ sequential(+연장)·simultaneous·**고정 라운드** |
 | **E** | **Actions / Moves** (행동) | 어떤 동사를 쓸 수 있나? | Action Engine | `moves` | ✅ 15종(…·propose·approve·**playSequence**) |
 | **F** | **Resolution / Rules** (해결) | 행동의 효과·합법성·연쇄는? | Rule Engine | `moves[].rule`·`winConditions[].of`·`royal` | ✅ 조합기(all)·check·isThreatened |
 | **G** | **Information** (정보) | 무엇이 누구에게 보이나? | State + `view()` | `playerDecks`·`playerRoles`·`handVisibility` | ✅ 완전정보·비공개 손패·비공개 역할·**역전 손패** |
 | **H** | **Randomness** (무작위) | 운은 어디서 개입하나? | Seeded RNG | `rngSeed`·상태 `rng` | ✅ 없음·시드 주사위·시드 셔플 |
 | **I** | **Economy / Resources** (경제) | 축적·소모·전환되는 자원은? | Resource Engine | `resourceTypes`·`supply`·`cards`·`market` | ✅ 자원·카드시장·엔진빌딩 |
-| **J** | **Scoring / Victory** (종료) | 언제 누가 이기나? | Rule Engine(승리 프리미티브) | `winConditions` | ✅ 13 프리미티브(…·rejectionLimit·**sequenceComplete·strikeLimit**) |
+| **J** | **Scoring / Victory** (종료) | 언제 누가 이기나? | Rule Engine(트리거 × 해결) | `winConditions` | ✅ 14 프리미티브 × 4 해결(…·**roundLimit** × **mostPointsWins**) |
 | **K** | **Players / Interaction** (플레이어) | 몇 명이 어떻게 얽히나? | Session | `players`·`turn.order`·`roleTeams` | ✅ 경쟁·팀/배신(1 vs 다수)·**협력(전원 공동 승패)** |
 | **L** | **Exceptions / Special Rules** (특수 규칙) | 예외는 어떻게 일반화하나? | Rule Engine(F 심화) | (`state`·`triggers` 예정) | ⏸ **잠정(정의 보류)** |
 
@@ -88,7 +88,7 @@
 |------|------|:------:|
 | `sequential` | 순차 1인 1턴 | ✅ |
 | turn continuation(연장) | 특정 행동 후 같은 플레이어 유지(프레스-럭 roll) | ✅ |
-| `round` | 라운드 단위 반복 | ✅(구조), 🔶(페이즈) |
+| `round` | 고정 길이 라운드 — 턴 순서가 한 바퀴 돌면 라운드 완료(`def.rounds`) | ✅ |
 | `phase` | 턴 내 페이즈·`allowedActions` | 🔶 |
 | `actionPoint` | 행동점 배분 | 🔶 |
 | `priority/pass` | 전원 패스까지 진행 | 🔶 |
@@ -127,7 +127,7 @@
 | 구조 = **Trigger → Condition → Action** | 이벤트 구동 규칙 | 🔶 |
 | **프리미티브 조합**(AND `all`, NOT `not`) | 명명된 게임 규칙 금지(B2). 체크메이트 = `all(isThreatened, noLegalMoves)`, 스테일메이트 = `all(not isThreatened, noLegalMoves)→무` | ✅ |
 | **왕 안전(check)** | `royal` 선언 시 자기 왕이 잡히는 수 금지 → 합법수 필터. `isThreatened` = 적 의사수가 왕을 잡는가 | ✅ |
-| 프리미티브 라이브러리 | `NoLegalMoves`·`LineOfN`·`Elimination`·`RaceToGoal`·`IsThreatened`·`Threshold`·`TeamElimination`·`TeamParity`·`TeamThreshold`·`RejectionLimit`·`SequenceComplete`·`StrikeLimit`(✅ 12종) → `PieceCanReach`·`ResourceCount`(🔶) | 점진 |
+| 프리미티브 라이브러리 | `NoLegalMoves`·`LineOfN`·`Elimination`·`RaceToGoal`·`IsThreatened`·`Threshold`·`TeamElimination`·`TeamParity`·`TeamThreshold`·`RejectionLimit`·`SequenceComplete`·`StrikeLimit`·`RoundLimit`(✅ 13종) → `PieceCanReach`·`ResourceCount`(🔶) | 점진 |
 | 규칙 실행 순서 | 선언 순서 + `priority` 필드로 결정론 보장(B4) | 🔶 |
 | 참조 무결성 | 존재하지 않는 id 참조 등 Loader 검증(B7) | 🔶 |
 
@@ -179,7 +179,7 @@
 | threshold(점수/자원) | `Threshold(subject, n)` → 점수 n 도달 시 승 (스플렌더) | ✅ |
 | team-elimination(팀 전멸) | `TeamElimination(team)` → 상대 팀 전원 제거 시 승 (마피아 선인 승) | ✅ |
 | team-parity(팀 균형) | `TeamParity(team)` → 생존 인원이 다른 팀 이상 시 승 (마피아 늑대 승) | ✅ |
-| timed/most-at-end | 라운드 종료 시 최다 | 🔶 |
+| **종료 트리거 × 최종 집계** | `roundLimit(n)` 등 트리거로 게임을 멈추고 **그 뒤에** 점수를 비교(`outcome:"mostPointsWins"`, 동점은 승자 없음). 현대 유로게임의 지배적 종료 방식 | ✅ |
 | sequence-complete(협력 목표 달성) | `SequenceComplete()` → 전원 승 (하나비 스택 완성) | ✅ |
 | strike-limit(협력 패배) | `StrikeLimit(n)` → 전원 패(`outcome:"draw"` = 승자 없음) | ✅ |
 | cooperative(다중 목표) | `AllObjectivesMet()` — 복수 목표 동시 달성 | 🟣 |
@@ -256,6 +256,7 @@ Game = ⟨ A:board, B:pieces, C:setup, D:flow, E:actionSet,
 | **아발론(미니)** (v1 ✅) | none | **simultaneous**(다회 라운드) | **questVote** | hidden roles**(비밀 투표)** | none | 팀별 누적 점수 | **team-threshold**(비대칭 n) |
 | **아발론(리더 제안 미니)** (v1 ✅) | none | simultaneous(다회+**리더 순환**) | **propose·approve**·questVote | hidden roles(비밀 투표+공개 승인) | none | 팀별 누적 점수+**거부 스트릭** | team-threshold / **rejection-limit** |
 | **하나비(미니)** (v1 ✅) | none | sequential | **playSequence**(위치 지정) | **역전 손패**(자기 것만 못 봄) | none | 공유 스택+스트라이크 | **sequence-complete / strike-limit**(전원 공동 승패) |
+| **스시고(미니)** (v1 ✅) | none | **고정 3라운드** | play | hidden hand | none | 카드 점수 누적 | **roundLimit → mostPointsWins**(종료 후 집계) |
 | 아발론 | none | round·vote | vote | hidden roles | none | none | objective(팀) |
 
 > **틱택토 ↔ 오목이 이 표의 핵심 증명이다:** 둘의 차이는 `A.width/height`와 `J.line-of-N`의 `n`이라는 **데이터 두 값**뿐 — 엔진은 한 줄도 다르지 않다(`fixtures/tic-tac-toe`·`fixtures/gomoku`, 실제 픽스처로 검증됨). 게임의 차이는 **축의 선택 벡터**로 남김없이 표현되고, 엔진 로드맵은 "체스를 만든다"가 아니라 **이 표의 셀(capture·threshold …)을 프리미티브로 채운다**로 재정의된다. 셀이 채워지면 그 셀을 쓰는 모든 게임이 *데이터로 저절로* 가능해진다.
@@ -309,6 +310,9 @@ Game = ⟨ A:board, B:pieces, C:setup, D:flow, E:actionSet,
   - `E.propose`(리더가 팀 부분집합 선택, C(n,k) 조합 전부 열거) + `E.approve`(전원 공개 과반 승인/거부 투표) + `D.리더 순환`(매 라운드 다음 리더로) + `J.rejectionLimit`(연속 거부 한도 도달 시 악 자동 승리) = **아발론(리더 제안 미니)**. 근거: 실제 아발론의 리더-제안→승인→퀘스트 흐름을 팀 크기 2·거부 한도 3의 3인 게임으로 축소. **미니어스코트(M)가 팀에 선택되지 않으면 그 라운드 퀘스트 투표에 아예 참여 못 함**(전원 참가하는 아발론-미니는 표현 불가한 능력).
   - 마피아·아발론·아발론(리더)이 **같은 vote/simultaneous 인프라 위에서 공개 vs 비밀 투표, 단발 vs 다회 누적, 전원 참가 vs 부분집합 제안**이라는 서로 다른 셀 조합을 이룸을 실증.
   - `K.cooperative`(전원 한 팀, 승패 공유) + `G.역전 은닉 손패`(`handVisibility:"others"` — 자기 손패만 못 봄) + `C.deal`(`initialHandSize`) + `J.sequenceComplete`/`strikeLimit` = **하나비(미니)**. 근거: 실제 협력 카드게임을 "공유 스택 1..3 쌓기"로 축소(힌트 액션·공유 덱은 후속 셀). **가시성 모델의 일반성 실증** — 지금까지 모든 카드게임이 *타인* 손패를 가렸다면 하나비는 정확히 그 반대이고, 같은 `view()` 한 함수가 `handVisibility` 한 값으로 둘 다 표현한다. 필연적 귀결로 `playSequence`의 합법수는 **카드 id가 아닌 손패 위치**로만 표현된다 — 볼 수 없는 카드를 지목할 수 없기 때문. 협력 패배는 기존 `outcome:"draw"`(승자 없음)를 재사용해 새 결과 타입 없이 표현.
-- **잔여:** Tier 2 정제(턴 페이즈·카드 효과), 다중 목표 협력(`AllObjectivesMet`), 하나비 힌트(정보 전달 액션).
+  - `D.round`(고정 길이 라운드 — 턴 순서 wrap 시 라운드 완료) + `J.roundLimit`(종료 트리거) + **`outcome:"mostPointsWins"`**(최종 집계 해결) = **스시고(미니)**. 근거: 실제 카드게임을 "고정 라운드 → 종료 → 총점 비교" 골격으로 축소(드래프팅·세트 컬렉션 점수는 제외). **커버리지 감사(§4.1)가 1순위로 지목한 셀** — 조사 대상 랭킹 게임 8개 중 6개를 막고 있었다.
+    - **설계 요점:** *트리거*(어떤 프리미티브가 게임을 끝내는가)와 *해결*(끝난 뒤 누가 이기는가)을 **직교 분해**했다. `outcome`을 승리 프리미티브에서 분리했으므로 임의의 종료 트리거를 임의의 해결 방식과 조합할 수 있다. 동점은 임의로 승자를 정하지 않고 `winner: null`.
+    - **효과(측정됨):** `npm run coverage` 기준 구현 셀 51→55, 조사 대상 전 게임의 갭이 감소(Brass 8→6, Ark Nova 6→4, Terraforming Mars 11→8). `flow:round`·`mostAtEnd`가 차단 목록에서 제거됨.
+- **잔여(감사 기준 차기 1순위):** `interaction:variablePlayerPowers`(5게임)·`winPrimitive:objectivePoints`(5게임) → 이후 `board:area`·`economy:production`·`move:cardDriven`·`pieceKind:tile`(각 3게임). Tier 2 정제(카드 효과), 다중 목표 협력, 하나비 힌트.
 
 각 셀 = Golden Replay 픽스처. 30개 픽스처 목표는 "게임 N개"가 아니라 **"셀 커버리지 × 대표 시퀀스"** 로 달성한다.

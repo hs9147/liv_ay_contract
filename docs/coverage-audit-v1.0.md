@@ -34,14 +34,16 @@
 
 ---
 
-## 2. 감사 결과 (2026-07-27 기준)
+## 2. 감사 결과
+
+> **주의:** 아래 §2.1의 표는 **최초 감사(2026-07-27) 시점의 기록**이며, 그 직후 1순위 셀이 구현되어 수치가 바뀌었다. 현재 수치는 언제나 `npm run coverage`가 정본이다. 변화 이력은 §2.4.
+
+### 2.1 최초 감사 — 로드맵의 근거 (2026-07-27)
 
 ```
 Cells implemented : 51/119 (43%)
 Surveyed games    : 1/9 expressible today   (Splendor — 대조군)
 ```
-
-### 2.1 최우선 차단 셀 — 로드맵의 근거
 
 | 차단 게임 수 | 셀 | 막고 있는 게임 |
 |:---:|------|----------------|
@@ -72,6 +74,15 @@ Surveyed games    : 1/9 expressible today   (Splendor — 대조군)
 5. 이후 `economy:production` · `move:cardDriven` · `pieceKind:tile`(각 3게임).
 
 > **주의:** 이 순서는 **다음 증분의 자동 지시가 아니다.** 매트릭스 §4의 심사 기준(“2개 이상 게임에서 쓰이는 범용 요소인가?”)은 여전히 적용되며, 위 셀은 모두 3게임 이상이라 그 기준을 통과한다. 다만 *언제* 착수할지는 제품 우선순위(스튜디오·런타임 일정)와 함께 판단할 사안이다.
+
+### 2.4 갱신 이력 — 체계의 첫 적용
+
+| 시점 | 조치 | 구현 셀 | 결과 |
+|------|------|:---:|------|
+| 2026-07-27 | 최초 감사 | 51/119 | `flow:round`가 1순위(6게임 차단)로 도출 |
+| 2026-07-27 | **`flow:round` + `roundLimit` + `mostPointsWins` 구현**(픽스처 `sushi-go-mini`) | **55/120** | `flow:round`·`mostAtEnd` 차단 목록에서 **제거**. 조사 대상 **전 게임의 갭 감소**(Brass 8→6, Ark Nova 6→4, Dune 5→4, WotR 6→5, Terraforming Mars 11→8). 차기 1순위가 `variablePlayerPowers`·`objectivePoints`(각 5게임)로 이동 |
+
+이 한 줄이 체계가 의도대로 닫혔음을 보여준다 — **감사가 셀을 지목하고, 구현이 그 셀을 채우고, 재측정이 효과를 수치로 확인했다.** 다음 증분도 같은 경로를 따른다.
 
 ---
 
@@ -123,4 +134,4 @@ npm run test               # 조사↔어휘 무결성 검증
 | randomness | `actionDice`·`deckWithInsert` | War of the Ring·Pandemic Legacy |
 | interaction | `variablePlayerPowers` | Pandemic Legacy 외 4종 |
 
-어휘 규모: **11축 · 119셀**(구현 51 / 분류만 68).
+어휘 규모: **11축 · 120셀**(구현 55 / 분류만 65). 현재 수치는 `npm run coverage`가 정본.

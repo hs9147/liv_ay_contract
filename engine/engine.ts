@@ -49,9 +49,13 @@ function seededShuffle<T>(arr: T[], seed: number): [T[], number] {
   return [a, r];
 }
 
-function usesThreshold(def: GameDefinition): boolean {
+/** Games that score players need a points ledger: a threshold to reach, or a final comparison. */
+function usesPoints(def: GameDefinition): boolean {
   return def.winConditions.some(
-    (wc) => wc.primitive === "threshold" || (wc.of ?? []).some((s) => s.primitive === "threshold"),
+    (wc) =>
+      wc.outcome === "mostPointsWins" ||
+      wc.primitive === "threshold" ||
+      (wc.of ?? []).some((s) => s.primitive === "threshold"),
   );
 }
 
@@ -60,7 +64,7 @@ export function createInitialState(def: GameDefinition): GameState {
   for (const p of def.pieces ?? []) pieces[p.id] = p.node ?? null;
   const state: GameState = { status: "playing", winner: null, turnIndex: 0, pieces };
 
-  if (def.resourceTypes || usesThreshold(def)) {
+  if (def.resourceTypes || usesPoints(def)) {
     const points: Record<string, number> = {};
     for (const player of def.players) points[player] = 0;
     state.points = points;
@@ -124,6 +128,7 @@ export function createInitialState(def: GameDefinition): GameState {
     state.teamScore = {};
     state.round = 0;
   }
+  if (def.rounds !== undefined) state.round = 0;
   if (def.questTeamSize !== undefined) {
     state.leaderIndex = 0;
     state.rejectionStreak = 0;
@@ -314,6 +319,22 @@ function cmp(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
+/** Player with the strictly highest points, or null when tied (a shared result, not an arbitrary winner). */
+function highestScorer(def: GameDefinition, state: GameState): string | null {
+  let best: string | null = null;
+  let bestScore = -Infinity;
+  let tied = false;
+  for (const player of def.players) {
+    const score = state.points?.[player] ?? 0;
+    if (score > bestScore) {
+      bestScore = score;
+      best = player;
+      tied = false;
+    } else if (score === bestScore) tied = true;
+  }
+  return tied ? null : best;
+}
+
 /** All size-k subsets of `items`, in stable order (deterministic enumeration, B4). */
 function combinations<T>(items: T[], k: number): T[][] {
   if (k < 0 || k > items.length) return [];
@@ -399,6 +420,7 @@ function leafHolds(
   if (primitive === "rejectionLimit") return (state.rejectionStreak ?? 0) >= (params?.n ?? Infinity);
   if (primitive === "sequenceComplete") return (state.stackTop ?? 0) >= (def.sequence?.max ?? Infinity);
   if (primitive === "strikeLimit") return (state.strikes ?? 0) >= (params?.n ?? Infinity);
+  if (primitive === "roundLimit") return (state.round ?? 0) >= (params?.n ?? def.rounds ?? Infinity);
   return false;
 }
 
@@ -419,6 +441,7 @@ function evaluateWin(def: GameDefinition, state: GameState, lastMoved: string): 
     if (!primitiveHolds(def, state, wc, subject)) continue;
     if (wc.outcome === "subjectWins") return { ...state, status: "ended", winner: subject };
     if (wc.outcome === "draw") return { ...state, status: "ended", winner: null };
+    if (wc.outcome === "mostPointsWins") return { ...state, status: "ended", winner: highestScorer(def, state) };
     // activeLoses
     const winner = def.turn.order.find((p) => p !== subject) ?? null;
     return { ...state, status: "ended", winner };
@@ -429,12 +452,19 @@ function evaluateWin(def: GameDefinition, state: GameState, lastMoved: string): 
 export function applyCommand(def: GameDefinition, state: GameState, cmd: Command): GameState {
   if (state.status !== "playing") throw new EngineError("GAME_ENDED");
   const mover = activePlayer(def, state);
-  const advance = (patch: Partial<GameState>): GameState =>
-    evaluateWin(
+  const advance = (patch: Partial<GameState>): GameState => {
+    const turnIndex = (state.turnIndex + 1) % def.turn.order.length;
+    // A round completes when play wraps back to the first seat. Counting it here
+    // (rather than per move) keeps it correct for any move rule, including ones
+    // that pass the turn early or not at all.
+    const wrapped = def.rounds !== undefined && turnIndex === 0;
+    const round = wrapped ? (state.round ?? 0) + 1 : state.round;
+    return evaluateWin(
       def,
-      { ...state, ...patch, status: "playing", winner: null, turnIndex: (state.turnIndex + 1) % def.turn.order.length },
+      { ...state, ...patch, status: "playing", winner: null, turnIndex, ...(round !== undefined ? { round } : {}) },
       mover,
     );
+  };
 
   if (cmd.type === "move") {
     const piece = (def.pieces ?? []).find((p) => p.id === cmd.piece);
