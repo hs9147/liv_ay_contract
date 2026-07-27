@@ -31,15 +31,15 @@
 |---|----------------------|------|----------------|-------------|:------:|
 | **A** | **Space / Board** (공간) | 말이 놓이는 위상은? | Board Engine | `board` | ✅ 부분 |
 | **B** | **Components / Pieces** (구성물) | 무엇을 움직이나? 속성은? | Piece Engine | `pieces` | ✅ 부분 |
-| **C** | **Setup** (초기 배치) | 시작 상태는 어떻게 만들어지나? | Loader | `pieces[].node`(+`setup` 예정) | ✅ 고정배치 |
+| **C** | **Setup** (초기 배치) | 시작 상태는 어떻게 만들어지나? | Loader | `pieces[].node`·`initialHandSize` | ✅ 고정배치·**딜(초기 손패)** |
 | **D** | **Turn / Flow** (진행) | 누가 언제 행동하나? | Turn Engine | `turn.mode` | ✅ sequential(+연장)·simultaneous |
-| **E** | **Actions / Moves** (행동) | 어떤 동사를 쓸 수 있나? | Action Engine | `moves` | ✅ 14종(…·vote·questVote·propose·approve) |
+| **E** | **Actions / Moves** (행동) | 어떤 동사를 쓸 수 있나? | Action Engine | `moves` | ✅ 15종(…·propose·approve·**playSequence**) |
 | **F** | **Resolution / Rules** (해결) | 행동의 효과·합법성·연쇄는? | Rule Engine | `moves[].rule`·`winConditions[].of`·`royal` | ✅ 조합기(all)·check·isThreatened |
-| **G** | **Information** (정보) | 무엇이 누구에게 보이나? | State + `view()` | `playerDecks`·`playerRoles`(상태 `hand`·`deckZone`·`roles`) | ✅ 완전정보·비공개 손패·**비공개 역할** |
-| **H** | **Randomness** (무작위) | 운은 어디서 개입하나? | Seeded RNG | `rngSeed`·상태 `rng` | ✅ 없음·시드 주사위 |
+| **G** | **Information** (정보) | 무엇이 누구에게 보이나? | State + `view()` | `playerDecks`·`playerRoles`·`handVisibility` | ✅ 완전정보·비공개 손패·비공개 역할·**역전 손패** |
+| **H** | **Randomness** (무작위) | 운은 어디서 개입하나? | Seeded RNG | `rngSeed`·상태 `rng` | ✅ 없음·시드 주사위·시드 셔플 |
 | **I** | **Economy / Resources** (경제) | 축적·소모·전환되는 자원은? | Resource Engine | `resourceTypes`·`supply`·`cards`·`market` | ✅ 자원·카드시장·엔진빌딩 |
-| **J** | **Scoring / Victory** (종료) | 언제 누가 이기나? | Rule Engine(승리 프리미티브) | `winConditions` | ✅ 11 프리미티브(…·teamThreshold·rejectionLimit) |
-| **K** | **Players / Interaction** (플레이어) | 몇 명이 어떻게 얽히나? | Session | `players`·`turn.order`·`roleTeams` | ✅ 2인 경쟁·**3인 팀/배신(1 vs 다수)** |
+| **J** | **Scoring / Victory** (종료) | 언제 누가 이기나? | Rule Engine(승리 프리미티브) | `winConditions` | ✅ 13 프리미티브(…·rejectionLimit·**sequenceComplete·strikeLimit**) |
+| **K** | **Players / Interaction** (플레이어) | 몇 명이 어떻게 얽히나? | Session | `players`·`turn.order`·`roleTeams` | ✅ 경쟁·팀/배신(1 vs 다수)·**협력(전원 공동 승패)** |
 | **L** | **Exceptions / Special Rules** (특수 규칙) | 예외는 어떻게 일반화하나? | Rule Engine(F 심화) | (`state`·`triggers` 예정) | ⏸ **잠정(정의 보류)** |
 
 > **직교성 주의:** 완벽한 직교는 이상이다. 실제로 E(액션)와 F(해결), I(경제)와 J(득점)는 결합이 잦다. 축은 *설계·에디터·커버리지 관리의 단위*이지 물리적 독립성 주장이 아니다.
@@ -78,7 +78,7 @@
 | 옵션 | 커버리지 |
 |------|:------:|
 | 고정 배치(정적 시작 좌표) | ✅ |
-| 딜/드로우(초기 손패 분배) | 🔶 |
+| 딜(초기 손패 분배 — `initialHandSize`) | ✅ |
 | 모듈러/가변 보드(무작위 셋업) | ⏸ |
 | 드래프트 셋업 | 🟣 |
 | 비대칭 팩션(플레이어별 상이 시작) | 🔶 |
@@ -127,17 +127,18 @@
 | 구조 = **Trigger → Condition → Action** | 이벤트 구동 규칙 | 🔶 |
 | **프리미티브 조합**(AND `all`, NOT `not`) | 명명된 게임 규칙 금지(B2). 체크메이트 = `all(isThreatened, noLegalMoves)`, 스테일메이트 = `all(not isThreatened, noLegalMoves)→무` | ✅ |
 | **왕 안전(check)** | `royal` 선언 시 자기 왕이 잡히는 수 금지 → 합법수 필터. `isThreatened` = 적 의사수가 왕을 잡는가 | ✅ |
-| 프리미티브 라이브러리 | `NoLegalMoves`·`LineOfN`·`Elimination`·`RaceToGoal`·`IsThreatened`(✅) → `PieceCanReach`·`ResourceCount`(🔶) | 점진 |
+| 프리미티브 라이브러리 | `NoLegalMoves`·`LineOfN`·`Elimination`·`RaceToGoal`·`IsThreatened`·`Threshold`·`TeamElimination`·`TeamParity`·`TeamThreshold`·`RejectionLimit`·`SequenceComplete`·`StrikeLimit`(✅ 12종) → `PieceCanReach`·`ResourceCount`(🔶) | 점진 |
 | 규칙 실행 순서 | 선언 순서 + `priority` 필드로 결정론 보장(B4) | 🔶 |
 | 참조 무결성 | 존재하지 않는 id 참조 등 Loader 검증(B7) | 🔶 |
 
-> **v1의 유일 실행 프리미티브는 `NoLegalMoves`.** 나머지는 매트릭스에 *분류*돼 있으나 아직 엔진 미탑재 — 셀이 채워지는 순서가 곧 로드맵이다.
+> 매트릭스에 *분류*만 되고 아직 엔진 미탑재인 셀이 남아 있다 — 셀이 채워지는 순서가 곧 로드맵이다(§6).
 
 ### G. Information — 정보 가시성
 | 옵션 | 레퍼런스 | 커버리지 |
 |------|----------|:------:|
 | perfect(완전 정보) | 체스·고누 | ✅ |
 | hidden hand(비공개 손패) | 카드게임 | ✅ (`view()`가 상대 손패·덱 순서 은닉) |
+| **역전 은닉 손패(자기 손패만 못 봄)** | 하나비 | ✅ (`handVisibility:"others"` — 합법수는 카드 id 아닌 **위치**로만 표현) |
 | face-down state(비공개 보드) | 정보 은닉 | 🟣 |
 | simultaneous reveal(비밀 투표) | 동시 공개(라운드 중 개별 표는 `view()`로 은닉, 해결 시 집계만 반영) | ✅ (아발론 미니) |
 | hidden roles/traitor | 아발론·마피아 | ✅ (`view()`가 본인 외 역할 은닉, `def.playerRoles`) |
@@ -179,14 +180,17 @@
 | team-elimination(팀 전멸) | `TeamElimination(team)` → 상대 팀 전원 제거 시 승 (마피아 선인 승) | ✅ |
 | team-parity(팀 균형) | `TeamParity(team)` → 생존 인원이 다른 팀 이상 시 승 (마피아 늑대 승) | ✅ |
 | timed/most-at-end | 라운드 종료 시 최다 | 🔶 |
-| cooperative(대게임) | `AllObjectivesMet()` | 🟣 |
+| sequence-complete(협력 목표 달성) | `SequenceComplete()` → 전원 승 (하나비 스택 완성) | ✅ |
+| strike-limit(협력 패배) | `StrikeLimit(n)` → 전원 패(`outcome:"draw"` = 승자 없음) | ✅ |
+| cooperative(다중 목표) | `AllObjectivesMet()` — 복수 목표 동시 달성 | 🟣 |
 
 ### K. Players / Interaction — 플레이어
 | 옵션 | 커버리지 |
 |------|:------:|
 | count(min/max/exact) | ✅(2인), 🔶(3인 이상 — 마피아 미니 3인), 🔶(임의 N) |
 | competitive | ✅ |
-| cooperative / semi-coop | 🟣 |
+| cooperative | ✅ (하나비 — 전원이 한 팀, 승패를 공유) |
+| semi-coop | 🟣 |
 | solo | 🟣 |
 | one-vs-many(팀/배신) | ✅ (마피아 — 1 늑대 vs 2 마을주민, 은닉 배신자) |
 | hotseat / AI(휴리스틱) / network | ✅(hotseat), 🟣(AI), ⏸(network) |
@@ -251,6 +255,7 @@ Game = ⟨ A:board, B:pieces, C:setup, D:flow, E:actionSet,
 | **마피아(미니)** (v1 ✅) | none | **simultaneous** | vote | **hidden roles**(공개 투표) | none | none(팀) | **team-elimination / team-parity** |
 | **아발론(미니)** (v1 ✅) | none | **simultaneous**(다회 라운드) | **questVote** | hidden roles**(비밀 투표)** | none | 팀별 누적 점수 | **team-threshold**(비대칭 n) |
 | **아발론(리더 제안 미니)** (v1 ✅) | none | simultaneous(다회+**리더 순환**) | **propose·approve**·questVote | hidden roles(비밀 투표+공개 승인) | none | 팀별 누적 점수+**거부 스트릭** | team-threshold / **rejection-limit** |
+| **하나비(미니)** (v1 ✅) | none | sequential | **playSequence**(위치 지정) | **역전 손패**(자기 것만 못 봄) | none | 공유 스택+스트라이크 | **sequence-complete / strike-limit**(전원 공동 승패) |
 | 아발론 | none | round·vote | vote | hidden roles | none | none | objective(팀) |
 
 > **틱택토 ↔ 오목이 이 표의 핵심 증명이다:** 둘의 차이는 `A.width/height`와 `J.line-of-N`의 `n`이라는 **데이터 두 값**뿐 — 엔진은 한 줄도 다르지 않다(`fixtures/tic-tac-toe`·`fixtures/gomoku`, 실제 픽스처로 검증됨). 게임의 차이는 **축의 선택 벡터**로 남김없이 표현되고, 엔진 로드맵은 "체스를 만든다"가 아니라 **이 표의 셀(capture·threshold …)을 프리미티브로 채운다**로 재정의된다. 셀이 채워지면 그 셀을 쓰는 모든 게임이 *데이터로 저절로* 가능해진다.
@@ -293,6 +298,7 @@ Game = ⟨ A:board, B:pieces, C:setup, D:flow, E:actionSet,
   - `E.questVote`(비밀 성공/실패 투표) + `G.비밀 투표`(`view()`가 라운드 중 개별 표를 은닉 — 마피아의 공개 투표와 대비) + `D.simultaneous`(다회 라운드 누적, `state.round`) + `J.teamThreshold`(팀별 누적 점수 임계, 비대칭 n) = **아발론(미니)**. 근거: 실제 아발론의 퀘스트 투표 핵심(선 다수 성공 필요·악 소수 실패로 충분)을 리더 제안 단계 없이(전원 퀘스트 참가) 축소. `questFailTeams`/`questOutcomeTeams`로 팀명을 데이터화해 엔진에 게임별 문자열("evil"/"good") 하드코딩 없음(B2).
   - `E.propose`(리더가 팀 부분집합 선택, C(n,k) 조합 전부 열거) + `E.approve`(전원 공개 과반 승인/거부 투표) + `D.리더 순환`(매 라운드 다음 리더로) + `J.rejectionLimit`(연속 거부 한도 도달 시 악 자동 승리) = **아발론(리더 제안 미니)**. 근거: 실제 아발론의 리더-제안→승인→퀘스트 흐름을 팀 크기 2·거부 한도 3의 3인 게임으로 축소. **미니어스코트(M)가 팀에 선택되지 않으면 그 라운드 퀘스트 투표에 아예 참여 못 함**(전원 참가하는 아발론-미니는 표현 불가한 능력).
   - 마피아·아발론·아발론(리더)이 **같은 vote/simultaneous 인프라 위에서 공개 vs 비밀 투표, 단발 vs 다회 누적, 전원 참가 vs 부분집합 제안**이라는 서로 다른 셀 조합을 이룸을 실증.
-- **잔여:** 협력 승리(`K.cooperative`), Tier 2 정제(턴 페이즈·카드 효과).
+  - `K.cooperative`(전원 한 팀, 승패 공유) + `G.역전 은닉 손패`(`handVisibility:"others"` — 자기 손패만 못 봄) + `C.deal`(`initialHandSize`) + `J.sequenceComplete`/`strikeLimit` = **하나비(미니)**. 근거: 실제 협력 카드게임을 "공유 스택 1..3 쌓기"로 축소(힌트 액션·공유 덱은 후속 셀). **가시성 모델의 일반성 실증** — 지금까지 모든 카드게임이 *타인* 손패를 가렸다면 하나비는 정확히 그 반대이고, 같은 `view()` 한 함수가 `handVisibility` 한 값으로 둘 다 표현한다. 필연적 귀결로 `playSequence`의 합법수는 **카드 id가 아닌 손패 위치**로만 표현된다 — 볼 수 없는 카드를 지목할 수 없기 때문. 협력 패배는 기존 `outcome:"draw"`(승자 없음)를 재사용해 새 결과 타입 없이 표현.
+- **잔여:** Tier 2 정제(턴 페이즈·카드 효과), 다중 목표 협력(`AllObjectivesMet`), 하나비 힌트(정보 전달 액션).
 
 각 셀 = Golden Replay 픽스처. 30개 픽스처 목표는 "게임 N개"가 아니라 **"셀 커버리지 × 대표 시퀀스"** 로 달성한다.

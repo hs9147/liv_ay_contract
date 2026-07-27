@@ -43,7 +43,8 @@ export type MoveRule =
   | "vote"
   | "questVote"
   | "propose"
-  | "approve";
+  | "approve"
+  | "playSequence";
 /** Config for the `step` rule: move along owner-relative direction vectors. */
 export interface StepParams {
   /** [dx, dy] offsets from the piece's cell; dy is multiplied by facing when `forward`. */
@@ -71,6 +72,8 @@ export interface CardDef {
   points: number;
   /** Permanent resource discount granted on purchase (engine-building). */
   bonus?: string;
+  /** Rank within a sequence stack (playSequence). A card is correct when value === stackTop + 1. */
+  value?: number;
 }
 export interface MarketDef {
   /** Face-up cards; the first `size` of `deck` start face-up, the rest form the draw pile. */
@@ -92,6 +95,8 @@ export type WinPrimitive =
   | "teamParity"
   | "teamThreshold"
   | "rejectionLimit"
+  | "sequenceComplete"
+  | "strikeLimit"
   | "all";
 /** A leaf primitive within an `all` combinator, optionally negated. */
 export interface SubCondition {
@@ -151,6 +156,18 @@ export interface GameDefinition {
   questTeamSize?: number;
   /** Consecutive rejected proposals allowed before rejectionLimit triggers. */
   maxRejections?: number;
+  // Axis C/G/J — cooperative sequence-building (Tier 3).
+  /** Cards dealt to each player's hand at setup, from their own deck. */
+  initialHandSize?: number;
+  /**
+   * Whose hand cards a viewer can see. "own" (default) hides everyone else's —
+   * ordinary card games. "others" inverts it: you see every hand except your own
+   * (Hanabi). Legal moves for such hands are indexed by position, never by card id,
+   * so a player can never name a card they cannot see.
+   */
+  handVisibility?: "own" | "others";
+  /** Shared ascending stack built by playSequence; complete at `max`. */
+  sequence?: { max: number };
 }
 
 export interface GameState {
@@ -189,6 +206,11 @@ export interface GameState {
   teamScore?: Record<string, number>;
   /** Completed quest-vote rounds. */
   round?: number;
+  // Cooperative sequence state (only present when def.sequence is set).
+  /** Highest value played onto the shared stack so far. */
+  stackTop?: number;
+  /** Misplays accumulated by the group. */
+  strikes?: number;
   // Leader/proposal phase (only present when def.questTeamSize is set).
   leaderIndex?: number;
   proposedTeam?: string[];
@@ -247,6 +269,11 @@ export interface ApproveCommand {
   voter: string;
   choice: "approve" | "reject";
 }
+export interface PlaySequenceCommand {
+  type: "playSequence";
+  /** Hand position, not a card id — the actor may not be able to see the card. */
+  index: number;
+}
 export type Command =
   | MoveCommand
   | PlaceCommand
@@ -259,7 +286,8 @@ export type Command =
   | VoteCommand
   | QuestVoteCommand
   | ProposeCommand
-  | ApproveCommand;
+  | ApproveCommand
+  | PlaySequenceCommand;
 
 export interface LegalMove {
   rule: MoveRule;
@@ -270,6 +298,8 @@ export interface LegalMove {
   voter?: string;
   /** Present for propose moves: the candidate quest team. */
   team?: string[];
+  /** Present for hand moves addressed by position rather than card id (hands the actor cannot see). */
+  index?: number;
   /** Piece id removed as a result (capture); absent for non-capturing moves. */
   captures?: string;
   /** Present for gain moves (resource taken). */

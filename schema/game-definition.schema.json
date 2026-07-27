@@ -93,8 +93,8 @@
         "properties": {
           "id": { "type": "string" },
           "rule": {
-            "enum": ["slide-adjacent-empty", "place", "step", "jump-capture", "gain", "buy", "roll", "hold", "draw", "play", "vote", "questVote", "propose", "approve"],
-            "description": "Element axis E. Board: slide-adjacent-empty, place, step, jump-capture. Economy: gain, buy. Press-luck: roll, hold. Deck: draw, play. Social (Tier 3): vote (open plurality-target ballot). questVote (secret succeed/fail ballot; any fail present -> the round fails, contributing to a running team score; who may vote fail is governed by questFailTeams). propose (the current leader picks questTeamSize players). approve (open majority vote on the proposed team; rejection rotates leadership and grows the rejection streak)."
+            "enum": ["slide-adjacent-empty", "place", "step", "jump-capture", "gain", "buy", "roll", "hold", "draw", "play", "vote", "questVote", "propose", "approve", "playSequence"],
+            "description": "Element axis E. Board: slide-adjacent-empty, place, step, jump-capture. Economy: gain, buy. Press-luck: roll, hold. Deck: draw, play. Social (Tier 3): vote (open plurality-target ballot). questVote (secret succeed/fail ballot; any fail present -> the round fails, contributing to a running team score; who may vote fail is governed by questFailTeams). propose (the current leader picks questTeamSize players). approve (open majority vote on the proposed team; rejection rotates leadership and grows the rejection streak). Cooperative: playSequence (play a hand card, addressed by position, onto the shared ascending stack; a wrong rank is a strike)."
           },
           "kind": { "type": "string", "description": "Restrict this rule to pieces of one kind (typed movement). Omit to apply to all of the mover's pieces." },
           "params": {
@@ -125,7 +125,7 @@
         "required": ["primitive", "subject", "outcome"],
         "description": "Element axis J. A victory is a general primitive (or an `all` combination of primitives) evaluated for a subject player (B2). Evaluated in declaration order (determinism). checkmate = all(isThreatened, noLegalMoves).",
         "properties": {
-          "primitive": { "enum": ["noLegalMoves", "lineOfN", "elimination", "raceToGoal", "isThreatened", "threshold", "teamElimination", "teamParity", "teamThreshold", "rejectionLimit", "all"] },
+          "primitive": { "enum": ["noLegalMoves", "lineOfN", "elimination", "raceToGoal", "isThreatened", "threshold", "teamElimination", "teamParity", "teamThreshold", "rejectionLimit", "sequenceComplete", "strikeLimit", "all"] },
           "subject": { "type": "string", "description": "\"active\", \"lastMoved\", or a literal player id." },
           "outcome": { "enum": ["activeLoses", "subjectWins", "draw"] },
           "params": {
@@ -142,7 +142,7 @@
               "additionalProperties": false,
               "required": ["primitive"],
               "properties": {
-                "primitive": { "enum": ["noLegalMoves", "lineOfN", "elimination", "raceToGoal", "isThreatened", "threshold", "teamElimination", "teamParity", "teamThreshold", "rejectionLimit"] },
+                "primitive": { "enum": ["noLegalMoves", "lineOfN", "elimination", "raceToGoal", "isThreatened", "threshold", "teamElimination", "teamParity", "teamThreshold", "rejectionLimit", "sequenceComplete", "strikeLimit"] },
                 "not": { "type": "boolean" },
                 "params": {
                   "type": "object",
@@ -182,7 +182,8 @@
         "properties": {
           "cost": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } },
           "points": { "type": "integer", "minimum": 0 },
-          "bonus": { "type": "string" }
+          "bonus": { "type": "string" },
+          "value": { "type": "integer", "minimum": 1, "description": "Rank within a sequence stack (playSequence)." }
         }
       },
       "description": "Cards by id: points, optional cost (market cards) + permanent bonus (discount)."
@@ -239,6 +240,22 @@
       "type": "integer",
       "minimum": 1,
       "description": "Element axis J (Tier 3). Consecutive rejected proposals allowed before rejectionLimit can trigger."
+    },
+    "initialHandSize": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Element axis C (Setup). Cards dealt to each player's hand from their own deck at setup."
+    },
+    "handVisibility": {
+      "enum": ["own", "others"],
+      "description": "Element axis G. \"own\" (default): a viewer sees only their own hand. \"others\": a viewer sees every hand except their own (Hanabi); such hands are addressed by position, never by card id."
+    },
+    "sequence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max"],
+      "properties": { "max": { "type": "integer", "minimum": 1 } },
+      "description": "Element axis J (cooperative). Shared ascending stack built by playSequence; sequenceComplete holds at max."
     }
   }
 }

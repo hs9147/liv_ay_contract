@@ -17,30 +17,41 @@ migrations/  # Definition migrations across major versions   — added when a v2
 
 `codegen/` and `migrations/` are intentionally absent until needed (avoids speculative scaffolding); they are added when the first consumer package and the first major bump require them.
 
-## What this increment ships (Phase 3a foundation)
+## Filled matrix cells
 
-Filled matrix cells (each executable, each justified by a real reference game):
+Each cell is executable, and each is justified by a real reference game reduced to
+the smallest form that exercises it (15 fixtures, all Golden-Replay verified):
 
 | Axis | Cell | Reference game (fixture) |
 |------|------|--------------------------|
 | A Space | `nodeGraph`, `squareGrid` (adjacency + coordinates) | 우물고누 / 틱택토·오목 |
 | B Pieces | per-kind movement (typed pieces); card zones (deck/hand/discard) | 여우와 사냥개 / 덱 게임 |
+| C Setup | fixed placement; **deal** (`initialHandSize`) | 대부분 / 하나비(미니) |
 | D Flow | sequential (+turn continuation), simultaneous (round resolves once all living players act; multi-round accumulation; **leader rotation**) | 피그 / 마피아 / 아발론 / **아발론(리더)** |
-| E Actions | …`draw`, `play`, `vote` (open), `questVote` (secret), **`propose`** (leader picks a subset), **`approve`** (open majority on the proposal) | …마피아 / 아발론 / **아발론(리더)** |
+| E Actions | …`vote` (open), `questVote` (secret), `propose`, `approve`, **`playSequence`** (by hand position) | …아발론(리더) / **하나비(미니)** |
 | F Rules | `all` combinator (AND/NOT), royal check, `isThreatened` | 미니 체크메이트 |
-| G Information | perfect info; hidden hand; hidden roles via `view()`; secret ballot (in-progress votes redacted, unlike Mafia's open vote) | 덱 게임 / 마피아 / 아발론 |
+| G Information | perfect info; hidden hand; hidden roles; secret ballot; **inverted hand** (`handVisibility:"others"` — you see every hand but your own) | 덱 게임 / 마피아 / 아발론 / **하나비(미니)** |
 | H Randomness | seeded PRNG (dice + deck shuffle + reshuffle), press-your-luck turn continuation | 피그 / 스플렌더(셔플) / 덱 게임 |
 | I Economy | resources, card market (deck refill), engine-building bonuses | 스플렌더(미니) |
-| J Victory | `noLegalMoves`, `lineOfN`, `elimination`, `raceToGoal`, checkmate, stalemate, threshold, teamElimination, teamParity, teamThreshold (asymmetric per-team n), **rejectionLimit** | 14 games |
-| K Interaction | competitive; one-vs-many (hidden traitor) | 마피아 / 아발론 / 아발론(리더) |
+| J Victory | `noLegalMoves`, `lineOfN`, `elimination`, `raceToGoal`, checkmate, stalemate, threshold, teamElimination, teamParity, teamThreshold, rejectionLimit, **sequenceComplete**, **strikeLimit** | 15 games |
+| K Interaction | competitive; one-vs-many (hidden traitor); **cooperative** (all players share one outcome) | 마피아 / 아발론 / **하나비(미니)** |
 
 - **Deterministic reference engine** (`engine/`): move rules dispatch per axis-E option; victory per axis-J primitive or an `all(...)` combination. With a declared `royal`, moves that leave the king in check are filtered out (`pseudoMovesFor` vs `legalMovesFor`). Same command sequence ⇒ same state (B4).
-- **Primitive library** (`engine/primitives.ts`): `noLegalMoves`, `lineOfN`, `elimination`, `raceToGoal`, `isThreatened` — general, reusable across ≥2 games (§8), never named per-game rules (§3.1).
-- **The thesis, proven:** `tic-tac-toe` ↔ `gomoku` share one cell set, differing only in data (board size, `lineOfN` `n`) — engine byte-identical. `breakthrough` adds capture-by-replacement; `checkmate-mini` reaches the landmark **checkmate = `all(isThreatened, noLegalMoves)`** — a primitive combination, not a `ChessManager` (B2).
+- **Primitive library** (`engine/primitives.ts`) — 12 primitives, each general and reused across ≥2 games (§8), never a named per-game rule (§3.1).
+
+### The thesis, in three proofs
+
+1. **Same cells, different game, zero engine change.** `tic-tac-toe` ↔ `gomoku` share one cell set and differ only in data (board size, `lineOfN`'s `n`).
+2. **Named rules are combinations, not code.** `checkmate-mini` reaches checkmate as `all(isThreatened, noLegalMoves)` — a primitive combination, not a `ChessManager` (B2). Team names in Avalon (`questFailTeams`, `questOutcomeTeams`) are likewise data, so no `"good"`/`"evil"` literal appears in engine code.
+3. **One visibility model spans opposite games.** Every card game here hides *other* players' hands; `hanabi-mini` hides *your own* instead. Both are one `handVisibility` value through the same `view()` — and the inversion forces `playSequence` to address cards by hand position, since you cannot name a card you cannot see.
 
 ### Next cells
 
-Tier 1–3 ability cells covered. Tier 3: Mafia (mini) — hidden roles, simultaneous *open* voting, team victory by elimination/parity; Avalon (mini) — the same hidden-role + simultaneous infrastructure but with a *secret* ballot (`questVote`, redacted per-viewer by `view()`) and multi-round accumulation toward an asymmetric per-team threshold; Avalon (leader-proposal mini) — adds the real leader/`propose`/`approve` flow (every C(n,k) team combination, majority approval, leadership rotation, `rejectionLimit` auto-loss on repeated rejection), so a player can be excluded from a quest entirely (avalon-mini's every-player-quests reduction can't express that). Team names (`questFailTeams`/`questOutcomeTeams`) are declared as data, not hardcoded into the engine (B2). Remaining Tier 3: cooperative victory. Special rules stay a provisional axis L. Each new cell is a general primitive, not a game. Special rules (castling, en passant, promotion, cannon, forced capture) are held as a **provisional axis L** — decomposed into general sub-mechanisms in the matrix doc, definition deferred until more real examples are studied. Each new cell is a general primitive, not a game.
+Tier 1–3 ability cells are covered. Remaining: turn phases and card effects (Tier 2
+refinement), multi-objective cooperative victory (`AllObjectivesMet`), and Hanabi's
+hint action. Special rules — castling, en passant, promotion, cannon, forced capture —
+are held as a **provisional axis L**: decomposed into general sub-mechanisms in the
+matrix doc, with the definition deferred until more real examples are studied.
 
 ## Develop
 

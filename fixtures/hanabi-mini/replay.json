@@ -1,0 +1,14 @@
+{
+  "game": "hanabi-mini",
+  "note": "Golden Replay. A holds [c1,c3] and B holds [c2,c3] after the deal, but neither can see their OWN hand. Playing hand position 0 three times in turn happens to lay 1, then 2, then 3 onto the shared stack, completing it: the group wins together (winner \"team\", not a player). Note every command names only an index — a card id never appears in a command, because the actor cannot see the card.",
+  "commands": [
+    { "type": "playSequence", "index": 0 },
+    { "type": "playSequence", "index": 0 },
+    { "type": "playSequence", "index": 0 }
+  ],
+  "snapshots": [
+    { "status": "playing", "winner": null, "turnIndex": 1, "pieces": {}, "deckZone": { "A": [], "B": [] }, "hand": { "A": ["c3"], "B": ["c2", "c3"] }, "discard": { "A": [], "B": [] }, "stackTop": 1, "strikes": 0 },
+    { "status": "playing", "winner": null, "turnIndex": 0, "pieces": {}, "deckZone": { "A": [], "B": [] }, "hand": { "A": ["c3"], "B": ["c3"] }, "discard": { "A": [], "B": [] }, "stackTop": 2, "strikes": 0 },
+    { "status": "ended", "winner": "team", "turnIndex": 1, "pieces": {}, "deckZone": { "A": [], "B": [] }, "hand": { "A": [], "B": ["c3"] }, "discard": { "A": [], "B": [] }, "stackTop": 3, "strikes": 0 }
+  ]
+}

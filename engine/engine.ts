@@ -99,9 +99,19 @@ export function createInitialState(def: GameDefinition): GameState {
       hand[player] = [];
       discard[player] = [];
     }
+    for (let i = 0; i < (def.initialHandSize ?? 0); i++) {
+      for (const player of def.players) {
+        const card = deckZone[player].shift();
+        if (card !== undefined) hand[player].push(card);
+      }
+    }
     state.deckZone = deckZone;
     state.hand = hand;
     state.discard = discard;
+  }
+  if (def.sequence) {
+    state.stackTop = 0;
+    state.strikes = 0;
   }
   if (def.playerRoles) {
     state.roles = { ...def.playerRoles };
@@ -178,6 +188,11 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
       }
     } else if (mv.rule === "play") {
       for (const card of new Set(state.hand?.[player] ?? [])) out.push({ rule: "play", card });
+    } else if (mv.rule === "playSequence") {
+      // Addressed by hand position: with handVisibility "others" the actor cannot
+      // see these cards, so naming them would leak information they do not hold.
+      const hand = state.hand?.[player] ?? [];
+      for (let i = 0; i < hand.length; i++) out.push({ rule: "playSequence", index: i });
     } else if (mv.rule === "vote") {
       if (state.alive?.[player] && state.votes?.[player] === undefined) {
         for (const target of def.players) {
@@ -334,8 +349,13 @@ function cloneZones(src?: Record<string, string[]>): Record<string, string[]> {
 export function view(def: GameDefinition, state: GameState, viewer: string): GameState {
   if (!state.hand && !state.deckZone && !state.roles) return state;
   const hide = (cards: string[]) => cards.map(() => "hidden");
+  // "own": you see only your own hand (ordinary card games).
+  // "others": you see every hand except your own (Hanabi) — the exact inverse.
+  const seesOwnHand = (def.handVisibility ?? "own") === "own";
   const hand = state.hand
-    ? Object.fromEntries(Object.entries(state.hand).map(([p, c]) => [p, p === viewer ? [...c] : hide(c)]))
+    ? Object.fromEntries(
+        Object.entries(state.hand).map(([p, c]) => [p, (p === viewer) === seesOwnHand ? [...c] : hide(c)]),
+      )
     : undefined;
   const deckZone = state.deckZone
     ? Object.fromEntries(Object.entries(state.deckZone).map(([p, c]) => [p, hide(c)]))
@@ -377,6 +397,8 @@ function leafHolds(
   if (primitive === "teamParity") return teamParity(def, state, player);
   if (primitive === "teamThreshold") return (state.teamScore?.[player] ?? 0) >= (params?.n ?? Infinity);
   if (primitive === "rejectionLimit") return (state.rejectionStreak ?? 0) >= (params?.n ?? Infinity);
+  if (primitive === "sequenceComplete") return (state.stackTop ?? 0) >= (def.sequence?.max ?? Infinity);
+  if (primitive === "strikeLimit") return (state.strikes ?? 0) >= (params?.n ?? Infinity);
   return false;
 }
 
@@ -536,6 +558,25 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
       .sort(cmp)[0]; // deterministic tie-break (B4)
     const alive = { ...state.alive, [eliminated]: false };
     return evaluateWin(def, { ...state, alive, votes: {} }, cmd.voter);
+  }
+
+  if (cmd.type === "playSequence") {
+    const legal = legalMovesFor(def, state, mover).some(
+      (m) => m.rule === "playSequence" && m.index === cmd.index,
+    );
+    if (!legal) throw new EngineError("ILLEGAL_MOVE");
+    const hand = cloneZones(state.hand);
+    const discard = cloneZones(state.discard);
+    const [card] = hand[mover].splice(cmd.index, 1);
+    let stackTop = state.stackTop ?? 0;
+    let strikes = state.strikes ?? 0;
+    if ((def.cards?.[card]?.value ?? 0) === stackTop + 1) {
+      stackTop += 1; // correct rank — the card joins the shared stack
+    } else {
+      strikes += 1; // misplay — the card is burned
+      discard[mover].push(card);
+    }
+    return advance({ hand, discard, stackTop, strikes });
   }
 
   if (cmd.type === "questVote") {
