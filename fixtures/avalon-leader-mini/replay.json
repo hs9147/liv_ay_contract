@@ -1,0 +1,32 @@
+{
+  "game": "avalon-leader-mini",
+  "note": "Golden Replay. Leader V1 proposes [V1,V2] (excluding the Minion M from the quest entirely); all three approve; V1 and V2 both succeed the quest -> Good scores 1, leadership rotates to V2, phase resets to propose. Round 2 repeats identically -> Good reaches threshold 2 and wins. Note M is alive throughout but never gets a questVote turn because it was never proposed onto a team -- this is the capability avalon-mini (no proposal phase) cannot express.",
+  "commands": [
+    { "type": "propose", "leader": "V1", "team": ["V1", "V2"] },
+    { "type": "approve", "voter": "V1", "choice": "approve" },
+    { "type": "approve", "voter": "V2", "choice": "approve" },
+    { "type": "approve", "voter": "M", "choice": "approve" },
+    { "type": "questVote", "voter": "V1", "choice": "succeed" },
+    { "type": "questVote", "voter": "V2", "choice": "succeed" },
+    { "type": "propose", "leader": "V2", "team": ["V1", "V2"] },
+    { "type": "approve", "voter": "V1", "choice": "approve" },
+    { "type": "approve", "voter": "V2", "choice": "approve" },
+    { "type": "approve", "voter": "M", "choice": "approve" },
+    { "type": "questVote", "voter": "V1", "choice": "succeed" },
+    { "type": "questVote", "voter": "V2", "choice": "succeed" }
+  ],
+  "snapshots": [
+    { "status": "playing", "winner": null, "turnIndex": 0, "pieces": {}, "roles": { "V1": "servant", "V2": "servant", "M": "minion" }, "alive": { "V1": true, "V2": true, "M": true }, "votes": {}, "teamScore": {}, "round": 0, "leaderIndex": 0, "rejectionStreak": 0, "phase": "approve", "proposedTeam": ["V1", "V2"] },
+    { "status": "playing", "winner": null, "turnIndex": 0, "pieces": {}, "roles": { "V1": "servant", "V2": "servant", "M": "minion" }, "alive": { "V1": true, "V2": true, "M": true }, "votes": { "V1": "approve" }, "teamScore": {}, "round": 0, "leaderIndex": 0, "rejectionStreak": 0, "phase": "approve", "proposedTeam": ["V1", "V2"] },
+    { "status": "playing", "winner": null, "turnIndex": 0, "pieces": {}, "roles": { "V1": "servant", "V2": "servant", "M": "minion" }, "alive": { "V1": true, "V2": true, "M": true }, "votes": { "V1": "approve", "V2": "approve" }, "teamScore": {}, "round": 0, "leaderIndex": 0, "rejectionStreak": 0, "phase": "approve", "proposedTeam": ["V1", "V2"] },
+    { "status": "playing", "winner": null, "turnIndex": 0, "pieces": {}, "roles": { "V1": "servant", "V2": "servant", "M": "minion" }, "alive": { "V1": true, "V2": true, "M": true }, "votes": {}, "teamScore": {}, "round": 0, "leaderIndex": 0, "rejectionStreak": 0, "phase": "quest", "proposedTeam": ["V1", "V2"] },
+    { "status": "playing", "winner": null, "turnIndex": 0, "pieces": {}, "roles": { "V1": "servant", "V2": "servant", "M": "minion" }, "alive": { "V1": true, "V2": true, "M": true }, "votes": { "V1": "succeed" }, "teamScore": {}, "round": 0, "leaderIndex": 0, "rejectionStreak": 0, "phase": "quest", "proposedTeam": ["V1", "V2"] },
+    { "status": "playing", "winner": null, "turnIndex": 0, "pieces": {}, "roles": { "V1": "servant", "V2": "servant", "M": "minion" }, "alive": { "V1": true, "V2": true, "M": true }, "votes": {}, "teamScore": { "good": 1 }, "round": 1, "leaderIndex": 1, "rejectionStreak": 0, "phase": "propose" },
+    { "status": "playing", "winner": null, "turnIndex": 0, "pieces": {}, "roles": { "V1": "servant", "V2": "servant", "M": "minion" }, "alive": { "V1": true, "V2": true, "M": true }, "votes": {}, "teamScore": { "good": 1 }, "round": 1, "leaderIndex": 1, "rejectionStreak": 0, "phase": "approve", "proposedTeam": ["V1", "V2"] },
+    { "status": "playing", "winner": null, "turnIndex": 0, "pieces": {}, "roles": { "V1": "servant", "V2": "servant", "M": "minion" }, "alive": { "V1": true, "V2": true, "M": true }, "votes": { "V1": "approve" }, "teamScore": { "good": 1 }, "round": 1, "leaderIndex": 1, "rejectionStreak": 0, "phase": "approve", "proposedTeam": ["V1", "V2"] },
+    { "status": "playing", "winner": null, "turnIndex": 0, "pieces": {}, "roles": { "V1": "servant", "V2": "servant", "M": "minion" }, "alive": { "V1": true, "V2": true, "M": true }, "votes": { "V1": "approve", "V2": "approve" }, "teamScore": { "good": 1 }, "round": 1, "leaderIndex": 1, "rejectionStreak": 0, "phase": "approve", "proposedTeam": ["V1", "V2"] },
+    { "status": "playing", "winner": null, "turnIndex": 0, "pieces": {}, "roles": { "V1": "servant", "V2": "servant", "M": "minion" }, "alive": { "V1": true, "V2": true, "M": true }, "votes": {}, "teamScore": { "good": 1 }, "round": 1, "leaderIndex": 1, "rejectionStreak": 0, "phase": "quest", "proposedTeam": ["V1", "V2"] },
+    { "status": "playing", "winner": null, "turnIndex": 0, "pieces": {}, "roles": { "V1": "servant", "V2": "servant", "M": "minion" }, "alive": { "V1": true, "V2": true, "M": true }, "votes": { "V1": "succeed" }, "teamScore": { "good": 1 }, "round": 1, "leaderIndex": 1, "rejectionStreak": 0, "phase": "quest", "proposedTeam": ["V1", "V2"] },
+    { "status": "ended", "winner": "good", "turnIndex": 0, "pieces": {}, "roles": { "V1": "servant", "V2": "servant", "M": "minion" }, "alive": { "V1": true, "V2": true, "M": true }, "votes": {}, "teamScore": { "good": 2 }, "round": 2, "leaderIndex": 2, "rejectionStreak": 0, "phase": "propose" }
+  ]
+}

@@ -114,6 +114,11 @@ export function createInitialState(def: GameDefinition): GameState {
     state.teamScore = {};
     state.round = 0;
   }
+  if (def.questTeamSize !== undefined) {
+    state.leaderIndex = 0;
+    state.rejectionStreak = 0;
+    state.phase = "propose";
+  }
   if (def.rngSeed !== undefined) {
     if (state.rng === undefined) state.rng = def.rngSeed;
     if (def.moves.some((m) => m.rule === "roll" || m.rule === "hold")) state.pending = 0;
@@ -180,7 +185,9 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
         }
       }
     } else if (mv.rule === "questVote") {
-      if (state.alive?.[player] && state.votes?.[player] === undefined) {
+      const onTeam = !state.proposedTeam || state.proposedTeam.includes(player);
+      const rightPhase = state.phase === undefined || state.phase === "quest";
+      if (rightPhase && onTeam && state.alive?.[player] && state.votes?.[player] === undefined) {
         out.push({ rule: "questVote", voter: player, to: "succeed" });
         // Only players on a designated team may sabotage a quest; others must always succeed
         // (Avalon's core asymmetry, expressed as data via questFailTeams — not a hardcoded team name).
@@ -188,6 +195,15 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
         if (!def.questFailTeams || (team !== undefined && def.questFailTeams.includes(team))) {
           out.push({ rule: "questVote", voter: player, to: "fail" });
         }
+      }
+    } else if (mv.rule === "propose") {
+      if (state.phase === "propose" && def.turn.order[state.leaderIndex ?? 0] === player && def.questTeamSize) {
+        for (const team of combinations(def.players, def.questTeamSize)) out.push({ rule: "propose", voter: player, team });
+      }
+    } else if (mv.rule === "approve") {
+      if (state.phase === "approve" && state.alive?.[player] && state.votes?.[player] === undefined) {
+        out.push({ rule: "approve", voter: player, to: "approve" });
+        out.push({ rule: "approve", voter: player, to: "reject" });
       }
     } else if (mv.rule === "step" && mv.params && board) {
       const { vectors, forward, target, capture, range } = mv.params;
@@ -283,6 +299,17 @@ function cmp(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
+/** All size-k subsets of `items`, in stable order (deterministic enumeration, B4). */
+function combinations<T>(items: T[], k: number): T[][] {
+  if (k < 0 || k > items.length) return [];
+  if (k === 0) return [[]];
+  if (k === items.length) return [items.slice()];
+  const [head, ...rest] = items;
+  const withHead = combinations(rest, k - 1).map((c) => [head, ...c]);
+  const withoutHead = combinations(rest, k);
+  return [...withHead, ...withoutHead];
+}
+
 function lowestReserve(def: GameDefinition, state: GameState, player: string): string | undefined {
   return (def.pieces ?? [])
     .filter((p) => p.owner === player && state.pieces[p.id] == null)
@@ -349,6 +376,7 @@ function leafHolds(
   if (primitive === "teamElimination") return teamElimination(def, state, player);
   if (primitive === "teamParity") return teamParity(def, state, player);
   if (primitive === "teamThreshold") return (state.teamScore?.[player] ?? 0) >= (params?.n ?? Infinity);
+  if (primitive === "rejectionLimit") return (state.rejectionStreak ?? 0) >= (params?.n ?? Infinity);
   return false;
 }
 
@@ -516,8 +544,8 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
     );
     if (!legal) throw new EngineError("ILLEGAL_MOVE");
     const votes = { ...state.votes, [cmd.voter]: cmd.choice };
-    const aliveCount = Object.values(state.alive ?? {}).filter(Boolean).length;
-    if (Object.keys(votes).length < aliveCount) {
+    const requiredVoters = state.proposedTeam ? state.proposedTeam.length : Object.values(state.alive ?? {}).filter(Boolean).length;
+    if (Object.keys(votes).length < requiredVoters) {
       return { ...state, votes }; // round not yet resolved
     }
     const outcome = Object.values(votes).includes("fail") ? "fail" : "succeed";
@@ -525,10 +553,57 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
     const teamScore = { ...state.teamScore };
     teamScore[scoringTeam] = (teamScore[scoringTeam] ?? 0) + 1;
     const round = (state.round ?? 0) + 1;
-    return evaluateWin(def, { ...state, teamScore, votes: {}, round }, cmd.voter);
+    const next: GameState = { ...state, teamScore, votes: {}, round };
+    if (def.questTeamSize !== undefined) {
+      // Leadership rotates every round regardless of quest outcome (Avalon's real flow).
+      next.leaderIndex = ((state.leaderIndex ?? 0) + 1) % def.turn.order.length;
+      next.rejectionStreak = 0;
+      next.phase = "propose";
+      next.proposedTeam = undefined;
+    }
+    return evaluateWin(def, next, cmd.voter);
+  }
+
+  if (cmd.type === "propose") {
+    const legal = legalMovesFor(def, state, cmd.leader).some(
+      (m) => m.rule === "propose" && m.voter === cmd.leader && m.team && sameTeam(m.team, cmd.team),
+    );
+    if (!legal) throw new EngineError("ILLEGAL_MOVE");
+    return { ...state, proposedTeam: [...cmd.team], phase: "approve", votes: {} };
+  }
+
+  if (cmd.type === "approve") {
+    const legal = legalMovesFor(def, state, cmd.voter).some(
+      (m) => m.rule === "approve" && m.voter === cmd.voter && m.to === cmd.choice,
+    );
+    if (!legal) throw new EngineError("ILLEGAL_MOVE");
+    const votes = { ...state.votes, [cmd.voter]: cmd.choice };
+    const aliveCount = Object.values(state.alive ?? {}).filter(Boolean).length;
+    if (Object.keys(votes).length < aliveCount) {
+      return { ...state, votes }; // not everyone has voted yet
+    }
+    const approvals = Object.values(votes).filter((v) => v === "approve").length;
+    if (approvals * 2 > aliveCount) {
+      // Approved: move to the quest phase with the current proposal.
+      return { ...state, votes: {}, phase: "quest" };
+    }
+    // Rejected: leadership passes, rejection streak grows, back to proposing.
+    const next: GameState = {
+      ...state,
+      votes: {},
+      phase: "propose",
+      proposedTeam: undefined,
+      leaderIndex: ((state.leaderIndex ?? 0) + 1) % def.turn.order.length,
+      rejectionStreak: (state.rejectionStreak ?? 0) + 1,
+    };
+    return evaluateWin(def, next, cmd.voter);
   }
 
   throw new EngineError("UNKNOWN_COMMAND");
+}
+
+function sameTeam(a: string[], b: string[]): boolean {
+  return a.length === b.length && [...a].sort(cmp).every((v, i) => v === [...b].sort(cmp)[i]);
 }
 
 /** Replay a command sequence from the initial state — the basis of Golden Replay. */

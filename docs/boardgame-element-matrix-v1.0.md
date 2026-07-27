@@ -33,12 +33,12 @@
 | **B** | **Components / Pieces** (구성물) | 무엇을 움직이나? 속성은? | Piece Engine | `pieces` | ✅ 부분 |
 | **C** | **Setup** (초기 배치) | 시작 상태는 어떻게 만들어지나? | Loader | `pieces[].node`(+`setup` 예정) | ✅ 고정배치 |
 | **D** | **Turn / Flow** (진행) | 누가 언제 행동하나? | Turn Engine | `turn.mode` | ✅ sequential(+연장)·simultaneous |
-| **E** | **Actions / Moves** (행동) | 어떤 동사를 쓸 수 있나? | Action Engine | `moves` | ✅ 12종(…·vote·questVote) |
+| **E** | **Actions / Moves** (행동) | 어떤 동사를 쓸 수 있나? | Action Engine | `moves` | ✅ 14종(…·vote·questVote·propose·approve) |
 | **F** | **Resolution / Rules** (해결) | 행동의 효과·합법성·연쇄는? | Rule Engine | `moves[].rule`·`winConditions[].of`·`royal` | ✅ 조합기(all)·check·isThreatened |
 | **G** | **Information** (정보) | 무엇이 누구에게 보이나? | State + `view()` | `playerDecks`·`playerRoles`(상태 `hand`·`deckZone`·`roles`) | ✅ 완전정보·비공개 손패·**비공개 역할** |
 | **H** | **Randomness** (무작위) | 운은 어디서 개입하나? | Seeded RNG | `rngSeed`·상태 `rng` | ✅ 없음·시드 주사위 |
 | **I** | **Economy / Resources** (경제) | 축적·소모·전환되는 자원은? | Resource Engine | `resourceTypes`·`supply`·`cards`·`market` | ✅ 자원·카드시장·엔진빌딩 |
-| **J** | **Scoring / Victory** (종료) | 언제 누가 이기나? | Rule Engine(승리 프리미티브) | `winConditions` | ✅ 10 프리미티브(…·teamElimination·teamParity·teamThreshold) |
+| **J** | **Scoring / Victory** (종료) | 언제 누가 이기나? | Rule Engine(승리 프리미티브) | `winConditions` | ✅ 11 프리미티브(…·teamThreshold·rejectionLimit) |
 | **K** | **Players / Interaction** (플레이어) | 몇 명이 어떻게 얽히나? | Session | `players`·`turn.order`·`roleTeams` | ✅ 2인 경쟁·**3인 팀/배신(1 vs 다수)** |
 | **L** | **Exceptions / Special Rules** (특수 규칙) | 예외는 어떻게 일반화하나? | Rule Engine(F 심화) | (`state`·`triggers` 예정) | ⏸ **잠정(정의 보류)** |
 
@@ -113,6 +113,8 @@
 | `draw` / `play` | 덱→손 뽑기(빈 덱은 버림더미 리셔플) / 손패→버림더미 효과 | Hand Mgmt | ✅ |
 | `vote` | 동시 투표(공개), 전원 투표 시 최다 득표 제거(동률은 결정론 타이브레이크) | Social | ✅ |
 | `questVote` | 동시 투표(비밀), 실패 1표라도 있으면 라운드 실패·팀 점수 누적 | Social | ✅ |
+| `propose` | 현 리더가 팀 부분집합(C(n,k)) 선택 | Social | ✅ |
+| `approve` | 전원 공개 과반 투표로 제안 팀 승인/거부 | Social | ✅ |
 | `spend/convert` | 자원 소모·전환 | Economy | 🔶 |
 | `draft/pick` | 드래프트 | Drafting | 🟣 |
 | `bid/auction` | 경매 | Auction | 🟣 |
@@ -248,6 +250,7 @@ Game = ⟨ A:board, B:pieces, C:setup, D:flow, E:actionSet,
 | **덱 게임(미니)** (v1 ✅) | none | sequential | draw·play | **hidden hand** | seeded shuffle(리셔플) | 덱/손/버림 | threshold(n pts) |
 | **마피아(미니)** (v1 ✅) | none | **simultaneous** | vote | **hidden roles**(공개 투표) | none | none(팀) | **team-elimination / team-parity** |
 | **아발론(미니)** (v1 ✅) | none | **simultaneous**(다회 라운드) | **questVote** | hidden roles**(비밀 투표)** | none | 팀별 누적 점수 | **team-threshold**(비대칭 n) |
+| **아발론(리더 제안 미니)** (v1 ✅) | none | simultaneous(다회+**리더 순환**) | **propose·approve**·questVote | hidden roles(비밀 투표+공개 승인) | none | 팀별 누적 점수+**거부 스트릭** | team-threshold / **rejection-limit** |
 | 아발론 | none | round·vote | vote | hidden roles | none | none | objective(팀) |
 
 > **틱택토 ↔ 오목이 이 표의 핵심 증명이다:** 둘의 차이는 `A.width/height`와 `J.line-of-N`의 `n`이라는 **데이터 두 값**뿐 — 엔진은 한 줄도 다르지 않다(`fixtures/tic-tac-toe`·`fixtures/gomoku`, 실제 픽스처로 검증됨). 게임의 차이는 **축의 선택 벡터**로 남김없이 표현되고, 엔진 로드맵은 "체스를 만든다"가 아니라 **이 표의 셀(capture·threshold …)을 프리미티브로 채운다**로 재정의된다. 셀이 채워지면 그 셀을 쓰는 모든 게임이 *데이터로 저절로* 가능해진다.
@@ -288,7 +291,8 @@ Game = ⟨ A:board, B:pieces, C:setup, D:flow, E:actionSet,
 - **Tier 3 능력 셀 소진**:
   - `G.은닉역할`(`view()`가 본인 외 역할 은닉) + `D.simultaneous`(동시 투표, 전원 행동 시 라운드 해결·결정론 타이브레이크) + `J.teamElimination`/`teamParity`(팀 승리) + `K.oneVsMany`(1 늑대 vs 다수) = **마피아(미니)**. 근거: 실제 은닉 역할 소셜 추리 게임을 최소 "낮 투표"(공개 처형 투표) 메커니즘으로 축소(밤 페이즈·늑대 킬 액션은 후속).
   - `E.questVote`(비밀 성공/실패 투표) + `G.비밀 투표`(`view()`가 라운드 중 개별 표를 은닉 — 마피아의 공개 투표와 대비) + `D.simultaneous`(다회 라운드 누적, `state.round`) + `J.teamThreshold`(팀별 누적 점수 임계, 비대칭 n) = **아발론(미니)**. 근거: 실제 아발론의 퀘스트 투표 핵심(선 다수 성공 필요·악 소수 실패로 충분)을 리더 제안 단계 없이(전원 퀘스트 참가) 축소. `questFailTeams`/`questOutcomeTeams`로 팀명을 데이터화해 엔진에 게임별 문자열("evil"/"good") 하드코딩 없음(B2).
-  - 마피아와 아발론이 **같은 vote/simultaneous 인프라 위에서 공개 vs 비밀 투표라는 서로 다른 셀**을 이룸을 실증.
-- **잔여:** 리더 제안(팀 부분집합 선택) 단계, 협력 승리(`K.cooperative`), Tier 2 정제(턴 페이즈·카드 효과).
+  - `E.propose`(리더가 팀 부분집합 선택, C(n,k) 조합 전부 열거) + `E.approve`(전원 공개 과반 승인/거부 투표) + `D.리더 순환`(매 라운드 다음 리더로) + `J.rejectionLimit`(연속 거부 한도 도달 시 악 자동 승리) = **아발론(리더 제안 미니)**. 근거: 실제 아발론의 리더-제안→승인→퀘스트 흐름을 팀 크기 2·거부 한도 3의 3인 게임으로 축소. **미니어스코트(M)가 팀에 선택되지 않으면 그 라운드 퀘스트 투표에 아예 참여 못 함**(전원 참가하는 아발론-미니는 표현 불가한 능력).
+  - 마피아·아발론·아발론(리더)이 **같은 vote/simultaneous 인프라 위에서 공개 vs 비밀 투표, 단발 vs 다회 누적, 전원 참가 vs 부분집합 제안**이라는 서로 다른 셀 조합을 이룸을 실증.
+- **잔여:** 협력 승리(`K.cooperative`), Tier 2 정제(턴 페이즈·카드 효과).
 
 각 셀 = Golden Replay 픽스처. 30개 픽스처 목표는 "게임 N개"가 아니라 **"셀 커버리지 × 대표 시퀀스"** 로 달성한다.

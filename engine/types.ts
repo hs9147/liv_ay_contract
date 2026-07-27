@@ -41,7 +41,9 @@ export type MoveRule =
   | "draw"
   | "play"
   | "vote"
-  | "questVote";
+  | "questVote"
+  | "propose"
+  | "approve";
 /** Config for the `step` rule: move along owner-relative direction vectors. */
 export interface StepParams {
   /** [dx, dy] offsets from the piece's cell; dy is multiplied by facing when `forward`. */
@@ -89,6 +91,7 @@ export type WinPrimitive =
   | "teamElimination"
   | "teamParity"
   | "teamThreshold"
+  | "rejectionLimit"
   | "all";
 /** A leaf primitive within an `all` combinator, optionally negated. */
 export interface SubCondition {
@@ -144,6 +147,10 @@ export interface GameDefinition {
   questFailTeams?: string[];
   /** Which team a questVote round's outcome credits. Omit to key teamScore by the outcome itself ("succeed"/"fail"). */
   questOutcomeTeams?: { succeed: string; fail: string };
+  /** Enables the propose/approve phase ahead of questVote: the leader picks this many players; only they then vote the quest. Omit to let every living player quest directly (no proposal phase, as in avalon-mini). */
+  questTeamSize?: number;
+  /** Consecutive rejected proposals allowed before rejectionLimit triggers. */
+  maxRejections?: number;
 }
 
 export interface GameState {
@@ -182,6 +189,11 @@ export interface GameState {
   teamScore?: Record<string, number>;
   /** Completed quest-vote rounds. */
   round?: number;
+  // Leader/proposal phase (only present when def.questTeamSize is set).
+  leaderIndex?: number;
+  proposedTeam?: string[];
+  rejectionStreak?: number;
+  phase?: "propose" | "approve" | "quest";
 }
 
 export interface MoveCommand {
@@ -225,6 +237,16 @@ export interface QuestVoteCommand {
   voter: string;
   choice: "succeed" | "fail";
 }
+export interface ProposeCommand {
+  type: "propose";
+  leader: string;
+  team: string[];
+}
+export interface ApproveCommand {
+  type: "approve";
+  voter: string;
+  choice: "approve" | "reject";
+}
 export type Command =
   | MoveCommand
   | PlaceCommand
@@ -235,7 +257,9 @@ export type Command =
   | DrawCommand
   | PlayCommand
   | VoteCommand
-  | QuestVoteCommand;
+  | QuestVoteCommand
+  | ProposeCommand
+  | ApproveCommand;
 
 export interface LegalMove {
   rule: MoveRule;
@@ -244,6 +268,8 @@ export interface LegalMove {
   to?: string;
   /** Present for vote moves: the acting player (there is no single "active player" in simultaneous rounds). */
   voter?: string;
+  /** Present for propose moves: the candidate quest team. */
+  team?: string[];
   /** Piece id removed as a result (capture); absent for non-capturing moves. */
   captures?: string;
   /** Present for gain moves (resource taken). */
