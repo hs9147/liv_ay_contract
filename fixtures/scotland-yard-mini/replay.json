@@ -1,0 +1,18 @@
+{
+  "game": "scotland-yard-mini",
+  "note": "Golden Replay. Mr. X outruns the Detective two spaces at a time but is cornered at the c5 edge: forced back to c3, he is caught on the Detective's next step. Note the two sides never share a move set — the Detective's rule cannot reach two spaces, and Mr. X's rule cannot capture at all.",
+  "commands": [
+    { "type": "move", "piece": "det", "to": "r0c1" },
+    { "type": "move", "piece": "mrx", "to": "r0c5" },
+    { "type": "move", "piece": "det", "to": "r0c2" },
+    { "type": "move", "piece": "mrx", "to": "r0c3" },
+    { "type": "move", "piece": "det", "to": "r0c3" }
+  ],
+  "snapshots": [
+    { "status": "playing", "winner": null, "turnIndex": 1, "pieces": { "det": "r0c1", "mrx": "r0c3" }, "round": 0 },
+    { "status": "playing", "winner": null, "turnIndex": 0, "pieces": { "det": "r0c1", "mrx": "r0c5" }, "round": 1 },
+    { "status": "playing", "winner": null, "turnIndex": 1, "pieces": { "det": "r0c2", "mrx": "r0c5" }, "round": 1 },
+    { "status": "playing", "winner": null, "turnIndex": 0, "pieces": { "det": "r0c2", "mrx": "r0c3" }, "round": 2 },
+    { "status": "ended", "winner": "D", "turnIndex": 1, "pieces": { "det": "r0c3", "mrx": null }, "round": 2 }
+  ]
+}

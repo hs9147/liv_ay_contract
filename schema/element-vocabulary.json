@@ -470,7 +470,7 @@
         },
         {
           "id": "variablePlayerPowers",
-          "coverage": "deferred"
+          "coverage": "supported"
         },
         {
           "id": "solo",

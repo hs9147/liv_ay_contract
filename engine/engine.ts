@@ -161,6 +161,9 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
   const out: LegalMove[] = [];
 
   for (const mv of def.moves) {
+    // Variable player powers: a rule declared for specific players is unavailable
+    // to everyone else, so asymmetric factions differ in the verbs they may use.
+    if (mv.players && !mv.players.includes(player)) continue;
     if (mv.rule === "slide-adjacent-empty" && board) {
       for (const p of pieces) {
         if (p.owner !== player) continue;

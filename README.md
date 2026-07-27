@@ -22,7 +22,7 @@ migrations/  # Definition migrations across major versions   — added when a v2
 ## Filled matrix cells
 
 Each cell is executable, and each is justified by a real reference game reduced to
-the smallest form that exercises it (16 fixtures, all Golden-Replay verified):
+the smallest form that exercises it (17 fixtures, all Golden-Replay verified):
 
 | Axis | Cell | Reference game (fixture) |
 |------|------|--------------------------|
@@ -36,7 +36,7 @@ the smallest form that exercises it (16 fixtures, all Golden-Replay verified):
 | H Randomness | seeded PRNG (dice + deck shuffle + reshuffle), press-your-luck turn continuation | 피그 / 스플렌더(셔플) / 덱 게임 |
 | I Economy | resources, card market (deck refill), engine-building bonuses | 스플렌더(미니) |
 | J Victory | 14 trigger primitives x 4 resolutions — …`teamThreshold`, `sequenceComplete`, `strikeLimit`, **`roundLimit`**; resolutions `subjectWins` / `activeLoses` / `draw` / **`mostPointsWins`** | 16 games |
-| K Interaction | competitive; one-vs-many (hidden traitor); **cooperative** (all players share one outcome) | 마피아 / 아발론 / **하나비(미니)** |
+| K Interaction | competitive; one-vs-many (hidden traitor); cooperative (shared outcome); **variable player powers** (`moves[].players`) | 마피아 / 하나비 / **스코틀랜드 야드(미니)** |
 
 - **Deterministic reference engine** (`engine/`): move rules dispatch per axis-E option; victory per axis-J primitive or an `all(...)` combination. With a declared `royal`, moves that leave the king in check are filtered out (`pseudoMovesFor` vs `legalMovesFor`). Same command sequence ⇒ same state (B4).
 - **Primitive library** (`engine/primitives.ts`) — 13 primitives, each general and reused across ≥2 games (§8), never a named per-game rule (§3.1).
@@ -49,14 +49,15 @@ the smallest form that exercises it (16 fixtures, all Golden-Replay verified):
 
 ### Next cells
 
-Tier 1–3 ability cells are covered (55 of 120 classified cells). Which cell to fill next
+Tier 1–3 ability cells are covered (56 of 120 classified cells). Which cell to fill next
 is **derived, not asserted**: [`docs/game-survey.json`](./docs/game-survey.json) decomposes
 top-ranked published games into matrix cells, and `npm run coverage` reports which
 unimplemented cell blocks the most of them. The first audit named `flow:round`
 (6 of 8 surveyed ranked games); that cell is now implemented together with
 end-of-game scoring (`roundLimit` trigger x `mostPointsWins` resolution), which
-removed it from the blocker list and shrank every surveyed game's gap. The
-current top blockers are `variablePlayerPowers` and `objectivePoints` (5 each). See
+removed it from the blocker list and shrank every surveyed game's gap. `variablePlayerPowers` followed
+(a `players` filter on move rules, mirroring the existing `kind` filter), leaving
+`objectivePoints` as the current top blocker (5 games). See
 [docs/coverage-audit-v1.0.md](./docs/coverage-audit-v1.0.md) for the findings, the
 procedure, and its data-provenance limits. Also remaining: turn phases and card effects,
 multi-objective cooperative victory, and Hanabi's hint action. Special rules — castling, en passant, promotion, cannon, forced capture —

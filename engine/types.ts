@@ -62,6 +62,12 @@ export interface MoveDef {
   rule: MoveRule;
   /** Restrict this rule to pieces of one kind (typed movement: fox vs hound, pawn vs rook). Absent = all of the mover's pieces. */
   kind?: string;
+  /**
+   * Restrict this rule to specific players (variable player powers: asymmetric
+   * factions, roles). Absent = available to whoever is acting. The same filtering
+   * idea as `kind`, applied one level up — to the actor rather than the piece.
+   */
+  players?: string[];
   params?: StepParams;
 }
 

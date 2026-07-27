@@ -39,7 +39,7 @@
 | **H** | **Randomness** (무작위) | 운은 어디서 개입하나? | Seeded RNG | `rngSeed`·상태 `rng` | ✅ 없음·시드 주사위·시드 셔플 |
 | **I** | **Economy / Resources** (경제) | 축적·소모·전환되는 자원은? | Resource Engine | `resourceTypes`·`supply`·`cards`·`market` | ✅ 자원·카드시장·엔진빌딩 |
 | **J** | **Scoring / Victory** (종료) | 언제 누가 이기나? | Rule Engine(트리거 × 해결) | `winConditions` | ✅ 14 프리미티브 × 4 해결(…·**roundLimit** × **mostPointsWins**) |
-| **K** | **Players / Interaction** (플레이어) | 몇 명이 어떻게 얽히나? | Session | `players`·`turn.order`·`roleTeams` | ✅ 경쟁·팀/배신(1 vs 다수)·**협력(전원 공동 승패)** |
+| **K** | **Players / Interaction** (플레이어) | 몇 명이 어떻게 얽히나? | Session | `players`·`roleTeams`·`moves[].players` | ✅ 경쟁·팀/배신·협력·**비대칭 능력** |
 | **L** | **Exceptions / Special Rules** (특수 규칙) | 예외는 어떻게 일반화하나? | Rule Engine(F 심화) | (`state`·`triggers` 예정) | ⏸ **잠정(정의 보류)** |
 
 > **직교성 주의:** 완벽한 직교는 이상이다. 실제로 E(액션)와 F(해결), I(경제)와 J(득점)는 결합이 잦다. 축은 *설계·에디터·커버리지 관리의 단위*이지 물리적 독립성 주장이 아니다.
@@ -190,6 +190,7 @@
 | count(min/max/exact) | ✅(2인), 🔶(3인 이상 — 마피아 미니 3인), 🔶(임의 N) |
 | competitive | ✅ |
 | cooperative | ✅ (하나비 — 전원이 한 팀, 승패를 공유) |
+| **variable player powers(비대칭 능력)** | ✅ (스코틀랜드 야드 — `moves[].players`로 규칙을 특정 플레이어에 한정) |
 | semi-coop | 🟣 |
 | solo | 🟣 |
 | one-vs-many(팀/배신) | ✅ (마피아 — 1 늑대 vs 2 마을주민, 은닉 배신자) |
@@ -257,6 +258,7 @@ Game = ⟨ A:board, B:pieces, C:setup, D:flow, E:actionSet,
 | **아발론(리더 제안 미니)** (v1 ✅) | none | simultaneous(다회+**리더 순환**) | **propose·approve**·questVote | hidden roles(비밀 투표+공개 승인) | none | 팀별 누적 점수+**거부 스트릭** | team-threshold / **rejection-limit** |
 | **하나비(미니)** (v1 ✅) | none | sequential | **playSequence**(위치 지정) | **역전 손패**(자기 것만 못 봄) | none | 공유 스택+스트라이크 | **sequence-complete / strike-limit**(전원 공동 승패) |
 | **스시고(미니)** (v1 ✅) | none | **고정 3라운드** | play | hidden hand | none | 카드 점수 누적 | **roundLimit → mostPointsWins**(종료 후 집계) |
+| **스코틀랜드 야드(미니)** (v1 ✅) | squareGrid | 고정 3라운드 | **step(플레이어별 상이)** | perfect | none | none | elimination(탐정) / roundLimit(X) |
 | 아발론 | none | round·vote | vote | hidden roles | none | none | objective(팀) |
 
 > **틱택토 ↔ 오목이 이 표의 핵심 증명이다:** 둘의 차이는 `A.width/height`와 `J.line-of-N`의 `n`이라는 **데이터 두 값**뿐 — 엔진은 한 줄도 다르지 않다(`fixtures/tic-tac-toe`·`fixtures/gomoku`, 실제 픽스처로 검증됨). 게임의 차이는 **축의 선택 벡터**로 남김없이 표현되고, 엔진 로드맵은 "체스를 만든다"가 아니라 **이 표의 셀(capture·threshold …)을 프리미티브로 채운다**로 재정의된다. 셀이 채워지면 그 셀을 쓰는 모든 게임이 *데이터로 저절로* 가능해진다.
@@ -313,6 +315,7 @@ Game = ⟨ A:board, B:pieces, C:setup, D:flow, E:actionSet,
   - `D.round`(고정 길이 라운드 — 턴 순서 wrap 시 라운드 완료) + `J.roundLimit`(종료 트리거) + **`outcome:"mostPointsWins"`**(최종 집계 해결) = **스시고(미니)**. 근거: 실제 카드게임을 "고정 라운드 → 종료 → 총점 비교" 골격으로 축소(드래프팅·세트 컬렉션 점수는 제외). **커버리지 감사(§4.1)가 1순위로 지목한 셀** — 조사 대상 랭킹 게임 8개 중 6개를 막고 있었다.
     - **설계 요점:** *트리거*(어떤 프리미티브가 게임을 끝내는가)와 *해결*(끝난 뒤 누가 이기는가)을 **직교 분해**했다. `outcome`을 승리 프리미티브에서 분리했으므로 임의의 종료 트리거를 임의의 해결 방식과 조합할 수 있다. 동점은 임의로 승자를 정하지 않고 `winner: null`.
     - **효과(측정됨):** `npm run coverage` 기준 구현 셀 51→55, 조사 대상 전 게임의 갭이 감소(Brass 8→6, Ark Nova 6→4, Terraforming Mars 11→8). `flow:round`·`mostAtEnd`가 차단 목록에서 제거됨.
-- **잔여(감사 기준 차기 1순위):** `interaction:variablePlayerPowers`(5게임)·`winPrimitive:objectivePoints`(5게임) → 이후 `board:area`·`economy:production`·`move:cardDriven`·`pieceKind:tile`(각 3게임). Tier 2 정제(카드 효과), 다중 목표 협력, 하나비 힌트.
+  - `K.variablePlayerPowers`(플레이어별 상이 능력) = **스코틀랜드 야드(미니)**. `moves[].players` 필터 하나로 규칙을 특정 플레이어에 한정 — **기존 `kind`(기물 종류) 필터를 행위자 층위로 올린 것**이라 새 개념이 아니다. 근거: 실제 비대칭 추격 게임에서 Mr. X는 탐정이 갖지 못한 이동 수단을 쓴다(축소: 실제 교통망·은닉 이동·5인 탐정은 제외). 두 진영이 *목표*나 *기물*이 아니라 **쓸 수 있는 동사 자체가 다르다**는 것이 이 셀의 핵심. 감사 기준 5게임 차단 셀이었다.
+- **잔여(감사 기준 차기 1순위):** `winPrimitive:objectivePoints`(5게임) → 이후 `board:area`·`economy:production`·`move:cardDriven`·`pieceKind:tile`(각 3게임). Tier 2 정제(카드 효과), 다중 목표 협력, 하나비 힌트.
 
 각 셀 = Golden Replay 픽스처. 30개 픽스처 목표는 "게임 N개"가 아니라 **"셀 커버리지 × 대표 시퀀스"** 로 달성한다.

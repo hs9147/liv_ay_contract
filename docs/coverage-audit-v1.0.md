@@ -82,7 +82,9 @@ Surveyed games    : 1/9 expressible today   (Splendor — 대조군)
 | 2026-07-27 | 최초 감사 | 51/119 | `flow:round`가 1순위(6게임 차단)로 도출 |
 | 2026-07-27 | **`flow:round` + `roundLimit` + `mostPointsWins` 구현**(픽스처 `sushi-go-mini`) | **55/120** | `flow:round`·`mostAtEnd` 차단 목록에서 **제거**. 조사 대상 **전 게임의 갭 감소**(Brass 8→6, Ark Nova 6→4, Dune 5→4, WotR 6→5, Terraforming Mars 11→8). 차기 1순위가 `variablePlayerPowers`·`objectivePoints`(각 5게임)로 이동 |
 
-이 한 줄이 체계가 의도대로 닫혔음을 보여준다 — **감사가 셀을 지목하고, 구현이 그 셀을 채우고, 재측정이 효과를 수치로 확인했다.** 다음 증분도 같은 경로를 따른다.
+| 2026-07-27 | **`interaction:variablePlayerPowers` 구현**(`moves[].players` 필터, 픽스처 `scotland-yard-mini`) | **56/120** | 해당 셀이 차단 목록에서 제거되고 5게임의 갭이 각각 감소. 차기 1순위는 `objectivePoints`(5게임) 단독 |
+
+이 이력이 체계가 의도대로 닫혔음을 보여준다 — **감사가 셀을 지목하고, 구현이 그 셀을 채우고, 재측정이 효과를 수치로 확인했다.** 다음 증분도 같은 경로를 따른다.
 
 ---
 
@@ -134,4 +136,4 @@ npm run test               # 조사↔어휘 무결성 검증
 | randomness | `actionDice`·`deckWithInsert` | War of the Ring·Pandemic Legacy |
 | interaction | `variablePlayerPowers` | Pandemic Legacy 외 4종 |
 
-어휘 규모: **11축 · 120셀**(구현 55 / 분류만 65). 현재 수치는 `npm run coverage`가 정본.
+어휘 규모: **11축 · 120셀**(구현 56 / 분류만 64). 현재 수치는 `npm run coverage`가 정본.
