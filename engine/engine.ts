@@ -110,6 +110,10 @@ export function createInitialState(def: GameDefinition): GameState {
     state.alive = alive;
     state.votes = {};
   }
+  if (def.moves.some((m) => m.rule === "questVote")) {
+    state.teamScore = {};
+    state.round = 0;
+  }
   if (def.rngSeed !== undefined) {
     if (state.rng === undefined) state.rng = def.rngSeed;
     if (def.moves.some((m) => m.rule === "roll" || m.rule === "hold")) state.pending = 0;
@@ -173,6 +177,16 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
       if (state.alive?.[player] && state.votes?.[player] === undefined) {
         for (const target of def.players) {
           if (target !== player && state.alive?.[target]) out.push({ rule: "vote", voter: player, to: target });
+        }
+      }
+    } else if (mv.rule === "questVote") {
+      if (state.alive?.[player] && state.votes?.[player] === undefined) {
+        out.push({ rule: "questVote", voter: player, to: "succeed" });
+        // Only players on a designated team may sabotage a quest; others must always succeed
+        // (Avalon's core asymmetry, expressed as data via questFailTeams — not a hardcoded team name).
+        const team = def.roleTeams?.[state.roles?.[player] ?? ""];
+        if (!def.questFailTeams || (team !== undefined && def.questFailTeams.includes(team))) {
+          out.push({ rule: "questVote", voter: player, to: "fail" });
         }
       }
     } else if (mv.rule === "step" && mv.params && board) {
@@ -302,11 +316,20 @@ export function view(def: GameDefinition, state: GameState, viewer: string): Gam
   const roles = state.roles
     ? Object.fromEntries(Object.entries(state.roles).map(([p, r]) => [p, p === viewer ? r : "hidden"]))
     : undefined;
+  // Secret ballot: individual questVote choices are redacted while the round is in
+  // progress (only the aggregate outcome is ever revealed, via teamScore, on resolution).
+  // The `vote` rule (Mafia-style lynch) is an open ballot by design and stays public.
+  const secretBallot = def.moves.some((m) => m.rule === "questVote");
+  const votes =
+    secretBallot && state.votes
+      ? Object.fromEntries(Object.entries(state.votes).map(([p, c]) => [p, p === viewer ? c : "hidden"]))
+      : undefined;
   return {
     ...state,
     ...(hand ? { hand } : {}),
     ...(deckZone ? { deckZone } : {}),
     ...(roles ? { roles } : {}),
+    ...(votes ? { votes } : {}),
   };
 }
 
@@ -325,6 +348,7 @@ function leafHolds(
   if (primitive === "threshold") return (state.points?.[player] ?? 0) >= (params?.n ?? Infinity);
   if (primitive === "teamElimination") return teamElimination(def, state, player);
   if (primitive === "teamParity") return teamParity(def, state, player);
+  if (primitive === "teamThreshold") return (state.teamScore?.[player] ?? 0) >= (params?.n ?? Infinity);
   return false;
 }
 
@@ -484,6 +508,24 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
       .sort(cmp)[0]; // deterministic tie-break (B4)
     const alive = { ...state.alive, [eliminated]: false };
     return evaluateWin(def, { ...state, alive, votes: {} }, cmd.voter);
+  }
+
+  if (cmd.type === "questVote") {
+    const legal = legalMovesFor(def, state, cmd.voter).some(
+      (m) => m.rule === "questVote" && m.voter === cmd.voter && m.to === cmd.choice,
+    );
+    if (!legal) throw new EngineError("ILLEGAL_MOVE");
+    const votes = { ...state.votes, [cmd.voter]: cmd.choice };
+    const aliveCount = Object.values(state.alive ?? {}).filter(Boolean).length;
+    if (Object.keys(votes).length < aliveCount) {
+      return { ...state, votes }; // round not yet resolved
+    }
+    const outcome = Object.values(votes).includes("fail") ? "fail" : "succeed";
+    const scoringTeam = def.questOutcomeTeams?.[outcome] ?? outcome;
+    const teamScore = { ...state.teamScore };
+    teamScore[scoringTeam] = (teamScore[scoringTeam] ?? 0) + 1;
+    const round = (state.round ?? 0) + 1;
+    return evaluateWin(def, { ...state, teamScore, votes: {}, round }, cmd.voter);
   }
 
   throw new EngineError("UNKNOWN_COMMAND");

@@ -40,7 +40,8 @@ export type MoveRule =
   | "hold"
   | "draw"
   | "play"
-  | "vote";
+  | "vote"
+  | "questVote";
 /** Config for the `step` rule: move along owner-relative direction vectors. */
 export interface StepParams {
   /** [dx, dy] offsets from the piece's cell; dy is multiplied by facing when `forward`. */
@@ -87,6 +88,7 @@ export type WinPrimitive =
   | "threshold"
   | "teamElimination"
   | "teamParity"
+  | "teamThreshold"
   | "all";
 /** A leaf primitive within an `all` combinator, optionally negated. */
 export interface SubCondition {
@@ -138,6 +140,10 @@ export interface GameDefinition {
   // roleTeams maps role -> team. Presence of playerRoles implies view() redacts others' roles.
   playerRoles?: Record<string, string>;
   roleTeams?: Record<string, string>;
+  /** Teams permitted to vote "fail" on a questVote round. Omit to let every team vote either option. */
+  questFailTeams?: string[];
+  /** Which team a questVote round's outcome credits. Omit to key teamScore by the outcome itself ("succeed"/"fail"). */
+  questOutcomeTeams?: { succeed: string; fail: string };
 }
 
 export interface GameState {
@@ -172,6 +178,10 @@ export interface GameState {
   alive?: Record<string, boolean>;
   /** In-progress round votes: voter -> target. Cleared once the round resolves. */
   votes?: Record<string, string>;
+  /** Team-keyed accumulated score (quest successes/fails). Distinct from player-keyed `points`. */
+  teamScore?: Record<string, number>;
+  /** Completed quest-vote rounds. */
+  round?: number;
 }
 
 export interface MoveCommand {
@@ -210,6 +220,11 @@ export interface VoteCommand {
   voter: string;
   target: string;
 }
+export interface QuestVoteCommand {
+  type: "questVote";
+  voter: string;
+  choice: "succeed" | "fail";
+}
 export type Command =
   | MoveCommand
   | PlaceCommand
@@ -219,7 +234,8 @@ export type Command =
   | HoldCommand
   | DrawCommand
   | PlayCommand
-  | VoteCommand;
+  | VoteCommand
+  | QuestVoteCommand;
 
 export interface LegalMove {
   rule: MoveRule;

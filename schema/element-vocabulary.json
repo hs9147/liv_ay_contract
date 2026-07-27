@@ -32,6 +32,7 @@
         { "id": "draw", "coverage": "supported" },
         { "id": "play", "coverage": "supported" },
         { "id": "vote", "coverage": "supported" },
+        { "id": "questVote", "coverage": "supported" },
         { "id": "move", "coverage": "deferred" },
         { "id": "capture", "coverage": "deferred" },
         { "id": "discard", "coverage": "deferred" },
@@ -58,6 +59,7 @@
         { "id": "threshold", "coverage": "supported" },
         { "id": "teamElimination", "coverage": "supported" },
         { "id": "teamParity", "coverage": "supported" },
+        { "id": "teamThreshold", "coverage": "supported" },
         { "id": "setCollection", "coverage": "deferred" },
         { "id": "majority", "coverage": "deferred" },
         { "id": "mostAtEnd", "coverage": "deferred" },
@@ -96,7 +98,7 @@
         { "id": "perfect", "coverage": "supported" },
         { "id": "hiddenHand", "coverage": "supported" },
         { "id": "faceDownState", "coverage": "deferred" },
-        { "id": "simultaneousReveal", "coverage": "deferred" },
+        { "id": "simultaneousReveal", "coverage": "supported" },
         { "id": "hiddenRoles", "coverage": "supported" },
         { "id": "fog", "coverage": "deferred" }
       ]

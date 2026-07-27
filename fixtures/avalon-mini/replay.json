@@ -1,0 +1,20 @@
+{
+  "game": "avalon-mini",
+  "note": "Golden Replay. Two quest rounds where the Minion never sabotages: both quests succeed, Good's team score reaches 2 (the threshold) on round 2 and Good wins. Demonstrates multi-round accumulation (state.round) distinct from mafia-mini's single-shot resolution.",
+  "commands": [
+    { "type": "questVote", "voter": "V1", "choice": "succeed" },
+    { "type": "questVote", "voter": "V2", "choice": "succeed" },
+    { "type": "questVote", "voter": "M", "choice": "succeed" },
+    { "type": "questVote", "voter": "V1", "choice": "succeed" },
+    { "type": "questVote", "voter": "V2", "choice": "succeed" },
+    { "type": "questVote", "voter": "M", "choice": "succeed" }
+  ],
+  "snapshots": [
+    { "status": "playing", "winner": null, "turnIndex": 0, "pieces": {}, "roles": { "V1": "servant", "V2": "servant", "M": "minion" }, "alive": { "V1": true, "V2": true, "M": true }, "votes": { "V1": "succeed" }, "teamScore": {}, "round": 0 },
+    { "status": "playing", "winner": null, "turnIndex": 0, "pieces": {}, "roles": { "V1": "servant", "V2": "servant", "M": "minion" }, "alive": { "V1": true, "V2": true, "M": true }, "votes": { "V1": "succeed", "V2": "succeed" }, "teamScore": {}, "round": 0 },
+    { "status": "playing", "winner": null, "turnIndex": 0, "pieces": {}, "roles": { "V1": "servant", "V2": "servant", "M": "minion" }, "alive": { "V1": true, "V2": true, "M": true }, "votes": {}, "teamScore": { "good": 1 }, "round": 1 },
+    { "status": "playing", "winner": null, "turnIndex": 0, "pieces": {}, "roles": { "V1": "servant", "V2": "servant", "M": "minion" }, "alive": { "V1": true, "V2": true, "M": true }, "votes": { "V1": "succeed" }, "teamScore": { "good": 1 }, "round": 1 },
+    { "status": "playing", "winner": null, "turnIndex": 0, "pieces": {}, "roles": { "V1": "servant", "V2": "servant", "M": "minion" }, "alive": { "V1": true, "V2": true, "M": true }, "votes": { "V1": "succeed", "V2": "succeed" }, "teamScore": { "good": 1 }, "round": 1 },
+    { "status": "ended", "winner": "good", "turnIndex": 0, "pieces": {}, "roles": { "V1": "servant", "V2": "servant", "M": "minion" }, "alive": { "V1": true, "V2": true, "M": true }, "votes": {}, "teamScore": { "good": 2 }, "round": 2 }
+  ]
+}

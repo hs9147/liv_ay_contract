@@ -93,8 +93,8 @@
         "properties": {
           "id": { "type": "string" },
           "rule": {
-            "enum": ["slide-adjacent-empty", "place", "step", "jump-capture", "gain", "buy", "roll", "hold", "draw", "play", "vote"],
-            "description": "Element axis E. Board: slide-adjacent-empty, place, step, jump-capture. Economy: gain, buy. Press-luck: roll, hold. Deck: draw, play. Social (Tier 3): vote (simultaneous round; the plurality target is eliminated once every living player has voted, tie broken by lowest player id)."
+            "enum": ["slide-adjacent-empty", "place", "step", "jump-capture", "gain", "buy", "roll", "hold", "draw", "play", "vote", "questVote"],
+            "description": "Element axis E. Board: slide-adjacent-empty, place, step, jump-capture. Economy: gain, buy. Press-luck: roll, hold. Deck: draw, play. Social (Tier 3): vote (open plurality-target ballot; the plurality target is eliminated once every living player has voted, tie broken by lowest player id). questVote (secret succeed/fail ballot; any fail present -> the round fails, contributing to a running team score; who may vote fail is governed by questFailTeams)."
           },
           "kind": { "type": "string", "description": "Restrict this rule to pieces of one kind (typed movement). Omit to apply to all of the mover's pieces." },
           "params": {
@@ -125,7 +125,7 @@
         "required": ["primitive", "subject", "outcome"],
         "description": "Element axis J. A victory is a general primitive (or an `all` combination of primitives) evaluated for a subject player (B2). Evaluated in declaration order (determinism). checkmate = all(isThreatened, noLegalMoves).",
         "properties": {
-          "primitive": { "enum": ["noLegalMoves", "lineOfN", "elimination", "raceToGoal", "isThreatened", "threshold", "teamElimination", "teamParity", "all"] },
+          "primitive": { "enum": ["noLegalMoves", "lineOfN", "elimination", "raceToGoal", "isThreatened", "threshold", "teamElimination", "teamParity", "teamThreshold", "all"] },
           "subject": { "type": "string", "description": "\"active\", \"lastMoved\", or a literal player id." },
           "outcome": { "enum": ["activeLoses", "subjectWins", "draw"] },
           "params": {
@@ -142,7 +142,7 @@
               "additionalProperties": false,
               "required": ["primitive"],
               "properties": {
-                "primitive": { "enum": ["noLegalMoves", "lineOfN", "elimination", "raceToGoal", "isThreatened", "threshold", "teamElimination", "teamParity"] },
+                "primitive": { "enum": ["noLegalMoves", "lineOfN", "elimination", "raceToGoal", "isThreatened", "threshold", "teamElimination", "teamParity", "teamThreshold"] },
                 "not": { "type": "boolean" },
                 "params": {
                   "type": "object",
@@ -217,6 +217,18 @@
       "type": "object",
       "additionalProperties": { "type": "string" },
       "description": "Element axis K (Tier 3). Maps each role name (from playerRoles) to its team, for team-victory primitives."
+    },
+    "questFailTeams": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Element axis F/K (Tier 3). Teams permitted to vote \"fail\" on a questVote round. Omit to let every team vote either option."
+    },
+    "questOutcomeTeams": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["succeed", "fail"],
+      "properties": { "succeed": { "type": "string" }, "fail": { "type": "string" } },
+      "description": "Element axis J (Tier 3). Which team a questVote round's outcome credits. Omit to key teamScore by the outcome itself."
     }
   }
 }
