@@ -27,10 +27,6 @@
           "coverage": "deferred"
         },
         {
-          "id": "area",
-          "coverage": "deferred"
-        },
-        {
           "id": "network",
           "coverage": "deferred"
         },
@@ -42,7 +38,8 @@
           "id": "none",
           "coverage": "deferred"
         }
-      ]
+      ],
+      "note": "Region/area maps are NOT a separate option: they are expressed with nodeGraph (matrix doc §6.2). `hex` remains distinct only because hex coordinate geometry is more than adjacency."
     },
     "move": {
       "title": "Actions / Moves",

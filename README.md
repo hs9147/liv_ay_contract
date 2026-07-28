@@ -49,7 +49,7 @@ the smallest form that exercises it (18 fixtures, all Golden-Replay verified):
 
 ### Next cells
 
-Tier 1–3 ability cells are covered (57 of 120 classified cells). Which cell to fill next
+Tier 1–3 ability cells are covered (57 of 119 classified cells). Which cell to fill next
 is **derived, not asserted**: [`docs/game-survey.json`](./docs/game-survey.json) decomposes
 top-ranked published games into matrix cells, and `npm run coverage` reports which
 unimplemented cell blocks the most of them. The first audit named `flow:round`
@@ -60,8 +60,11 @@ removed it from the blocker list and shrank every surveyed game's gap. `variable
 so the ranking no longer names one clear next step — **cell expansion is
 deferred at this point by decision**, and the system now measures rather than
 directs. Resume conditions and the deferred/axis-L split are in the matrix doc
-§6.1; `board:area` additionally needs a redundancy ruling before anyone builds
-it (§6.2), since a region map may already be a `nodeGraph`. See
+§6.1. One deferred cell was resolved rather than built: `area` is not a distinct
+topology, since a region-adjacency map is structurally a graph, so area maps are
+expressed with `nodeGraph` (§6.2). Removing that duplicate shrank three surveyed
+games' gaps with no code at all — War of the Ring is now 2 cells from
+expressible. See
 [docs/coverage-audit-v1.0.md](./docs/coverage-audit-v1.0.md) for the findings, the
 procedure, and its data-provenance limits. Also remaining: turn phases and card effects,
 multi-objective cooperative victory, and Hanabi's hint action. Special rules — castling, en passant, promotion, cannon, forced capture —

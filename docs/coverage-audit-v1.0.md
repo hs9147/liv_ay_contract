@@ -82,7 +82,7 @@ Surveyed games    : 1/9 expressible today   (Splendor — 대조군)
 1·2·3번(라운드/종료집계, 목표점수, 비대칭 능력)을 채운 뒤 **최대 차단 수가 5에서 3으로 떨어지면서 감사가 단일 1순위를 지목하지 못하게 되었다**(3게임 차단 4개 동률). 우선순위가 데이터에서 나오지 않는 구간이므로 **총괄 판단으로 셀 확장을 보류**한다.
 
 - 분류·라우팅(무엇을 보류하고 무엇이 축 L 대상인지)은 [매트릭스 §6.1](./boardgame-element-matrix-v1.0.md) 참조.
-- **`board:area`는 착수 전 중복 판정이 선행**되어야 한다([§6.2](./boardgame-element-matrix-v1.0.md)) — `nodeGraph`로 이미 표현 가능해 보이고, 조사의 TI4 항목은 hex 오분류 의혹이 있다. **조사 데이터는 감사 이력 보존을 위해 정정하지 않고 의혹만 기록했다.**
+- **`board:area`는 판정 완료** — `nodeGraph`로 표현하며 별개 셀이 아니다([§6.2](./boardgame-element-matrix-v1.0.md)). 어휘에서 제거하고 조사를 정정했다(정정 사유는 `game-survey.json`의 `provenance.corrections`).
 
 **재개 조건(G-CELL):** ① 특정 게임/장르를 실제로 출시 목표에 넣어 그 게임의 잔여 셀이 곧 요구사항이 되는 경우, ② 조사 대상을 갱신해 특정 셀의 차단 수가 다시 뚜렷하게 올라가는 경우, ③ 스튜디오·런타임이 특정 능력을 요구하는 경우. **그 전까지 이 체계는 "측정"만 하고 "지시"하지 않는다.**
 
@@ -97,6 +97,7 @@ Surveyed games    : 1/9 expressible today   (Splendor — 대조군)
 
 | 2026-07-27 | **`winPrimitive:objectivePoints` 구현**(`objectives[]` 종료 집계, 픽스처 `azul-mini`) | **57/120** | **5게임 차단 셀 전부 소진 — 최대 차단 수가 5에서 3으로 하락.** Ark Nova·Dune·WotR이 각 3셀만 남김. 롱테일 구간 진입 |
 
+| 2026-07-27 | **`board:area` → `nodeGraph` 판정**(총괄). 어휘에서 중복 옵션 제거 + 조사 3건 정정 — **코드 변경 없음** | 57/**119** | 팬데믹 6→5, TI4 8→7, **반지전쟁 3→2**(표현까지 가장 근접). 잘못된 분해를 바로잡은 것만으로 갭이 줄었다 |
 | 2026-07-27 | **롱테일 확장 보류 결정**(총괄) — 코드 변경 없음 | 57/120 | 차단 수가 3으로 평준화되어 감사가 단일 1순위를 지목하지 못하는 구간. 재개 조건은 §2.5 |
 
 이 이력이 체계가 의도대로 닫혔음을 보여준다 — **감사가 셀을 지목하고, 구현이 그 셀을 채우고, 재측정이 효과를 수치로 확인했다.** 다음 증분도 같은 경로를 따른다.
@@ -116,10 +117,11 @@ npm run test               # 조사↔어휘 무결성 검증
 ### 3.2 게임 추가 / 갱신
 
 1. `docs/game-survey.json`의 `games[]`에 항목 추가 — `name`·`year`·`note`(메커니즘 한 줄)·`requires`(`axis:option` 배열). `rank`는 확인된 경우만.
-2. `requires`에 어휘에 없는 셀을 적으면 → `npm run coverage`가 **UNKNOWN**으로 보고하고 `npm run test`가 **실패**한다. 둘 중 하나를 택한다:
-   - 그 메커니즘이 실재하는 새 요소라면 → `schema/element-vocabulary.json`에 **`deferred`로 등재**
-   - 오타·중복이라면 → 조사 수정
-3. `npm run coverage`로 차단 순위 변화를 확인한다.
+2. **먼저 기존 셀로 표현 가능한지 확인한다.** (`board:area` 사례 — 영역 지도는 `nodeGraph`로 이미 표현된다. 확인 없이 등재하면 중복 셀로 매트릭스가 부풀고 커버리지가 실제보다 나쁘게 나온다.)
+3. `requires`에 어휘에 없는 셀을 적으면 → `npm run coverage`가 **UNKNOWN**으로 보고하고 `npm run test`가 **실패**한다. 둘 중 하나를 택한다:
+   - 기존 셀로 표현 불가한 **진짜 새 요소**라면 → `schema/element-vocabulary.json`에 **`deferred`로 등재**
+   - 오타·중복·기존 셀로 표현 가능이라면 → 조사 수정(정정 사유를 `provenance.corrections`에 기록)
+4. `npm run coverage`로 차단 순위 변화를 확인한다.
 
 ### 3.3 셀 구현 후
 
@@ -151,4 +153,4 @@ npm run test               # 조사↔어휘 무결성 검증
 | randomness | `actionDice`·`deckWithInsert` | War of the Ring·Pandemic Legacy |
 | interaction | `variablePlayerPowers` | Pandemic Legacy 외 4종 |
 
-어휘 규모: **11축 · 120셀**(구현 57 / 분류만 63). 현재 수치는 `npm run coverage`가 정본.
+어휘 규모: **11축 · 119셀**(구현 57 / 분류만 62). `area` 제거 반영. 현재 수치는 `npm run coverage`가 정본.
