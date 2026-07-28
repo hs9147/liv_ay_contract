@@ -56,9 +56,12 @@ unimplemented cell blocks the most of them. The first audit named `flow:round`
 (6 of 8 surveyed ranked games); that cell is now implemented together with
 end-of-game scoring (`roundLimit` trigger x `mostPointsWins` resolution), which
 removed it from the blocker list and shrank every surveyed game's gap. `variablePlayerPowers` and
-`objectivePoints` followed. No single cell now blocks more than 3 surveyed games —
-the top of the list has flattened into a long tail (`board:area`,
-`economy:production`, `move:cardDriven`, `pieceKind:tile`). See
+`objectivePoints` followed. No single cell now blocks more than 3 surveyed games,
+so the ranking no longer names one clear next step — **cell expansion is
+deferred at this point by decision**, and the system now measures rather than
+directs. Resume conditions and the deferred/axis-L split are in the matrix doc
+§6.1; `board:area` additionally needs a redundancy ruling before anyone builds
+it (§6.2), since a region map may already be a `nodeGraph`. See
 [docs/coverage-audit-v1.0.md](./docs/coverage-audit-v1.0.md) for the findings, the
 procedure, and its data-provenance limits. Also remaining: turn phases and card effects,
 multi-objective cooperative victory, and Hanabi's hint action. Special rules — castling, en passant, promotion, cannon, forced capture —
