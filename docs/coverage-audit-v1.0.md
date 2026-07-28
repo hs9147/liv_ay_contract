@@ -84,6 +84,8 @@ Surveyed games    : 1/9 expressible today   (Splendor — 대조군)
 
 | 2026-07-27 | **`interaction:variablePlayerPowers` 구현**(`moves[].players` 필터, 픽스처 `scotland-yard-mini`) | **56/120** | 해당 셀이 차단 목록에서 제거되고 5게임의 갭이 각각 감소. 차기 1순위는 `objectivePoints`(5게임) 단독 |
 
+| 2026-07-27 | **`winPrimitive:objectivePoints` 구현**(`objectives[]` 종료 집계, 픽스처 `azul-mini`) | **57/120** | **5게임 차단 셀 전부 소진 — 최대 차단 수가 5에서 3으로 하락.** Ark Nova·Dune·WotR이 각 3셀만 남김. 롱테일 구간 진입 |
+
 이 이력이 체계가 의도대로 닫혔음을 보여준다 — **감사가 셀을 지목하고, 구현이 그 셀을 채우고, 재측정이 효과를 수치로 확인했다.** 다음 증분도 같은 경로를 따른다.
 
 ---
@@ -136,4 +138,4 @@ npm run test               # 조사↔어휘 무결성 검증
 | randomness | `actionDice`·`deckWithInsert` | War of the Ring·Pandemic Legacy |
 | interaction | `variablePlayerPowers` | Pandemic Legacy 외 4종 |
 
-어휘 규모: **11축 · 120셀**(구현 56 / 분류만 64). 현재 수치는 `npm run coverage`가 정본.
+어휘 규모: **11축 · 120셀**(구현 57 / 분류만 63). 현재 수치는 `npm run coverage`가 정본.

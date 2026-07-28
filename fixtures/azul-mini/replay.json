@@ -1,0 +1,24 @@
+{
+  "game": "azul-mini",
+  "note": "Golden Replay. A takes the top row (r0c0, r0c1, r0c2); B scatters and completes no line. Watch the points ledger: it stays 0/0 for the entire game and only moves in the final snapshot, where the completeLine objective pays A 5. That is the whole point of this cell — these points exist only at the end, and never influence play.",
+  "commands": [
+    { "type": "place", "to": "r0c0" },
+    { "type": "place", "to": "r1c0" },
+    { "type": "place", "to": "r0c1" },
+    { "type": "place", "to": "r1c1" },
+    { "type": "place", "to": "r0c2" },
+    { "type": "place", "to": "r2c2" },
+    { "type": "place", "to": "r2c0" },
+    { "type": "place", "to": "r2c1" }
+  ],
+  "snapshots": [
+    { "status": "playing", "winner": null, "turnIndex": 1, "pieces": { "a1": "r0c0", "a2": null, "a3": null, "a4": null, "b1": null, "b2": null, "b3": null, "b4": null }, "points": { "A": 0, "B": 0 }, "round": 0 },
+    { "status": "playing", "winner": null, "turnIndex": 0, "pieces": { "a1": "r0c0", "a2": null, "a3": null, "a4": null, "b1": "r1c0", "b2": null, "b3": null, "b4": null }, "points": { "A": 0, "B": 0 }, "round": 1 },
+    { "status": "playing", "winner": null, "turnIndex": 1, "pieces": { "a1": "r0c0", "a2": "r0c1", "a3": null, "a4": null, "b1": "r1c0", "b2": null, "b3": null, "b4": null }, "points": { "A": 0, "B": 0 }, "round": 1 },
+    { "status": "playing", "winner": null, "turnIndex": 0, "pieces": { "a1": "r0c0", "a2": "r0c1", "a3": null, "a4": null, "b1": "r1c0", "b2": "r1c1", "b3": null, "b4": null }, "points": { "A": 0, "B": 0 }, "round": 2 },
+    { "status": "playing", "winner": null, "turnIndex": 1, "pieces": { "a1": "r0c0", "a2": "r0c1", "a3": "r0c2", "a4": null, "b1": "r1c0", "b2": "r1c1", "b3": null, "b4": null }, "points": { "A": 0, "B": 0 }, "round": 2 },
+    { "status": "playing", "winner": null, "turnIndex": 0, "pieces": { "a1": "r0c0", "a2": "r0c1", "a3": "r0c2", "a4": null, "b1": "r1c0", "b2": "r1c1", "b3": "r2c2", "b4": null }, "points": { "A": 0, "B": 0 }, "round": 3 },
+    { "status": "playing", "winner": null, "turnIndex": 1, "pieces": { "a1": "r0c0", "a2": "r0c1", "a3": "r0c2", "a4": "r2c0", "b1": "r1c0", "b2": "r1c1", "b3": "r2c2", "b4": null }, "points": { "A": 0, "B": 0 }, "round": 3 },
+    { "status": "ended", "winner": "A", "turnIndex": 0, "pieces": { "a1": "r0c0", "a2": "r0c1", "a3": "r0c2", "a4": "r2c0", "b1": "r1c0", "b2": "r1c1", "b3": "r2c2", "b4": "r2c1" }, "points": { "A": 5, "B": 0 }, "round": 4 }
+  ]
+}

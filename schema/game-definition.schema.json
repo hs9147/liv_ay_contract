@@ -251,6 +251,21 @@
       "enum": ["own", "others"],
       "description": "Element axis G. \"own\" (default): a viewer sees only their own hand. \"others\": a viewer sees every hand except their own (Hanabi); such hands are addressed by position, never by card id."
     },
+    "objectives": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "primitive", "points"],
+        "properties": {
+          "id": { "type": "string" },
+          "primitive": { "enum": ["noLegalMoves", "lineOfN", "elimination", "raceToGoal", "isThreatened", "threshold", "teamElimination", "teamParity", "teamThreshold", "rejectionLimit", "sequenceComplete", "strikeLimit", "roundLimit"] },
+          "params": { "type": "object", "additionalProperties": false, "properties": { "n": { "type": "integer", "minimum": 1 } } },
+          "points": { "type": "integer" }
+        }
+      },
+      "description": "Element axis J. End-game scoring: when the game ends on a mostPointsWins resolution, every player satisfying an objective gains its points before totals are compared. Conditions reuse the ordinary primitive library."
+    },
     "rounds": {
       "type": "integer",
       "minimum": 1,

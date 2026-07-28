@@ -127,6 +127,19 @@ export interface WinConditionDef {
   of?: SubCondition[];
 }
 
+/**
+ * Axis J — end-game scoring. When the game ends on a `mostPointsWins` resolution,
+ * each objective is evaluated per player and awards its points to whoever satisfies
+ * it, before totals are compared. Conditions reuse the ordinary primitive library:
+ * scoring at the end is the same question as winning, asked for points instead.
+ */
+export interface ObjectiveDef {
+  id: string;
+  primitive: WinPrimitive;
+  params?: { n?: number };
+  points: number;
+}
+
 // Axis D — Turn / Flow
 export interface TurnDef {
   order: string[];
@@ -183,6 +196,8 @@ export interface GameDefinition {
   sequence?: { max: number };
   /** Fixed-length play: rounds complete when the turn order wraps, and `roundLimit` fires at this count. */
   rounds?: number;
+  /** End-game scoring awarded before final comparison (see ObjectiveDef). */
+  objectives?: ObjectiveDef[];
 }
 
 export interface GameState {

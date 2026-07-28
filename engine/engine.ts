@@ -322,6 +322,20 @@ function cmp(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
+/** Award every objective's points to each player who satisfies it. Pure; returns a new state. */
+function scoreObjectives(def: GameDefinition, state: GameState): GameState {
+  if (!def.objectives?.length) return state;
+  const points = { ...state.points };
+  for (const player of def.players) {
+    for (const obj of def.objectives) {
+      if (leafHolds(def, state, obj.primitive, player, obj.params)) {
+        points[player] = (points[player] ?? 0) + obj.points;
+      }
+    }
+  }
+  return { ...state, points };
+}
+
 /** Player with the strictly highest points, or null when tied (a shared result, not an arbitrary winner). */
 function highestScorer(def: GameDefinition, state: GameState): string | null {
   let best: string | null = null;
@@ -444,7 +458,12 @@ function evaluateWin(def: GameDefinition, state: GameState, lastMoved: string): 
     if (!primitiveHolds(def, state, wc, subject)) continue;
     if (wc.outcome === "subjectWins") return { ...state, status: "ended", winner: subject };
     if (wc.outcome === "draw") return { ...state, status: "ended", winner: null };
-    if (wc.outcome === "mostPointsWins") return { ...state, status: "ended", winner: highestScorer(def, state) };
+    if (wc.outcome === "mostPointsWins") {
+      // Final scoring happens once, at the moment of resolution: award objectives,
+      // then compare. Objectives never affect play, only the closing total.
+      const scored = scoreObjectives(def, state);
+      return { ...scored, status: "ended", winner: highestScorer(def, scored) };
+    }
     // activeLoses
     const winner = def.turn.order.find((p) => p !== subject) ?? null;
     return { ...state, status: "ended", winner };

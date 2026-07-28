@@ -180,6 +180,7 @@
 | team-elimination(팀 전멸) | `TeamElimination(team)` → 상대 팀 전원 제거 시 승 (마피아 선인 승) | ✅ |
 | team-parity(팀 균형) | `TeamParity(team)` → 생존 인원이 다른 팀 이상 시 승 (마피아 늑대 승) | ✅ |
 | **종료 트리거 × 최종 집계** | `roundLimit(n)` 등 트리거로 게임을 멈추고 **그 뒤에** 점수를 비교(`outcome:"mostPointsWins"`, 동점은 승자 없음). 현대 유로게임의 지배적 종료 방식 | ✅ |
+| **목표 점수(end-game objectives)** | 종료 시 `objectives[]`의 각 조건을 평가해 충족한 **모든** 플레이어에게 점수 지급 후 비교. 조건은 기존 프리미티브 재사용 | ✅ |
 | sequence-complete(협력 목표 달성) | `SequenceComplete()` → 전원 승 (하나비 스택 완성) | ✅ |
 | strike-limit(협력 패배) | `StrikeLimit(n)` → 전원 패(`outcome:"draw"` = 승자 없음) | ✅ |
 | cooperative(다중 목표) | `AllObjectivesMet()` — 복수 목표 동시 달성 | 🟣 |
@@ -259,6 +260,7 @@ Game = ⟨ A:board, B:pieces, C:setup, D:flow, E:actionSet,
 | **하나비(미니)** (v1 ✅) | none | sequential | **playSequence**(위치 지정) | **역전 손패**(자기 것만 못 봄) | none | 공유 스택+스트라이크 | **sequence-complete / strike-limit**(전원 공동 승패) |
 | **스시고(미니)** (v1 ✅) | none | **고정 3라운드** | play | hidden hand | none | 카드 점수 누적 | **roundLimit → mostPointsWins**(종료 후 집계) |
 | **스코틀랜드 야드(미니)** (v1 ✅) | squareGrid | 고정 3라운드 | **step(플레이어별 상이)** | perfect | none | none | elimination(탐정) / roundLimit(X) |
+| **아줄(미니)** (v1 ✅) | squareGrid | 고정 4라운드 | place | perfect | none | none | **objectives(종료 시 lineOfN → +5) → mostPointsWins** |
 | 아발론 | none | round·vote | vote | hidden roles | none | none | objective(팀) |
 
 > **틱택토 ↔ 오목이 이 표의 핵심 증명이다:** 둘의 차이는 `A.width/height`와 `J.line-of-N`의 `n`이라는 **데이터 두 값**뿐 — 엔진은 한 줄도 다르지 않다(`fixtures/tic-tac-toe`·`fixtures/gomoku`, 실제 픽스처로 검증됨). 게임의 차이는 **축의 선택 벡터**로 남김없이 표현되고, 엔진 로드맵은 "체스를 만든다"가 아니라 **이 표의 셀(capture·threshold …)을 프리미티브로 채운다**로 재정의된다. 셀이 채워지면 그 셀을 쓰는 모든 게임이 *데이터로 저절로* 가능해진다.
@@ -316,6 +318,7 @@ Game = ⟨ A:board, B:pieces, C:setup, D:flow, E:actionSet,
     - **설계 요점:** *트리거*(어떤 프리미티브가 게임을 끝내는가)와 *해결*(끝난 뒤 누가 이기는가)을 **직교 분해**했다. `outcome`을 승리 프리미티브에서 분리했으므로 임의의 종료 트리거를 임의의 해결 방식과 조합할 수 있다. 동점은 임의로 승자를 정하지 않고 `winner: null`.
     - **효과(측정됨):** `npm run coverage` 기준 구현 셀 51→55, 조사 대상 전 게임의 갭이 감소(Brass 8→6, Ark Nova 6→4, Terraforming Mars 11→8). `flow:round`·`mostAtEnd`가 차단 목록에서 제거됨.
   - `K.variablePlayerPowers`(플레이어별 상이 능력) = **스코틀랜드 야드(미니)**. `moves[].players` 필터 하나로 규칙을 특정 플레이어에 한정 — **기존 `kind`(기물 종류) 필터를 행위자 층위로 올린 것**이라 새 개념이 아니다. 근거: 실제 비대칭 추격 게임에서 Mr. X는 탐정이 갖지 못한 이동 수단을 쓴다(축소: 실제 교통망·은닉 이동·5인 탐정은 제외). 두 진영이 *목표*나 *기물*이 아니라 **쓸 수 있는 동사 자체가 다르다**는 것이 이 셀의 핵심. 감사 기준 5게임 차단 셀이었다.
-- **잔여(감사 기준 차기 1순위):** `winPrimitive:objectivePoints`(5게임) → 이후 `board:area`·`economy:production`·`move:cardDriven`·`pieceKind:tile`(각 3게임). Tier 2 정제(카드 효과), 다중 목표 협력, 하나비 힌트.
+  - `J.objectivePoints`(종료 시 목표 점수) = **아줄(미니)**. `objectives[]`의 조건은 **기존 프리미티브 라이브러리를 그대로 재사용**한다 — 종료 집계는 승리 판정과 *같은 질문*을 던지되, 게임을 끝내는 대신 점수를 지불할 뿐이다. 근거: 실제 아줄이 종료 시 완성 줄·열·색 세트에 보너스를 준다(축소: 개인 보드 대신 공유 격자, 팩토리 드래프트·바닥줄 페널티 제외). 충족한 **모든** 플레이어가 받으며, 플레이 중에는 점수판이 움직이지 않는다.
+- **잔여(감사 기준):** 5게임 차단 셀이 모두 소진되어 **최대 차단 수가 3으로 하락** — 롱테일 구간 진입. `board:area`·`economy:production`·`move:cardDriven`·`pieceKind:tile`(각 3게임) → `setup:campaign`·`flow:phase`·`setup:modular`·`setup:asymmetric`·`winPrimitive:cooperative`(각 2게임). Ark Nova·Dune·War of the Ring은 각 3셀만 남았다.
 
 각 셀 = Golden Replay 픽스처. 30개 픽스처 목표는 "게임 N개"가 아니라 **"셀 커버리지 × 대표 시퀀스"** 로 달성한다.

@@ -244,7 +244,7 @@
         },
         {
           "id": "objectivePoints",
-          "coverage": "deferred"
+          "coverage": "supported"
         },
         {
           "id": "cooperative",
