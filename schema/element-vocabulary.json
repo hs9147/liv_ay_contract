@@ -19,10 +19,6 @@
           "coverage": "supported"
         },
         {
-          "id": "track",
-          "coverage": "deferred"
-        },
-        {
           "id": "hex",
           "coverage": "supported"
         },
@@ -32,10 +28,10 @@
         },
         {
           "id": "none",
-          "coverage": "deferred"
+          "coverage": "supported"
         }
       ],
-      "note": "Region/area maps are NOT a separate option: they are expressed with nodeGraph (matrix doc §6.2), and neither is `network` — a canal/rail network is a graph whose link slots expand to nodes (§6.4). `hex` remains distinct only because hex coordinate geometry is more than adjacency."
+      "note": "Region/area maps are NOT a separate option: they are expressed with nodeGraph (matrix doc §6.2), and neither is `network` (§6.4) or `track` (§6.5) — a track is a path graph, and war-of-the-ring-mini runs two of them as grid columns. `none` means the definition simply omits `board` (splendor-mini, deck-mini). `hex` is distinct because axial geometry is more than adjacency."
     },
     "move": {
       "title": "Actions / Moves",
@@ -94,26 +90,6 @@
           "coverage": "supported"
         },
         {
-          "id": "move",
-          "coverage": "deferred"
-        },
-        {
-          "id": "capture",
-          "coverage": "deferred"
-        },
-        {
-          "id": "discard",
-          "coverage": "deferred"
-        },
-        {
-          "id": "spend",
-          "coverage": "deferred"
-        },
-        {
-          "id": "convert",
-          "coverage": "deferred"
-        },
-        {
           "id": "draft",
           "coverage": "supported"
         },
@@ -151,9 +127,10 @@
         },
         {
           "id": "pass",
-          "coverage": "deferred"
+          "coverage": "supported"
         }
-      ]
+      ],
+      "note": "`move`/`capture` are not options: movement is `slide-adjacent-empty`/`step`/`jump-capture`, and capture is what those rules do (§6.5). `discard` is `play` of a card that scores nothing, `spend` is `moves[].cost`, and `convert` is that cost with a `gain` effect on the same action."
     },
     "winPrimitive": {
       "title": "Scoring / Victory",
@@ -220,12 +197,16 @@
           "coverage": "supported"
         },
         {
+          "id": "allPassed",
+          "coverage": "supported"
+        },
+        {
           "id": "setCollection",
           "coverage": "deferred"
         },
         {
           "id": "majority",
-          "coverage": "deferred"
+          "coverage": "supported"
         },
         {
           "id": "mostAtEnd",
@@ -265,13 +246,9 @@
         {
           "id": "campaign",
           "coverage": "supported"
-        },
-        {
-          "id": "draftSetup",
-          "coverage": "deferred"
         }
       ],
-      "note": "Asymmetric starting positions are NOT a separate option: pieces carry owner/kind, moves[].players scope rules per side, and playerRoles assign differing roles — together these already express asymmetric setups (matrix doc §6.3)."
+      "note": "Asymmetric starting positions are NOT a separate option: pieces carry owner/kind, moves[].players scope rules per side, and playerRoles assign differing roles (matrix doc §6.3). `draftSetup` is likewise not one: a setup draft is a phase that drafts (phases + passHands + play, as terraforming-mars-draft-mini runs it) — §6.5."
     },
     "flow": {
       "title": "Turn / Flow",
@@ -295,7 +272,7 @@
         },
         {
           "id": "priorityPass",
-          "coverage": "deferred"
+          "coverage": "supported"
         },
         {
           "id": "simultaneous",
@@ -392,10 +369,6 @@
           "coverage": "supported"
         },
         {
-          "id": "conversion",
-          "coverage": "deferred"
-        },
-        {
           "id": "production",
           "coverage": "supported"
         },
@@ -408,7 +381,7 @@
           "coverage": "supported"
         }
       ],
-      "note": "`incomeTrack` and `influenceTrack` are NOT separate options (matrix doc §6.4): automatic income at a round boundary is `production` differing only in what it produces, and an influence track is a per-player named counter — `resourceTracks`, which splendor-mini already runs."
+      "note": "`incomeTrack` and `influenceTrack` are NOT separate options (matrix doc §6.4): automatic income at a round boundary is `production` differing only in what it produces, and an influence track is a per-player named counter — `resourceTracks`, which splendor-mini already runs. `conversion` is not one either (§6.5): paying to gain is `moves[].cost` plus a `gain` effect on the same action."
     },
     "pieceKind": {
       "title": "Components / Pieces",

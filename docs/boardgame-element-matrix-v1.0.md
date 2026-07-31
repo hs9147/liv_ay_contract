@@ -92,7 +92,7 @@
 | `round` | 고정 길이 라운드 — 턴 순서가 한 바퀴 돌면 라운드 완료(`def.rounds`) | ✅ |
 | `phase` | 라운드가 페이즈 순서대로 돌고, 각 페이즈가 **그때 존재하는 move**를 나열한다(`phases[]`). 마지막 페이즈가 감길 때 라운드 완료 | ✅ |
 | `actionPoint` | 한 턴이 곧 **예산**(`actionPoints`) — 다 쓸 때까지 턴이 넘어가지 않는다. `actionDice`(면으로 게이팅)와 같은 계열의 무형 버전 | ✅ |
-| `priority/pass` | 전원 패스까지 진행 | 🔶 |
+| `priority/pass` | **전원이 연달아 패스할 때까지** 진행 — 턴 수 제한이 아니라 합의로 끝난다(`allPassed`) | ✅ |
 | `simultaneous` | 동시 행동 선택 후 공개(전원 행동 시 라운드 해결) | ✅ (마피아 투표) |
 | `variableOrder` | **턴 순서를 플레이가 정한다**(`turn.orderBy:"initiative"`) — 이번 라운드에 낸 카드의 `value`가 곧 순서 | ✅ |
 | `realTime/timer` | 실시간 | ⏸ |
@@ -124,7 +124,7 @@
 | **`draft/pick`** | 손패에서 내는 것 + `passHands`(라운드 경계에서 손패가 한 자리씩 이동). **드래프트는 동사가 아니다** | Drafting | ✅ |
 | `bid/auction` | 경매 | Auction | 🟣 |
 | **`trade`** | 정의가 선언한 교환을 상대와 체결 — **양쪽 원장이 동시에 반대로 움직인다**. 협상(조건을 그 자리에서 발명하는 것)은 엔진 밖이고, 플레이어가 정하는 것은 **누구와 할지·할지 말지** | Negotiation | ✅ |
-| `pass` | 패스 | — | 🔶 |
+| **`pass`** | 행동하지 않는 선택. **연속 패스만 세며**(`passStreak`), 실제 수를 두면 0으로 돌아간다. 전원이 연달아 패스하면 `allPassed`가 성립한다(바둑의 종료) | — | ✅ |
 
 ### F. Resolution / Rules — 해결 구조 (시스템의 심장)
 | 요소 | 규칙 | 커버리지 |
@@ -182,7 +182,7 @@
 | elimination/last-standing | `Elimination(subject)` → 상대 말 전멸 시 승 | ✅ |
 | race-to-goal | `RaceToGoal(subject)` → 상대 진영 끝단 도달 시 승 (브레이크스루) | ✅ |
 | objective/set-collection | `HasSet(p, ...)` | 🟣 |
-| territory/majority | `Majority(p, area)` | ⏸ |
+| territory/majority | `majority(p)` — 보드 위 자기 기물이 **엄격히 더 많을 때** 성립. 동수면 아무도 받지 않는다 | ✅ |
 | checkmate(장군+외통) | `all(isThreatened(king), noLegalMoves)` → 패 (체스·장기) | ✅ |
 | stalemate(교착 무승부) | `all(not isThreatened, noLegalMoves)` → 무 | ✅ |
 | threshold(점수/자원) | `Threshold(subject, n)` → 점수 n 도달 시 승 (스플렌더) | ✅ |
@@ -365,6 +365,7 @@ Game = ⟨ A:board, B:pieces, C:setup, D:flow, E:actionSet,
     - **기술 트리** = `cards[].requires`. 보유 카드(덱·손·연구더미 전부)에 선행 기술이 없으면 **살 돈이 있어도 합법수에 나타나지 않는다.** 픽스처의 A는 영향력 5를 들고 시작하는데 중력 드라이브는 목록에 없다 — 못 사는 게 아니라 **없다**.
     - **교역** = 양쪽 원장이 동시에 반대로 움직인다. **정직한 축소를 명시한다**: 엔진이 표현하는 것은 "양측이 감당 가능한 교환으로 자원이 오간다"이고, 조건을 그 자리에서 발명하는 **협상 자체는 엔진 밖**이다. 플레이어가 정하는 것은 *누구와 할지, 할지 말지*이며 성립 가능한 거래는 정의가 선언한다.
     - **효과(측정됨):** 구현 셀 74→76, **TI4가 `COVERED`** — **조사 대상 9/9 전부 표현 가능.**
+  - `E.pass`·`D.priorityPass`·`J.majority` = **바둑(미니)**. 조사 대상이 요구하지 않는 롱테일이지만, **패스는 "안 두는 선택"이라는 별개 능력**이고 바둑은 그것을 정의하는 게임이다. 연속 패스만 세고(`passStreak`) 실제 수를 두면 0으로 돌아가며, 전원이 연달아 패스하면 `allPassed`가 종료를 부른다 — **턴 수 제한이 아니라 합의로 끝나는 첫 게임**이다. 종료 시 `majority`가 돌을 더 많이 놓은 쪽에 점수를 준다(동수면 아무도 못 받는다). 축소: 따냄·활로·패·집 계산 전부 제외했고 **종료의 형태**만 남겼다.
 - **잔여(감사 기준):** 5게임 차단 셀이 모두 소진되어 **최대 차단 수가 3으로 하락** — 롱테일 구간 진입. `economy:production`·`move:cardDriven`·`move:build`(=`moves[].cost`)·`winPrimitive:adjacencyScoring`까지 채운 뒤 **조사 대상 4/9가 표현 가능**하다(브래스 #1·아크 노바 #3·반지전쟁 #8·스플렌더). 이어서 듄 2셀(`workerPlace`·`deckBuild`)과 테라포밍 마스 2셀(`flow:phase`·`move:draft`)까지 채워 **조사 대상 6/9가 표현 가능**하다(브래스 #1·아크 노바 #3·듄 #6·반지전쟁 #8·테라포밍 마스 #9·스플렌더). 이어서 팬데믹의 네 셀까지 채워 **7/9**가 되었고, 마지막으로 TI4 2셀까지 채워 **조사 대상 9/9가 전부 표현 가능**해졌다. 감사가 지목한 차단 셀은 모두 소진됐다.
 
 ### 6.1 롱테일 확장 보류 (총괄 결정 2026-07)
@@ -461,3 +462,20 @@ Game = ⟨ A:board, B:pieces, C:setup, D:flow, E:actionSet,
 **측정 결과:** 어휘 118→113셀, 구현 58 유지(51%). 조사 대상의 갭이 실제 결여를 반영하도록 줄었다 — Brass 6→3, 아크노바 3→2, 두네 3→2, 팬데믹 5→4, 글룸헤이븐 5→4, 테라포밍 마스 6→5.
 
 > **절차에 남기는 것:** 감사 문서 §3.2의 “기존 셀 우선 확인”은 **신규 등재 시점에만 적용할 규칙이 아니다.** 이미 등재된 셀도 주기적으로 같은 심사를 통과해야 한다. 세 번의 판정이 모두 같은 결론이었다는 사실 자체가, 조사 단계에서 **게임 소개문의 용어를 그대로 셀 이름으로 옮기는 것**이 계통 오류의 원인임을 보여준다(“네트워크 빌딩”·“타일 배치”·“협력 게임”은 마케팅 어휘지 요소가 아니다).
+
+### 6.5 롱테일 중복 정리 — 조사 밖 셀에도 같은 심사 (2026-07-31)
+
+조사 대상 9/9가 표현 가능해진 뒤, **아무 게임도 막고 있지 않은 롱테일 셀**에도 §3.2 2단계를 적용했다. 차단 수가 0이라 커버리지 수치는 변하지 않으므로, 여기서의 제거는 **분류를 정확히 하는 것 외에 아무 이득이 없다** — 그래서 오히려 안전한 심사다.
+
+| 제거된 셀 | 무엇으로 표현되나 | 실증 |
+|---|---|---|
+| `board:track` | 경로 그래프(`nodeGraph`) 또는 격자 한 열 | `war-of-the-ring-mini`가 2×6 격자를 **두 개의 트랙**으로 쓴다 |
+| `move:move` · `move:capture` | 이동은 `slide-adjacent-empty`/`step`/`jump-capture`이고, 포획은 **그 규칙들이 하는 일**이다 | `breakthrough`(치환 포획) · `checkers-mini`(점프 포획) |
+| `move:discard` | 점수도 효과도 없는 카드의 `play` — `play`는 손패에서 버림더미로 보내는 것 자체다 | `deck-mini` |
+| `move:spend` | `moves[].cost` | `brass-mini` |
+| `move:convert` · `economy:conversion` | 같은 행동에 `cost` + `gain` 효과 | `brass-mini` + `ark-nova-mini` |
+| `setup:draftSetup` | 셋업 단계가 드래프트 페이즈일 뿐 — `phases` + `passHands` + `play` | `terraforming-mars-draft-mini` |
+
+`board:none`은 제거가 아니라 **`supported`로 정정**했다 — "공간 없음"은 정의가 `board`를 생략하는 것이고, 스플렌더·덱 게임·마피아가 이미 그렇게 돌아간다.
+
+**결과:** 어휘 114 → 106셀. 구현 셀 수는 그대로다.

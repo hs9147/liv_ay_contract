@@ -13,15 +13,15 @@ describe("Loader capability gate", () => {
   });
 
   it("rejects a deferred board option with a readable reason", () => {
-    const def = { ...gonu, board: { type: "track", nodes: ["a"], edges: [] } } as unknown as GameDefinition;
+    const def = { ...gonu, board: { type: "free", nodes: ["a"], edges: [] } } as unknown as GameDefinition;
     const issues = checkCapabilities(def);
-    expect(issues).toEqual([{ axis: "Space / Board", value: "track", reason: "deferred" }]);
+    expect(issues).toEqual([{ axis: "Space / Board", value: "free", reason: "deferred" }]);
     expect(() => assertSupported(def)).toThrow(/not yet executable/);
   });
 
-  it("rejects a deferred move rule (capture)", () => {
-    const def = { ...gonu, moves: [{ id: "cap", rule: "capture" as never }] };
-    expect(checkCapabilities(def)).toEqual([{ axis: "Actions / Moves", value: "capture", reason: "deferred" }]);
+  it("rejects a deferred move rule (bid)", () => {
+    const def = { ...gonu, moves: [{ id: "auction", rule: "bid" as never }] };
+    expect(checkCapabilities(def)).toEqual([{ axis: "Actions / Moves", value: "bid", reason: "deferred" }]);
   });
 
   it("flags an unknown option distinctly from a deferred one", () => {

@@ -1,0 +1,159 @@
+{
+  "game": "go-mini",
+  "note": "Golden Replay. Read passStreak. B declines on command 3 and it goes to 1; A plays a stone on command 4 and it drops back to 0 — declining only counts while nobody is doing anything. The game ends on command 6, when the second decline in a row brings the streak to the player count. Nothing else ends it: there is no turn limit and the board is not full. A holds three stones to B one, so the majority objective pays A the single point that decides it.",
+  "commands": [
+    {
+      "type": "place",
+      "to": "r1c1"
+    },
+    {
+      "type": "place",
+      "to": "r0c0"
+    },
+    {
+      "type": "place",
+      "to": "r1c0"
+    },
+    {
+      "type": "pass"
+    },
+    {
+      "type": "place",
+      "to": "r0c1"
+    },
+    {
+      "type": "pass"
+    },
+    {
+      "type": "pass"
+    }
+  ],
+  "snapshots": [
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "r1c1",
+        "a2": null,
+        "a3": null,
+        "b1": null,
+        "b2": null,
+        "b3": null
+      },
+      "points": {
+        "A": 0,
+        "B": 0
+      },
+      "passStreak": 0
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "a1": "r1c1",
+        "a2": null,
+        "a3": null,
+        "b1": "r0c0",
+        "b2": null,
+        "b3": null
+      },
+      "points": {
+        "A": 0,
+        "B": 0
+      },
+      "passStreak": 0
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "r1c1",
+        "a2": "r1c0",
+        "a3": null,
+        "b1": "r0c0",
+        "b2": null,
+        "b3": null
+      },
+      "points": {
+        "A": 0,
+        "B": 0
+      },
+      "passStreak": 0
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "a1": "r1c1",
+        "a2": "r1c0",
+        "a3": null,
+        "b1": "r0c0",
+        "b2": null,
+        "b3": null
+      },
+      "points": {
+        "A": 0,
+        "B": 0
+      },
+      "passStreak": 1
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "r1c1",
+        "a2": "r1c0",
+        "a3": "r0c1",
+        "b1": "r0c0",
+        "b2": null,
+        "b3": null
+      },
+      "points": {
+        "A": 0,
+        "B": 0
+      },
+      "passStreak": 0
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "a1": "r1c1",
+        "a2": "r1c0",
+        "a3": "r0c1",
+        "b1": "r0c0",
+        "b2": null,
+        "b3": null
+      },
+      "points": {
+        "A": 0,
+        "B": 0
+      },
+      "passStreak": 1
+    },
+    {
+      "status": "ended",
+      "winner": "A",
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "r1c1",
+        "a2": "r1c0",
+        "a3": "r0c1",
+        "b1": "r0c0",
+        "b2": null,
+        "b3": null
+      },
+      "points": {
+        "A": 1,
+        "B": 0
+      },
+      "passStreak": 2
+    }
+  ]
+}

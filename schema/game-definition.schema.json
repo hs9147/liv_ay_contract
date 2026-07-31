@@ -107,7 +107,7 @@
         "properties": {
           "id": { "type": "string" },
           "rule": {
-            "enum": ["slide-adjacent-empty", "place", "step", "jump-capture", "gain", "buy", "roll", "hold", "draw", "play", "vote", "questVote", "propose", "approve", "playSequence", "trade"],
+            "enum": ["slide-adjacent-empty", "place", "step", "jump-capture", "gain", "buy", "roll", "hold", "draw", "play", "vote", "questVote", "propose", "approve", "playSequence", "trade", "pass"],
             "description": "Element axis E. Board: slide-adjacent-empty, place, step, jump-capture. Economy: gain, buy. Press-luck: roll, hold. Deck: draw, play. Social (Tier 3): vote (open plurality-target ballot). questVote (secret succeed/fail ballot; any fail present -> the round fails, contributing to a running team score; who may vote fail is governed by questFailTeams). propose (the current leader picks questTeamSize players). approve (open majority vote on the proposed team; rejection rotates leadership and grows the rejection streak). Cooperative: playSequence (play a hand card, addressed by position, onto the shared ascending stack; a wrong rank is a strike)."
           },
           "give": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "integer", "minimum": 1 }, "description": "Trade rule: what the mover hands over." },
@@ -151,7 +151,7 @@
         "required": ["primitive", "subject", "outcome"],
         "description": "Element axis J. A victory is a general primitive (or an `all` combination of primitives) evaluated for a subject player (B2). Evaluated in declaration order (determinism). checkmate = all(isThreatened, noLegalMoves).",
         "properties": {
-          "primitive": { "enum": ["noLegalMoves", "lineOfN", "elimination", "raceToGoal", "isThreatened", "threshold", "teamElimination", "teamParity", "teamThreshold", "rejectionLimit", "sequenceComplete", "strikeLimit", "roundLimit", "pileLimit", "all"] },
+          "primitive": { "enum": ["noLegalMoves", "lineOfN", "elimination", "raceToGoal", "isThreatened", "threshold", "teamElimination", "teamParity", "teamThreshold", "rejectionLimit", "sequenceComplete", "strikeLimit", "roundLimit", "pileLimit", "allPassed", "majority", "all"] },
           "subject": { "type": "string", "description": "\"active\", \"lastMoved\", or a literal player id." },
           "outcome": { "enum": ["activeLoses", "subjectWins", "draw", "mostPointsWins"], "description": "How the game resolves once the primitive holds. Trigger and resolution are orthogonal. mostPointsWins compares final points (ties -> no winner)." },
           "params": {
@@ -168,7 +168,7 @@
               "additionalProperties": false,
               "required": ["primitive"],
               "properties": {
-                "primitive": { "enum": ["noLegalMoves", "lineOfN", "elimination", "raceToGoal", "isThreatened", "threshold", "teamElimination", "teamParity", "teamThreshold", "rejectionLimit", "sequenceComplete", "strikeLimit", "roundLimit", "pileLimit"] },
+                "primitive": { "enum": ["noLegalMoves", "lineOfN", "elimination", "raceToGoal", "isThreatened", "threshold", "teamElimination", "teamParity", "teamThreshold", "rejectionLimit", "sequenceComplete", "strikeLimit", "roundLimit", "pileLimit", "allPassed", "majority"] },
                 "not": { "type": "boolean" },
                 "params": {
                   "type": "object",
@@ -302,7 +302,7 @@
         "properties": {
           "id": { "type": "string" },
           "primitive": {
-            "enum": ["noLegalMoves", "lineOfN", "elimination", "raceToGoal", "isThreatened", "threshold", "teamElimination", "teamParity", "teamThreshold", "rejectionLimit", "sequenceComplete", "strikeLimit", "roundLimit", "pileLimit", "adjacencyScoring"],
+            "enum": ["noLegalMoves", "lineOfN", "elimination", "raceToGoal", "isThreatened", "threshold", "teamElimination", "teamParity", "teamThreshold", "rejectionLimit", "sequenceComplete", "strikeLimit", "roundLimit", "pileLimit", "allPassed", "majority", "adjacencyScoring"],
             "description": "A win primitive (pays points once when it holds) or adjacencyScoring, which pays points per adjacent pair of the player's own pieces. adjacencyScoring has no truth value and is not accepted in winConditions."
           },
           "params": { "type": "object", "additionalProperties": false, "properties": { "n": { "type": "integer", "minimum": 1 } } },

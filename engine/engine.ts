@@ -150,6 +150,7 @@ export function createInitialState(def: GameDefinition): GameState {
   if (def.phases) state.phaseIndex = 0;
   if (def.actionPoints !== undefined) state.apLeft = def.actionPoints;
   if (def.turn.orderBy === "initiative") state.initiative = {};
+  if (def.moves.some((m) => m.rule === "pass")) state.passStreak = 0;
   if (def.questTeamSize !== undefined) {
     state.leaderIndex = 0;
     state.rejectionStreak = 0;
@@ -239,6 +240,8 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
         if (mv.get && !canPay(state, partner, mv.get)) continue;
         out.push({ rule: "trade", with: partner, ...(mv.give ? { give: mv.give } : {}), ...(mv.get ? { get: mv.get } : {}) });
       }
+    } else if (mv.rule === "pass") {
+      out.push({ rule: "pass" });
     } else if (mv.rule === "roll") {
       out.push({ rule: "roll" });
     } else if (mv.rule === "hold") {
@@ -485,6 +488,17 @@ function rotateHands(def: GameDefinition, state: GameState): Record<string, stri
   return hand;
 }
 
+/** True when this player has strictly more pieces on the board than anyone else. */
+function hasMajority(def: GameDefinition, state: GameState, player: string): boolean {
+  const owner = ownerMap(def);
+  const count: Record<string, number> = {};
+  for (const [pieceId, node] of Object.entries(state.pieces)) {
+    if (node != null) count[owner[pieceId]] = (count[owner[pieceId]] ?? 0) + 1;
+  }
+  const mine = count[player] ?? 0;
+  return def.players.every((p) => p === player || (count[p] ?? 0) < mine);
+}
+
 /** Most pieces standing on any one node. Board-wide, so the subject player is irrelevant. */
 function tallestPile(state: GameState): number {
   const perNode: Record<string, number> = {};
@@ -627,6 +641,8 @@ function leafHolds(
   if (primitive === "strikeLimit") return (state.strikes ?? 0) >= (params?.n ?? Infinity);
   if (primitive === "roundLimit") return (state.round ?? 0) >= (params?.n ?? def.rounds ?? Infinity);
   if (primitive === "pileLimit") return tallestPile(state) >= (params?.n ?? Infinity);
+  if (primitive === "allPassed") return (state.passStreak ?? 0) >= def.players.length;
+  if (primitive === "majority") return hasMajority(def, state, player);
   return false;
 }
 
@@ -686,6 +702,8 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
       ...(round !== undefined ? { round } : {}),
       ...(phaseIndex !== undefined ? { phaseIndex } : {}),
       ...(def.actionPoints !== undefined ? { apLeft: keepsTurn ? apLeft : def.actionPoints } : {}),
+      // Acting breaks the streak; only `pass` sets it, and it sets it in `patch`.
+      ...(state.passStreak !== undefined && patch.passStreak === undefined ? { passStreak: 0 } : {}),
     };
     // Production pays out before the round's win check, so the round it completes can end the game.
     if (roundEnded && def.production) next = { ...next, resources: produce(def, next) };
@@ -782,6 +800,12 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
       deckPos,
       ...(bought && zone ? { [zone]: bought } : {}),
     });
+  }
+
+  if (cmd.type === "pass") {
+    if (!legalMovesFor(def, state, mover).some((m) => m.rule === "pass")) throw new EngineError("ILLEGAL_MOVE");
+    // Passing is the one move that counts itself: when everyone declines in turn, play is over.
+    return advance({ passStreak: (state.passStreak ?? 0) + 1 });
   }
 
   if (cmd.type === "trade") {

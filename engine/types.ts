@@ -51,7 +51,8 @@ export type MoveRule =
   | "propose"
   | "approve"
   | "playSequence"
-  | "trade";
+  | "trade"
+  | "pass";
 /** Config for the `step` rule: move along owner-relative direction vectors. */
 export interface StepParams {
   /** [dx, dy] offsets from the piece's cell; dy is multiplied by facing when `forward`. */
@@ -153,6 +154,8 @@ export type WinPrimitive =
   | "strikeLimit"
   | "roundLimit"
   | "pileLimit"
+  | "allPassed"
+  | "majority"
   | "all";
 /** A leaf primitive within an `all` combinator, optionally negated. */
 export interface SubCondition {
@@ -346,6 +349,8 @@ export interface GameState {
   phaseIndex?: number;
   /** Actions left in the current player's turn (axis D — action points). */
   apLeft?: number;
+  /** Consecutive passes; play continues until everyone declines in turn (axis D). */
+  passStreak?: number;
   /** Seat order for the current round when it is decided in play (axis D — variable order). */
   order?: string[];
   /** Initiative values declared this round, by player (axis D — variable order). */
@@ -406,6 +411,10 @@ export interface ApproveCommand {
   voter: string;
   choice: "approve" | "reject";
 }
+/** Decline to act (axis E — pass). */
+export interface PassCommand {
+  type: "pass";
+}
 export interface PlaySequenceCommand {
   type: "playSequence";
   /** Hand position, not a card id — the actor may not be able to see the card. */
@@ -430,7 +439,8 @@ export type Command =
   | ProposeCommand
   | ApproveCommand
   | PlaySequenceCommand
-  | TradeCommand;
+  | TradeCommand
+  | PassCommand;
 
 export interface LegalMove {
   rule: MoveRule;
