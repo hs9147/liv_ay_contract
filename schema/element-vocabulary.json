@@ -115,7 +115,7 @@
         },
         {
           "id": "draft",
-          "coverage": "deferred"
+          "coverage": "supported"
         },
         {
           "id": "bid",
@@ -283,7 +283,7 @@
         },
         {
           "id": "phase",
-          "coverage": "deferred"
+          "coverage": "supported"
         },
         {
           "id": "actionPoint",

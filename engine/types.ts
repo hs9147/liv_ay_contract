@@ -76,9 +76,10 @@ export interface MoveDef {
   /**
    * Where a bought card goes. `"discard"` sends it to the buyer's own discard pile,
    * so it shuffles into their deck and comes back to hand — deck building is `buy`
-   * with a destination, not a separate verb.
+   * with a destination, not a separate verb. `"hand"` puts it straight in hand, to be
+   * played later (Terraforming Mars' research step).
    */
-  into?: "discard";
+  into?: "discard" | "hand";
   /** Restrict this rule to pieces of one kind (typed movement: fox vs hound, pawn vs rook). Absent = all of the mover's pieces. */
   kind?: string;
   /**
@@ -244,6 +245,19 @@ export interface GameDefinition {
   nodeEffects?: Record<string, EffectDef[]>;
   /** Axis E — worker placement: pieces (of `kind`, or all) return to reserve at each round boundary. */
   recall?: { kind?: string };
+  /**
+   * Axis D — turn phases. A round runs through these in order; within a phase every
+   * player takes one turn, and only the listed `moves` (by MoveDef id) are available.
+   * The round completes when the last phase wraps, so production, recall and the die
+   * re-roll still happen once per round rather than once per phase.
+   */
+  phases?: { id: string; moves: string[] }[];
+  /**
+   * Axis E — drafting. At each round boundary hands move `direction` seats along the
+   * turn order, so what a player did not take is what the next player chooses from.
+   * Drafting is not a verb: it is playing from hand plus this rotation.
+   */
+  passHands?: { direction: number };
 }
 
 export interface GameState {
@@ -294,6 +308,8 @@ export interface GameState {
   proposedTeam?: string[];
   rejectionStreak?: number;
   phase?: "propose" | "approve" | "quest";
+  /** Index into def.phases — which phase of the round is being played (axis D). */
+  phaseIndex?: number;
 }
 
 export interface MoveCommand {
@@ -385,7 +401,7 @@ export interface LegalMove {
   /** Resources this move will cost its player (moves[].cost). */
   cost?: Record<string, number>;
   /** Destination for a bought card (moves[].into). */
-  into?: "discard";
+  into?: "discard" | "hand";
   /** Present for gain moves (resource taken). */
   resource?: string;
   /** Present for buy moves (card purchased). */

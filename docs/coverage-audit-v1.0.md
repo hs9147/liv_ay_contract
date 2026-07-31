@@ -178,6 +178,13 @@ Surveyed games    : 1/9 expressible today   (Splendor — 대조군)
 | 글룸헤이븐 | `board:hex` · `flow:variableOrder` · `setup:campaign` · `setup:modular` |
 | TI4 | `economy:techTree` · `flow:phase` · `flow:variableOrder` · `move:trade` · `setup:modular` |
 
+### 2.13 테라포밍 마스 완주 — 페이즈와 드래프트 (2026-07-31)
+
+- **`flow:phase`** — 라운드를 페이즈 열로 나누고, 각 페이즈가 그때 존재하는 move를 나열한다. 경계 정의가 이 셀의 핵심이다: **한 번 감기면 페이즈가 넘어가고, 페이즈가 다 돌아야 라운드가 끝난다.** 그래야 생산·일꾼 회수·행동 주사위 재굴림이 라운드당 한 번을 유지한다(테스트로 고정). 페이즈를 "라운드의 세분"이 아니라 "라운드를 대체하는 것"으로 잡았다면 앞서 채운 세 셀이 조용히 두 배로 발동했을 것이다.
+- **`move:draft`** — `play` + `passHands` 한 줄. 드래프트의 본질은 고르는 행위가 아니라 **안 고른 것이 상대에게 간다**는 사실이고, 그것은 손패 회전이다.
+
+**결과: 테라포밍 마스 `COVERED`, 조사 대상 6/9.** 이로써 조사 대상 중 **네 셀 이상 남은 게임만 남았다** — 팬데믹 레거시·글룸헤이븐·TI4 각 4셀. 이 셋의 잔여는 성격이 다르다: `setup:campaign`(세션 간 상태 영속)·`setup:modular`(플레이 중 자라는 위상)·`flow:variableOrder`(턴 순서가 플레이 중 결정) 같은 **구조적 셀**이 절반이다.
+
 ### 2.4 갱신 이력 — 체계의 첫 적용
 
 | 시점 | 조치 | 구현 셀 | 결과 |
@@ -200,6 +207,7 @@ Surveyed games    : 1/9 expressible today   (Splendor — 대조군)
 | 2026-07-31 | **`move:build` = 범용 `moves[].cost` 구현**(픽스처 `brass-mini`) | **61/113** | **브래스(BGG 1위) `COVERED`** — 조사 대상 3/9 표현 가능. 새 동사 없이 `buy`의 비용 지불을 행동 층위로 일반화했고, 같은 필드가 `workerPlace`·`deckBuild`의 잔여분에도 적용된다. 아크 노바가 1셀로 최근접 |
 | 2026-07-31 | **`winPrimitive:adjacencyScoring` 구현**(개수형 목표 프리미티브, 픽스처 `ark-nova-map-mini`) | **62/113** | **아크 노바(BGG 3위) `COVERED`** — 조사 대상 **4/9** 표현 가능. §2.7이 이름을 바로잡으며 등재한 셀을 실제로 구현. TM 3→2 |
 | 2026-07-31 | **`move:workerPlace` + `move:deckBuild` 구현**(`nodeEffects`+`recall` / `into:"discard"`, 픽스처 `dune-imperium-mini`·`dune-imperium-deck-mini`) | **64/113** | **듄: 임페리움 `COVERED`** — 조사 대상 **5/9**. 두 셀 모두 새 동사 없이 기존 동사(`place`·`buy`)에 결여분만 얹어 채움 |
+| 2026-07-31 | **`flow:phase` + `move:draft` 구현**(`phases[]` / `passHands`, 픽스처 `terraforming-mars-research-mini`·`terraforming-mars-draft-mini`) | **66/113** | **테라포밍 마스 `COVERED`** — 조사 대상 **6/9**. 남은 세 게임(팬데믹·글룸헤이븐·TI4)은 각 4셀 |
 이 이력이 체계가 의도대로 닫혔음을 보여준다 — **감사가 셀을 지목하고, 구현이 그 셀을 채우고, 재측정이 효과를 수치로 확인했다.** 다음 증분도 같은 경로를 따른다.
 
 ---

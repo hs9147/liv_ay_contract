@@ -142,6 +142,7 @@ export function createInitialState(def: GameDefinition): GameState {
     state.round = 0;
   }
   if (def.rounds !== undefined) state.round = 0;
+  if (def.phases) state.phaseIndex = 0;
   if (def.questTeamSize !== undefined) {
     state.leaderIndex = 0;
     state.rejectionStreak = 0;
@@ -178,7 +179,10 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
   const occupied = (node: string) => nodeToPiece.has(node);
   const out: LegalMove[] = [];
 
+  const phase = def.phases?.[state.phaseIndex ?? 0];
   for (const mv of def.moves) {
+    // Turn phases: only the moves this phase allows exist right now.
+    if (phase && !phase.moves.includes(mv.id)) continue;
     // Variable player powers: a rule declared for specific players is unavailable
     // to everyone else, so asymmetric factions differ in the verbs they may use.
     if (mv.players && !mv.players.includes(player)) continue;
@@ -419,6 +423,17 @@ function produce(def: GameDefinition, state: GameState): Record<string, Record<s
   return resources;
 }
 
+/** Move every hand `direction` seats along the turn order (drafting). */
+function rotateHands(def: GameDefinition, state: GameState): Record<string, string[]> {
+  const order = def.turn.order;
+  const n = order.length;
+  const shift = ((def.passHands!.direction % n) + n) % n;
+  // Assigned in turn order, not rotated order: key order is part of a deterministic snapshot (B4).
+  const hand: Record<string, string[]> = {};
+  for (let i = 0; i < n; i++) hand[order[i]] = state.hand?.[order[(i - shift + n) % n]] ?? [];
+  return hand;
+}
+
 /** Return placed pieces of the recalled kind to reserve, freeing the spaces they held. */
 function recallPieces(def: GameDefinition, state: GameState): Record<string, string | null> {
   const kind = def.recall!.kind;
@@ -590,7 +605,11 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
     // (rather than per move) keeps it correct for any move rule, including ones
     // that pass the turn early or not at all.
     const wrapped = turnIndex === 0;
-    const round = wrapped && def.rounds !== undefined ? (state.round ?? 0) + 1 : state.round;
+    // With phases, one wrap ends a phase; the round ends only when the phases wrap too.
+    const phaseIndex =
+      wrapped && def.phases ? ((state.phaseIndex ?? 0) + 1) % def.phases.length : state.phaseIndex;
+    const roundEnded = wrapped && (!def.phases || phaseIndex === 0);
+    const round = roundEnded && def.rounds !== undefined ? (state.round ?? 0) + 1 : state.round;
     let next: GameState = {
       ...state,
       ...patch,
@@ -598,13 +617,16 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
       winner: null,
       turnIndex,
       ...(round !== undefined ? { round } : {}),
+      ...(phaseIndex !== undefined ? { phaseIndex } : {}),
     };
     // Production pays out before the round's win check, so the round it completes can end the game.
-    if (wrapped && def.production) next = { ...next, resources: produce(def, next) };
+    if (roundEnded && def.production) next = { ...next, resources: produce(def, next) };
     // Workers come home: the spaces they held are free again next round.
-    if (wrapped && def.recall) next = { ...next, pieces: recallPieces(def, next) };
+    if (roundEnded && def.recall) next = { ...next, pieces: recallPieces(def, next) };
+    // Drafting: hands move on, so the cards you passed over are someone else's choice.
+    if (roundEnded && def.passHands) next = { ...next, hand: rotateHands(def, next) };
     // A fresh pool is rolled each round: last round's unspent dice do not carry over.
-    if (wrapped && def.actionDice) {
+    if (roundEnded && def.actionDice) {
       const [pool, rngAfter] = rollDicePool(def, next.rng ?? 0);
       next = { ...next, dicePool: pool, rng: rngAfter };
     }
@@ -675,9 +697,18 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
     }
     // Deck building: the card goes into the buyer's own discard, so their next reshuffle
     // deals it back to them. Nothing else about buying changes.
-    const discard = chosen.into === "discard" ? cloneZones(state.discard) : undefined;
-    discard?.[mover].push(cmd.card);
-    return advance({ supply, resources, points, bonuses, market, deckPos, ...(discard ? { discard } : {}) });
+    const zone = chosen.into === "discard" ? "discard" : chosen.into === "hand" ? "hand" : undefined;
+    const bought = zone ? cloneZones(state[zone]) : undefined;
+    bought?.[mover].push(cmd.card);
+    return advance({
+      supply,
+      resources,
+      points,
+      bonuses,
+      market,
+      deckPos,
+      ...(bought && zone ? { [zone]: bought } : {}),
+    });
   }
 
   if (cmd.type === "roll") {

@@ -1,0 +1,144 @@
+{
+  "game": "terraforming-mars-draft-mini",
+  "note": "Golden Replay. Watch the hands across the round boundary between snapshots 0 and 1. A keeps the solar plant worth 3 and leaves the toolshed; B keeps the asteroid worth 2 and leaves the microbes. The rotation then hands each player exactly what the other declined — A holds microbes, B holds toolshed — and the second round is spent on those leftovers. A wins 4 to 3 on the strength of the first pick. The only rule involved is play-from-hand; passHands supplies the draft.",
+  "commands": [
+    {
+      "type": "play",
+      "card": "solarPlant"
+    },
+    {
+      "type": "play",
+      "card": "asteroid"
+    },
+    {
+      "type": "play",
+      "card": "microbes"
+    },
+    {
+      "type": "play",
+      "card": "toolshed"
+    }
+  ],
+  "snapshots": [
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {},
+      "points": {
+        "A": 3,
+        "B": 0
+      },
+      "deckZone": {
+        "A": [],
+        "B": []
+      },
+      "hand": {
+        "A": [
+          "toolshed"
+        ],
+        "B": [
+          "asteroid",
+          "microbes"
+        ]
+      },
+      "discard": {
+        "A": [
+          "solarPlant"
+        ],
+        "B": []
+      },
+      "round": 0
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {},
+      "points": {
+        "A": 3,
+        "B": 2
+      },
+      "deckZone": {
+        "A": [],
+        "B": []
+      },
+      "hand": {
+        "A": [
+          "microbes"
+        ],
+        "B": [
+          "toolshed"
+        ]
+      },
+      "discard": {
+        "A": [
+          "solarPlant"
+        ],
+        "B": [
+          "asteroid"
+        ]
+      },
+      "round": 1
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {},
+      "points": {
+        "A": 4,
+        "B": 2
+      },
+      "deckZone": {
+        "A": [],
+        "B": []
+      },
+      "hand": {
+        "A": [],
+        "B": [
+          "toolshed"
+        ]
+      },
+      "discard": {
+        "A": [
+          "solarPlant",
+          "microbes"
+        ],
+        "B": [
+          "asteroid"
+        ]
+      },
+      "round": 1
+    },
+    {
+      "status": "ended",
+      "winner": "A",
+      "turnIndex": 0,
+      "pieces": {},
+      "points": {
+        "A": 4,
+        "B": 3
+      },
+      "deckZone": {
+        "A": [],
+        "B": []
+      },
+      "hand": {
+        "A": [],
+        "B": []
+      },
+      "discard": {
+        "A": [
+          "solarPlant",
+          "microbes"
+        ],
+        "B": [
+          "asteroid",
+          "toolshed"
+        ]
+      },
+      "round": 2
+    }
+  ]
+}

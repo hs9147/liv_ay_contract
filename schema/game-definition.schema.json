@@ -104,7 +104,7 @@
             "additionalProperties": { "type": "integer", "minimum": 1 },
             "description": "Element axis I. Resources the mover pays to take this action; the rule is unavailable while they cannot pay, and the cost returns to supply. The exchange `buy` makes for a market card, generalised to any action. Charged on place, piece moves and play."
           },
-          "into": { "enum": ["discard"], "description": "Element axis E (deck building). Send a bought card to the buyer's own discard pile, so it shuffles into their deck and returns to hand. Deck building is `buy` with a destination." },
+          "into": { "enum": ["discard", "hand"], "description": "Element axis E. Where a bought card goes: `discard` shuffles it into the buyer's deck and back to hand (deck building); `hand` puts it straight in hand to be played later (a research step). Deck building is `buy` with a destination." },
           "players": { "type": "array", "items": { "type": "string" }, "description": "Element axis K. Restrict this rule to specific players (variable player powers / asymmetric factions). Omit to make it available to whoever is acting." },
           "params": {
             "type": "object",
@@ -333,6 +333,27 @@
         }
       },
       "description": "Element axis E (worker placement). What a board node gives the player who places on it. Placing already blocks the node for everyone else; `recall` frees it again."
+    },
+    "phases": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "moves"],
+        "properties": {
+          "id": { "type": "string" },
+          "moves": { "type": "array", "minItems": 1, "items": { "type": "string" }, "description": "MoveDef ids available during this phase." }
+        }
+      },
+      "description": "Element axis D. A round runs through these phases in order; within a phase every player takes one turn and only the listed moves exist. The round completes when the last phase wraps, so production, recall and the action-die re-roll stay once-per-round."
+    },
+    "passHands": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["direction"],
+      "properties": { "direction": { "type": "integer", "description": "Seats to move each hand along the turn order at every round boundary." } },
+      "description": "Element axis E (drafting). Hands rotate at the round boundary, so what a player did not take is what the next player chooses from. Drafting is playing from hand plus this rotation."
     },
     "recall": {
       "type": "object",
