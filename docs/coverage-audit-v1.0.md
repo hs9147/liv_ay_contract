@@ -118,6 +118,21 @@ Surveyed games    : 1/9 expressible today   (Splendor — 대조군)
 
 **다음 셀은 `move:cardDriven`이며, 이것은 앞선 셀들과 성격이 다르다.** 카드가 *효과를 실행*한다는 것은 곧 **효과 DSL**을 정의한다는 뜻이고, 효과를 게임별 코드로 넣는 순간 위장된 `ChessManager`(B2 위반)가 된다. 즉 이 셀은 "한 셀 더 채우기"가 아니라 **축 F(Trigger→Condition→Action)의 본체를 여는 작업**이며, 축 L(특수 규칙)이 기다리고 있는 것도 정확히 같은 기계다. 착수 전에 효과 어휘의 범위를 먼저 정해야 한다.
 
+### 2.9 단독 1순위 소진 — 카드 효과 (2026-07-31)
+
+§2.8이 지목한 단독 1순위 `move:cardDriven`을 구현했다(픽스처 `ark-nova-mini`). **효과를 데이터로 싣고 엔진은 `op`로만 분기한다**(`cards[].effects`), 카드 id는 엔진 코드에 등장하지 않는다(B2).
+
+**범위를 분명히 해 둔다 — 이 셀은 어휘가 아니라 메커니즘을 주장한다.** 현재 `op`는 2종(`gain`·`score`)이다. 실제 Brass·테라포밍 마스의 카드는 이보다 훨씬 많은 일을 하지만, 늘어나야 하는 것은 **`op` 어휘**지 엔진의 게임 지식이 아니다. 새 상태를 건드리는 효과(기물 배치·보드 변형)는 그 상태를 소유한 별개 셀의 문제다. 이 구분을 잃으면 효과 DSL이 곧 위장된 게임별 코드가 된다.
+
+**측정 결과: 3게임 차단 셀 전멸(최대 2게임), Brass·아크 노바가 각 1셀만 남김.** 감사는 다시 동률 구간(2게임 차단 5개)이지만, 이번에는 **G-CELL ①이 두 게임에 대해 성립**한다:
+
+| 게임 | 잔여 | 그 셀의 실체 |
+|---|---|---|
+| Brass: Birmingham | `move:build` | §6.4 재개념화 — `build`라는 동사가 아니라 **범용 `moves[].cost`**(현재 `buy`에만 있는 비용 지불을 임의 행동으로 일반화) |
+| Ark Nova | `winPrimitive:adjacencyScoring` | 놓인 것이 **무엇에 인접했는지**로 점수를 매기는 프리미티브 |
+
+둘 다 한 셀이므로 다음 증분의 선택지는 데이터가 아니라 **어느 것이 더 범용인가**로 판단한다. `moves[].cost`가 더 범용이다 — `build`뿐 아니라 `place`·`play`·`step` 어디에도 붙고, `move:workerPlace`·`move:deckBuild`의 잔여분과도 겹친다.
+
 ### 2.4 갱신 이력 — 체계의 첫 적용
 
 | 시점 | 조치 | 구현 셀 | 결과 |
@@ -135,6 +150,7 @@ Surveyed games    : 1/9 expressible today   (Splendor — 대조군)
 | 2026-07-31 | **`randomness:actionDice` 구현**(`actionDice` + `moves[].requiresDie`, 픽스처 `war-of-the-ring-mini`) | **58/118** | **반지전쟁 `COVERED` — 조사 대상 랭킹 게임 중 최초.** 표현 가능 게임 1/9(대조군만)→2/9. 재개 조건 **G-CELL ①**(특정 게임을 목표로 삼아 잔여 셀이 요구사항이 된 경우)에 따른 증분 |
 | 2026-07-31 | **잔여 차단 셀 전수 재심사**(§3.2 2단계 소급 적용) — 5셀 중복 판정·제거, 1셀 신설(`winPrimitive:adjacencyScoring`). **코드 변경 없음** | 58/**113** | `board:network`·`economy:incomeTrack`·`economy:influenceTrack`·`pieceKind:tile`+`move:tilePlace`·`winPrimitive:cooperative` 제거([매트릭스 §6.4](./boardgame-element-matrix-v1.0.md)). Brass 6→3, 아크노바 3→2, 두네 3→2, 팬데믹 5→4, 글룸헤이븐 5→4, TM 6→5 |
 | 2026-07-31 | **`economy:production` 구현**(`production: [{resource, from}]`, 픽스처 `terraforming-mars-mini`) | **59/113** | 3게임 차단 동률이 깨지고 **`move:cardDriven`이 단독 1순위(3게임)** 로 부상 — 보류 이후 처음으로 감사가 다시 단일 1순위를 지목한다(보류의 전제였던 "데이터가 1순위를 못 정한다"가 해소). Brass 3→2, TI4 6→5, TM 5→4 |
+| 2026-07-31 | **`move:cardDriven` 구현**(`cards[].effects` — `op`로 분기, 픽스처 `ark-nova-mini`) | **60/113** | **3게임 차단 셀 전멸**(최대 2게임). Brass 2→1(`move:build`만), **아크 노바 2→1**(`adjacencyScoring`만), TM 4→3. 다음은 §2.9 |
 
 이 이력이 체계가 의도대로 닫혔음을 보여준다 — **감사가 셀을 지목하고, 구현이 그 셀을 채우고, 재측정이 효과를 수치로 확인했다.** 다음 증분도 같은 경로를 따른다.
 

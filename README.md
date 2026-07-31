@@ -22,7 +22,7 @@ migrations/  # Definition migrations across major versions   — added when a v2
 ## Filled matrix cells
 
 Each cell is executable, and each is justified by a real reference game reduced to
-the smallest form that exercises it (20 fixtures, all Golden-Replay verified):
+the smallest form that exercises it (21 fixtures, all Golden-Replay verified):
 
 | Axis | Cell | Reference game (fixture) |
 |------|------|--------------------------|
@@ -30,12 +30,12 @@ the smallest form that exercises it (20 fixtures, all Golden-Replay verified):
 | B Pieces | per-kind movement (typed pieces); card zones (deck/hand/discard) | 여우와 사냥개 / 덱 게임 |
 | C Setup | fixed placement; **deal** (`initialHandSize`) | 대부분 / 하나비(미니) |
 | D Flow | sequential (+turn continuation), simultaneous (+multi-round, leader rotation), **fixed-length rounds** (`def.rounds`) | 피그 / 아발론(리더) / **스시고(미니)** |
-| E Actions | …`vote` (open), `questVote` (secret), `propose`, `approve`, **`playSequence`** (by hand position) | …아발론(리더) / **하나비(미니)** |
+| E Actions | …`vote` (open), `questVote` (secret), `propose`, `approve`, `playSequence` (by hand position), **card effects** (`cards[].effects`, dispatched by `op`) | …아발론(리더) / 하나비(미니) / **아크 노바(미니)** |
 | F Rules | `all` combinator (AND/NOT), royal check, `isThreatened` | 미니 체크메이트 |
 | G Information | perfect info; hidden hand; hidden roles; secret ballot; **inverted hand** (`handVisibility:"others"` — you see every hand but your own) | 덱 게임 / 마피아 / 아발론 / **하나비(미니)** |
 | H Randomness | seeded PRNG (dice + deck shuffle + reshuffle), press-your-luck turn continuation, **action dice** (the rolled faces gate which moves exist) | 피그 / 스플렌더(셔플) / **반지전쟁(미니)** |
 | I Economy | resources, card market (deck refill), engine-building bonuses; **production** (`from` pays `resource` every round, created rather than drawn) | 스플렌더(미니) / **테라포밍 마스(미니)** |
-| J Victory | 14 trigger primitives x 4 resolutions (…`roundLimit`; `mostPointsWins`), plus **end-game `objectives[]`** that pay points before the final comparison | 19 games |
+| J Victory | 14 trigger primitives x 4 resolutions (…`roundLimit`; `mostPointsWins`), plus **end-game `objectives[]`** that pay points before the final comparison | 21 games |
 | K Interaction | competitive; one-vs-many (hidden traitor); cooperative (shared outcome); **variable player powers** (`moves[].players`) | 마피아 / 하나비 / **스코틀랜드 야드(미니)** |
 
 - **Deterministic reference engine** (`engine/`): move rules dispatch per axis-E option; victory per axis-J primitive or an `all(...)` combination. With a declared `royal`, moves that leave the king in check are filtered out (`pseudoMovesFor` vs `legalMovesFor`). Same command sequence ⇒ same state (B4).
@@ -49,18 +49,18 @@ the smallest form that exercises it (20 fixtures, all Golden-Replay verified):
 
 ### Next cells
 
-Tier 1–3 ability cells are covered (59 of 113 classified cells). Which cell to fill next
+Tier 1–3 ability cells are covered (60 of 113 classified cells). Which cell to fill next
 is **derived, not asserted**: [`docs/game-survey.json`](./docs/game-survey.json) decomposes
 top-ranked published games into matrix cells, and `npm run coverage` reports which
 unimplemented cell blocks the most of them. The first audit named `flow:round`
 (6 of 8 surveyed ranked games); that cell is now implemented together with
 end-of-game scoring (`roundLimit` trigger x `mostPointsWins` resolution), which
 removed it from the blocker list and shrank every surveyed game's gap. `variablePlayerPowers` and
-`objectivePoints` followed. No single cell now blocks more than 3 surveyed games,
-so the ranking no longer names one clear next step — **cell expansion is
-deferred at this point by decision**, and the system now measures rather than
-directs. Resume conditions and the deferred/axis-L split are in the matrix doc
-§6.1. Two deferred cells were resolved rather than built: `area` is not a distinct
+`objectivePoints` followed. At that point no cell blocked more than 3 games and
+the ranking named no clear next step, so **cell expansion was deferred by
+decision** and the system was left measuring rather than directing. Resume
+conditions and the deferred/axis-L split are in the matrix doc §6.1; everything
+below happened under them. Two deferred cells were resolved rather than built: `area` is not a distinct
 topology, since a region-adjacency map is structurally a graph, so area maps are
 expressed with `nodeGraph` (§6.2); and `setup:asymmetric` is not one ability but
 three existing cells taking different values per player — piece owner/kind,
@@ -82,13 +82,14 @@ the largest being card effects. The cause was importing marketing vocabulary
 ("network building", "tile placement", "co-op game") as element names.
 
 That sweep left the deferral's premise — a four-way tie for top blocker, so the
-data named nothing — down to a two-way one, and filling `economy:production`
-(output at every round boundary, hooked to the same wrap that re-rolls action
-dice) resolved it. **`move:cardDriven` now stands alone at 3 games**, so the
-audit can direct again. It is a different kind of cell: cards executing effects
-means defining an effect vocabulary, and effects written as per-game code are a
-disguised `ChessManager` (B2) — the same machinery axis L is waiting on. Its
-scope needs settling before it is started.
+data named nothing — down to a two-way one, and both have since been filled:
+`economy:production` (output at every round boundary, hooked to the same wrap
+that re-rolls action dice) and `move:cardDriven` (`cards[].effects`, dispatched
+by `op`, so no card id appears in engine code). **No cell now blocks more than
+two surveyed games, and Brass and Ark Nova are one cell each from
+expressible.** The card cell claims a mechanism, not a vocabulary: two ops today,
+and what grows is the op list, never the engine's knowledge of a game — effects
+that touch new state belong to the cell that owns that state.
 See
 [docs/coverage-audit-v1.0.md](./docs/coverage-audit-v1.0.md) for the findings, the
 procedure, and its data-provenance limits. Also remaining: turn phases and card effects,

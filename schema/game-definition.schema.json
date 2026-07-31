@@ -185,10 +185,25 @@
           "cost": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 0 } },
           "points": { "type": "integer", "minimum": 0 },
           "bonus": { "type": "string" },
-          "value": { "type": "integer", "minimum": 1, "description": "Rank within a sequence stack (playSequence)." }
+          "value": { "type": "integer", "minimum": 1, "description": "Rank within a sequence stack (playSequence)." },
+          "effects": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["op"],
+              "properties": {
+                "op": { "enum": ["gain", "score"] },
+                "resource": { "type": "string", "description": "Required by op `gain`." },
+                "amount": { "type": "integer", "minimum": 1 }
+              }
+            },
+            "description": "Element axis E (card-driven). Applied to the player who plays this card. The engine dispatches on `op` and never reads a card id, so what a card does is data (B2)."
+          }
         }
       },
-      "description": "Cards by id: points, optional cost (market cards) + permanent bonus (discount)."
+      "description": "Cards by id: points, optional cost (market cards) + permanent bonus (discount) + effects when played."
     },
     "market": {
       "type": "object",

@@ -139,7 +139,7 @@
         },
         {
           "id": "cardDriven",
-          "coverage": "deferred"
+          "coverage": "supported"
         },
         {
           "id": "roll",

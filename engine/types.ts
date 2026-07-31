@@ -78,6 +78,14 @@ export interface MoveDef {
 }
 
 // Axis B/I — Tier 2 economy: purchasable cards and a shared market over a deck.
+/**
+ * What a card does when it is played (axis E — card-driven). Effects are data, so the
+ * engine dispatches on `op` and never knows a card by name (B2).
+ */
+export type EffectDef =
+  | { op: "gain"; resource: string; amount: number }
+  | { op: "score"; amount: number };
+
 export interface CardDef {
   /** Purchase cost (market cards). Omit for deck cards played from hand. */
   cost?: Record<string, number>;
@@ -86,6 +94,8 @@ export interface CardDef {
   bonus?: string;
   /** Rank within a sequence stack (playSequence). A card is correct when value === stackTop + 1. */
   value?: number;
+  /** Applied to the player who plays this card from hand. */
+  effects?: EffectDef[];
 }
 export interface MarketDef {
   /** Face-up cards; the first `size` of `deck` start face-up, the rest form the draw pile. */

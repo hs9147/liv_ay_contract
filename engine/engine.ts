@@ -6,7 +6,7 @@
 // (axis E) generate/apply commands; win primitives (axis J) are evaluated as
 // combinations over general primitives (axis F). Games are pure data.
 
-import type { Command, GameDefinition, GameState, LegalMove, WinConditionDef } from "./types";
+import type { Command, EffectDef, GameDefinition, GameState, LegalMove, WinConditionDef } from "./types";
 import { buildBoard, facing, ownerMap } from "./board";
 import {
   elimination,
@@ -358,6 +358,20 @@ function spendDie(state: GameState, die?: string): Partial<GameState> {
 }
 
 /**
+ * Apply a played card's effects to one player. The engine dispatches on `op` and never
+ * reads a card id, so what a card does lives entirely in the definition (B2).
+ */
+function applyEffects(state: GameState, player: string, effects: EffectDef[]): Partial<GameState> {
+  const resources = cloneCounts(state.resources);
+  const points = { ...state.points };
+  for (const e of effects) {
+    if (e.op === "gain") resources[player][e.resource] = (resources[player][e.resource] ?? 0) + e.amount;
+    else points[player] = (points[player] ?? 0) + e.amount;
+  }
+  return { resources, points };
+}
+
+/**
  * Round-boundary output: every player gains each entry's `resource` equal to what they
  * hold of `from`. Production is not drawn from `supply` — a production track pays out of
  * the general stock, which is why holding it is worth more than taking the resource once.
@@ -648,9 +662,11 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
     const discard = cloneZones(state.discard);
     hand[mover].splice(hand[mover].indexOf(cmd.card), 1);
     discard[mover].push(cmd.card);
+    const card = def.cards?.[cmd.card];
     const points = { ...state.points };
-    points[mover] = (points[mover] ?? 0) + (def.cards?.[cmd.card]?.points ?? 0);
-    return advance({ hand, discard, points });
+    points[mover] = (points[mover] ?? 0) + (card?.points ?? 0);
+    const effects = card?.effects ? applyEffects({ ...state, points }, mover, card.effects) : {};
+    return advance({ hand, discard, points, ...effects });
   }
 
   if (cmd.type === "vote") {
