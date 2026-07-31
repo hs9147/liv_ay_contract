@@ -93,7 +93,8 @@
           "id": { "type": "string" },
           "owner": { "type": "string" },
           "node": { "type": "string", "description": "Starting board node. Omit to start in reserve (off-board), placeable via a place action." },
-          "kind": { "type": "string" }
+          "kind": { "type": "string" },
+          "hidden": { "type": "boolean", "description": "Element axis G. Where this piece stands is visible only to its owner (view() masks it from everyone else)." }
         }
       }
     },
@@ -151,7 +152,7 @@
         "required": ["primitive", "subject", "outcome"],
         "description": "Element axis J. A victory is a general primitive (or an `all` combination of primitives) evaluated for a subject player (B2). Evaluated in declaration order (determinism). checkmate = all(isThreatened, noLegalMoves).",
         "properties": {
-          "primitive": { "enum": ["noLegalMoves", "lineOfN", "elimination", "raceToGoal", "isThreatened", "threshold", "teamElimination", "teamParity", "teamThreshold", "rejectionLimit", "sequenceComplete", "strikeLimit", "roundLimit", "pileLimit", "allPassed", "majority", "all"] },
+          "primitive": { "enum": ["noLegalMoves", "lineOfN", "elimination", "raceToGoal", "isThreatened", "threshold", "teamElimination", "teamParity", "teamThreshold", "rejectionLimit", "sequenceComplete", "strikeLimit", "roundLimit", "pileLimit", "allPassed", "setCollection", "majority", "all"] },
           "subject": { "type": "string", "description": "\"active\", \"lastMoved\", or a literal player id." },
           "outcome": { "enum": ["activeLoses", "subjectWins", "draw", "mostPointsWins"], "description": "How the game resolves once the primitive holds. Trigger and resolution are orthogonal. mostPointsWins compares final points (ties -> no winner)." },
           "params": {
@@ -168,7 +169,7 @@
               "additionalProperties": false,
               "required": ["primitive"],
               "properties": {
-                "primitive": { "enum": ["noLegalMoves", "lineOfN", "elimination", "raceToGoal", "isThreatened", "threshold", "teamElimination", "teamParity", "teamThreshold", "rejectionLimit", "sequenceComplete", "strikeLimit", "roundLimit", "pileLimit", "allPassed", "majority"] },
+                "primitive": { "enum": ["noLegalMoves", "lineOfN", "elimination", "raceToGoal", "isThreatened", "threshold", "teamElimination", "teamParity", "teamThreshold", "rejectionLimit", "sequenceComplete", "strikeLimit", "roundLimit", "pileLimit", "allPassed", "setCollection", "majority"] },
                 "not": { "type": "boolean" },
                 "params": {
                   "type": "object",
@@ -302,7 +303,7 @@
         "properties": {
           "id": { "type": "string" },
           "primitive": {
-            "enum": ["noLegalMoves", "lineOfN", "elimination", "raceToGoal", "isThreatened", "threshold", "teamElimination", "teamParity", "teamThreshold", "rejectionLimit", "sequenceComplete", "strikeLimit", "roundLimit", "pileLimit", "allPassed", "majority", "adjacencyScoring"],
+            "enum": ["noLegalMoves", "lineOfN", "elimination", "raceToGoal", "isThreatened", "threshold", "teamElimination", "teamParity", "teamThreshold", "rejectionLimit", "sequenceComplete", "strikeLimit", "roundLimit", "pileLimit", "allPassed", "setCollection", "majority", "adjacencyScoring"],
             "description": "A win primitive (pays points once when it holds) or adjacencyScoring, which pays points per adjacent pair of the player's own pieces. adjacencyScoring has no truth value and is not accepted in winConditions."
           },
           "params": { "type": "object", "additionalProperties": false, "properties": { "n": { "type": "integer", "minimum": 1 } } },
@@ -358,6 +359,16 @@
       "type": "integer",
       "minimum": 1,
       "description": "Element axis D. How many actions a player takes before the turn passes (action-point allowance)."
+    },
+    "randomSetup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pieces", "nodes"],
+      "properties": {
+        "pieces": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "nodes": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+      },
+      "description": "Element axis H. The listed nodes are shuffled with the seeded PRNG and dealt to the listed pieces: where the game starts is drawn rather than written, and the same seed always deals the same board (B4)."
     },
     "modules": {
       "type": "object",

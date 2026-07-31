@@ -1,0 +1,88 @@
+{
+  "game": "scotland-yard-hidden-mini",
+  "note": "Golden Replay. These snapshots are the engine's state, not what the detective sees: Mr. X opens on r0c4, which the definition never says — the seeded deal put him there, and a different seed would put him elsewhere. Through view(\"D\") his node reads null the whole way. The last command is the point of both cells at once: the detective steps onto r0c3 and the capture resolves on the real position, because hiding a piece hides it from players and not from the rules.",
+  "commands": [
+    {
+      "type": "move",
+      "piece": "det",
+      "to": "r0c1"
+    },
+    {
+      "type": "move",
+      "piece": "mrx",
+      "to": "r0c5"
+    },
+    {
+      "type": "move",
+      "piece": "det",
+      "to": "r0c2"
+    },
+    {
+      "type": "move",
+      "piece": "mrx",
+      "to": "r0c3"
+    },
+    {
+      "type": "move",
+      "piece": "det",
+      "to": "r0c3"
+    }
+  ],
+  "snapshots": [
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "det": "r0c1",
+        "mrx": "r0c4"
+      },
+      "round": 0,
+      "rng": 3150634408
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "det": "r0c1",
+        "mrx": "r0c5"
+      },
+      "round": 1,
+      "rng": 3150634408
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "det": "r0c2",
+        "mrx": "r0c5"
+      },
+      "round": 1,
+      "rng": 3150634408
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "det": "r0c2",
+        "mrx": "r0c3"
+      },
+      "round": 2,
+      "rng": 3150634408
+    },
+    {
+      "status": "ended",
+      "winner": "D",
+      "turnIndex": 1,
+      "pieces": {
+        "det": "r0c3",
+        "mrx": null
+      },
+      "round": 2,
+      "rng": 3150634408
+    }
+  ]
+}

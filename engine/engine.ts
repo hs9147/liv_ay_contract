@@ -165,6 +165,14 @@ export function createInitialState(def: GameDefinition): GameState {
     state.dicePool = pool;
     state.rng = rngAfter;
   }
+  if (def.randomSetup) {
+    // Where the game starts is drawn, not written: the same seed always deals the same board.
+    const [shuffled, rngAfter] = seededShuffle(def.randomSetup.nodes, state.rng ?? def.rngSeed ?? 0);
+    def.randomSetup.pieces.forEach((id, i) => {
+      if (shuffled[i] !== undefined) state.pieces[id] = shuffled[i];
+    });
+    state.rng = rngAfter;
+  }
   // Campaign: what the previous session left behind overrides this setup (axis C).
   return def.initialState ? { ...state, ...def.initialState } : state;
 }
@@ -488,6 +496,16 @@ function rotateHands(def: GameDefinition, state: GameState): Record<string, stri
   return hand;
 }
 
+/**
+ * How many complete groups of `n` identical cards the player has collected — counted over
+ * the played pile only, since a set is what you laid down, not what you were still holding.
+ */
+function completeSets(state: GameState, player: string, n: number): number {
+  const counts: Record<string, number> = {};
+  for (const card of state.discard?.[player] ?? []) counts[card] = (counts[card] ?? 0) + 1;
+  return Object.values(counts).reduce((sets, held) => sets + Math.floor(held / n), 0);
+}
+
 /** True when this player has strictly more pieces on the board than anyone else. */
 function hasMajority(def: GameDefinition, state: GameState, player: string): boolean {
   const owner = ownerMap(def);
@@ -528,7 +546,9 @@ function scoreObjectives(def: GameDefinition, state: GameState): GameState {
   for (const player of def.players) {
     for (const obj of def.objectives) {
       // Counting objectives pay per occurrence; every other primitive pays once when it holds.
-      if (obj.primitive === "adjacencyScoring") {
+      if (obj.primitive === "setCollection") {
+        points[player] = (points[player] ?? 0) + obj.points * completeSets(state, player, obj.params?.n ?? Infinity);
+      } else if (obj.primitive === "adjacencyScoring") {
         points[player] = (points[player] ?? 0) + obj.points * adjacentPairs(def, state, player);
       } else if (leafHolds(def, state, obj.primitive, player, obj.params)) {
         points[player] = (points[player] ?? 0) + obj.points;
@@ -587,7 +607,7 @@ function cloneZones(src?: Record<string, string[]>): Record<string, string[]> {
  * Deterministic engine state is complete; visibility is a per-viewer projection.
  */
 export function view(def: GameDefinition, state: GameState, viewer: string): GameState {
-  if (!state.hand && !state.deckZone && !state.roles) return state;
+  if (!state.hand && !state.deckZone && !state.roles && !(def.pieces ?? []).some((p) => p.hidden)) return state;
   const hide = (cards: string[]) => cards.map(() => "hidden");
   // "own": you see only your own hand (ordinary card games).
   // "others": you see every hand except your own (Hanabi) — the exact inverse.
@@ -611,8 +631,14 @@ export function view(def: GameDefinition, state: GameState, viewer: string): Gam
     secretBallot && state.votes
       ? Object.fromEntries(Object.entries(state.votes).map(([p, c]) => [p, p === viewer ? c : "hidden"]))
       : undefined;
+  // Hidden pieces: where they stand is the owner's information, not the table's.
+  const hiddenIds = (def.pieces ?? []).filter((p) => p.hidden && p.owner !== viewer).map((p) => p.id);
+  const pieces = hiddenIds.length
+    ? Object.fromEntries(Object.entries(state.pieces).map(([id, n]) => [id, hiddenIds.includes(id) ? null : n]))
+    : undefined;
   return {
     ...state,
+    ...(pieces ? { pieces } : {}),
     ...(hand ? { hand } : {}),
     ...(deckZone ? { deckZone } : {}),
     ...(roles ? { roles } : {}),

@@ -236,6 +236,7 @@ Surveyed games    : 1/9 expressible today   (Splendor — 대조군)
 | 2026-07-31 | **팬데믹 4셀 구현**(`actionPoints` / `stack`+`pileLimit` / `deckInsert` / `initialState`, 픽스처 `pandemic-mini`·`pandemic-campaign-mini`) | **71/114** | **팬데믹 레거시 `COVERED`** — 조사 대상 **7/9**. 축 L 후보였던 `deckWithInsert`가 효과 `op` 하나로 해결됨. 글룸헤이븐 4→3, TI4는 그대로 4 |
 | 2026-07-31 | **글룸헤이븐 3셀 구현**(hex 축좌표 / `turn.orderBy` / `modules`+`addModule`, 픽스처 `gloomhaven-mini`·`gloomhaven-scenario-mini`) | **74/114** | **글룸헤이븐 `COVERED`** — 조사 대상 **8/9**. TI4만 2셀(`techTree`·`trade`) 남음 |
 | 2026-07-31 | **TI4 2셀 구현**(`cards[].requires` / `trade` 규칙, 픽스처 `twilight-imperium-mini`) | **76/114** | **TI4 `COVERED` — 조사 대상 9/9 전부 표현 가능.** 감사가 지목한 차단 셀 전량 소진 |
+| 2026-07-31 | **롱테일 심사 + 잔여 채움**(`pass`/`priorityPass`/`majority`/`setCollection`/`randomSetup`/`faceDownState`, 픽스처 `go-mini`·`scotland-yard-hidden-mini`·`sushi-go-sets-mini`) | **84/107** | 조사 밖 셀에도 §3.2 2단계 적용(7셀 중복 제거, `board:none` 정정). 남은 23셀은 전부 사유 기록([매트릭스 §6.6](./boardgame-element-matrix-v1.0.md)) — 축 L 16 + 롱테일 7 |
 이 이력이 체계가 의도대로 닫혔음을 보여준다 — **감사가 셀을 지목하고, 구현이 그 셀을 채우고, 재측정이 효과를 수치로 확인했다.** 다음 증분도 같은 경로를 따른다.
 
 ---

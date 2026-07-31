@@ -32,6 +32,8 @@ export interface PieceDef {
   owner: string;
   node?: string;
   kind?: string;
+  /** Where this piece stands is visible only to its owner (a hidden runner's position). */
+  hidden?: boolean;
 }
 
 // Axis E — Actions / Moves. One entry per active move rule.
@@ -155,6 +157,7 @@ export type WinPrimitive =
   | "roundLimit"
   | "pileLimit"
   | "allPassed"
+  | "setCollection"
   | "majority"
   | "all";
 /** A leaf primitive within an `all` combinator, optionally negated. */
@@ -287,6 +290,11 @@ export interface GameDefinition {
   passHands?: { direction: number };
   /** Axis D — action points: how many actions a player takes before the turn passes. */
   actionPoints?: number;
+  /**
+   * Axis H — random setup: the listed `nodes` are shuffled with the seeded PRNG and dealt
+   * to the listed `pieces`, so where a game starts is drawn rather than written.
+   */
+  randomSetup?: { pieces: string[]; nodes: string[] };
   /** Axis C — modular boards: named node/edge groups a module effect can add during play. */
   modules?: Record<string, { nodes: string[]; edges: [string, string][] }>;
   /**

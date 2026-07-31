@@ -202,7 +202,7 @@
         },
         {
           "id": "setCollection",
-          "coverage": "deferred"
+          "coverage": "supported"
         },
         {
           "id": "majority",
@@ -302,7 +302,7 @@
         },
         {
           "id": "faceDownState",
-          "coverage": "deferred"
+          "coverage": "supported"
         },
         {
           "id": "simultaneousReveal",
@@ -336,7 +336,7 @@
         },
         {
           "id": "randomSetup",
-          "coverage": "deferred"
+          "coverage": "supported"
         },
         {
           "id": "actionDice",

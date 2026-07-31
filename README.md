@@ -22,7 +22,7 @@ migrations/  # Definition migrations across major versions   — added when a v2
 ## Filled matrix cells
 
 Each cell is executable, and each is justified by a real reference game reduced to
-the smallest form that exercises it (32 fixtures, all Golden-Replay verified):
+the smallest form that exercises it (35 fixtures, all Golden-Replay verified):
 
 | Axis | Cell | Reference game (fixture) |
 |------|------|--------------------------|
@@ -49,7 +49,7 @@ the smallest form that exercises it (32 fixtures, all Golden-Replay verified):
 
 ### Next cells
 
-Tier 1–3 ability cells are covered (76 of 114 classified cells). Which cell to fill next
+Tier 1–3 ability cells are covered (84 of 107 classified cells). Which cell to fill next
 is **derived, not asserted**: [`docs/game-survey.json`](./docs/game-survey.json) decomposes
 top-ranked published games into matrix cells, and `npm run coverage` reports which
 unimplemented cell blocks the most of them. The first audit named `flow:round`
@@ -157,6 +157,23 @@ engine expresses that resources cross between players on terms both can cover,
 and the definition declares which deals exist; inventing terms at the table stays
 outside. **All 9 surveyed games are expressible — the audit's blocking list is
 empty**, from 1 of 9 at the first audit.
+
+With nothing left blocking, the same duplicate test was run over the cells no
+game had asked for: a track is a path graph, `discard` is a `play` that scores
+nothing, `spend` is `moves[].cost`, a setup draft is a phase that drafts, and
+"no space" is a definition that omits `board`. Seven more names went away.
+Three real cells were then filled from games that define them — Go for passing
+(play ends when everyone declines in turn, not on a clock) and majority scoring,
+a hidden-runner Scotland Yard for a dealt opening position and a piece the table
+cannot see but the rules still resolve on, and a set-collection Sushi Go where a
+card is worth nothing until it has two siblings.
+
+**Every remaining cell now carries a reason** (matrix doc §6.6): real-time play
+is excluded outright because a wall clock breaks determinism; continuous space
+is outside v1; fog of war is the next one up; auctions, dice-as-pieces, semi-co-op
+and solo need either more examples or a ruling; and axis L stays deferred by
+decision — with one measurement in hand, since Pandemic's epidemic had been filed
+there and turned out to be a single effect op.
 See
 [docs/coverage-audit-v1.0.md](./docs/coverage-audit-v1.0.md) for the findings, the
 procedure, and its data-provenance limits. Also remaining: turn phases and card effects,

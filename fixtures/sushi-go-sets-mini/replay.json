@@ -1,0 +1,316 @@
+{
+  "game": "sushi-go-sets-mini",
+  "note": "Golden Replay. Points stay at zero for all eight commands even as the piles fill — every card here is worth nothing on its own. A lays three sashimi and one tempura; B lays two of each. Only at the close does the set objective pay, and it pays A 5 for the one complete group of three while B, one card short in either direction, gets nothing. That is the shape of set collection: value lives in the group, which is why a card's points field cannot express it.",
+  "commands": [
+    {
+      "type": "play",
+      "card": "sashimi"
+    },
+    {
+      "type": "play",
+      "card": "sashimi"
+    },
+    {
+      "type": "play",
+      "card": "sashimi"
+    },
+    {
+      "type": "play",
+      "card": "sashimi"
+    },
+    {
+      "type": "play",
+      "card": "sashimi"
+    },
+    {
+      "type": "play",
+      "card": "tempura"
+    },
+    {
+      "type": "play",
+      "card": "tempura"
+    },
+    {
+      "type": "play",
+      "card": "tempura"
+    }
+  ],
+  "snapshots": [
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {},
+      "points": {
+        "A": 0,
+        "B": 0
+      },
+      "deckZone": {
+        "A": [],
+        "B": []
+      },
+      "hand": {
+        "A": [
+          "sashimi",
+          "sashimi",
+          "tempura"
+        ],
+        "B": [
+          "sashimi",
+          "sashimi",
+          "tempura",
+          "tempura"
+        ]
+      },
+      "discard": {
+        "A": [
+          "sashimi"
+        ],
+        "B": []
+      },
+      "round": 0
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {},
+      "points": {
+        "A": 0,
+        "B": 0
+      },
+      "deckZone": {
+        "A": [],
+        "B": []
+      },
+      "hand": {
+        "A": [
+          "sashimi",
+          "sashimi",
+          "tempura"
+        ],
+        "B": [
+          "sashimi",
+          "tempura",
+          "tempura"
+        ]
+      },
+      "discard": {
+        "A": [
+          "sashimi"
+        ],
+        "B": [
+          "sashimi"
+        ]
+      },
+      "round": 1
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {},
+      "points": {
+        "A": 0,
+        "B": 0
+      },
+      "deckZone": {
+        "A": [],
+        "B": []
+      },
+      "hand": {
+        "A": [
+          "sashimi",
+          "tempura"
+        ],
+        "B": [
+          "sashimi",
+          "tempura",
+          "tempura"
+        ]
+      },
+      "discard": {
+        "A": [
+          "sashimi",
+          "sashimi"
+        ],
+        "B": [
+          "sashimi"
+        ]
+      },
+      "round": 1
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {},
+      "points": {
+        "A": 0,
+        "B": 0
+      },
+      "deckZone": {
+        "A": [],
+        "B": []
+      },
+      "hand": {
+        "A": [
+          "sashimi",
+          "tempura"
+        ],
+        "B": [
+          "tempura",
+          "tempura"
+        ]
+      },
+      "discard": {
+        "A": [
+          "sashimi",
+          "sashimi"
+        ],
+        "B": [
+          "sashimi",
+          "sashimi"
+        ]
+      },
+      "round": 2
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {},
+      "points": {
+        "A": 0,
+        "B": 0
+      },
+      "deckZone": {
+        "A": [],
+        "B": []
+      },
+      "hand": {
+        "A": [
+          "tempura"
+        ],
+        "B": [
+          "tempura",
+          "tempura"
+        ]
+      },
+      "discard": {
+        "A": [
+          "sashimi",
+          "sashimi",
+          "sashimi"
+        ],
+        "B": [
+          "sashimi",
+          "sashimi"
+        ]
+      },
+      "round": 2
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {},
+      "points": {
+        "A": 0,
+        "B": 0
+      },
+      "deckZone": {
+        "A": [],
+        "B": []
+      },
+      "hand": {
+        "A": [
+          "tempura"
+        ],
+        "B": [
+          "tempura"
+        ]
+      },
+      "discard": {
+        "A": [
+          "sashimi",
+          "sashimi",
+          "sashimi"
+        ],
+        "B": [
+          "sashimi",
+          "sashimi",
+          "tempura"
+        ]
+      },
+      "round": 3
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {},
+      "points": {
+        "A": 0,
+        "B": 0
+      },
+      "deckZone": {
+        "A": [],
+        "B": []
+      },
+      "hand": {
+        "A": [],
+        "B": [
+          "tempura"
+        ]
+      },
+      "discard": {
+        "A": [
+          "sashimi",
+          "sashimi",
+          "sashimi",
+          "tempura"
+        ],
+        "B": [
+          "sashimi",
+          "sashimi",
+          "tempura"
+        ]
+      },
+      "round": 3
+    },
+    {
+      "status": "ended",
+      "winner": "A",
+      "turnIndex": 0,
+      "pieces": {},
+      "points": {
+        "A": 5,
+        "B": 0
+      },
+      "deckZone": {
+        "A": [],
+        "B": []
+      },
+      "hand": {
+        "A": [],
+        "B": []
+      },
+      "discard": {
+        "A": [
+          "sashimi",
+          "sashimi",
+          "sashimi",
+          "tempura"
+        ],
+        "B": [
+          "sashimi",
+          "sashimi",
+          "tempura",
+          "tempura"
+        ]
+      },
+      "round": 4
+    }
+  ]
+}
