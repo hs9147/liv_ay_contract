@@ -1,0 +1,175 @@
+{
+  "game": "twilight-imperium-mini",
+  "note": "Golden Replay. At setup A holds 5 influence — enough for either technology — and only one of them is on offer: the gravity drive requires antimass deflectors, so it is absent from the legal-move list rather than merely unaffordable. Buying the prerequisite is what puts it there. Between the two purchases B takes the declared deal, handing over 2 commodity for 1 influence; both ledgers move at once, which is what makes it a trade rather than a payment. A finishes the small tree for 3 points.",
+  "commands": [
+    {
+      "type": "buy",
+      "card": "antimassDeflectors"
+    },
+    {
+      "type": "trade",
+      "with": "A"
+    },
+    {
+      "type": "buy",
+      "card": "gravityDrive"
+    }
+  ],
+  "snapshots": [
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {},
+      "points": {
+        "A": 1,
+        "B": 0
+      },
+      "resources": {
+        "A": {
+          "commodity": 0,
+          "influence": 4
+        },
+        "B": {
+          "commodity": 4,
+          "influence": 0
+        }
+      },
+      "bonuses": {
+        "A": {
+          "commodity": 0,
+          "influence": 0
+        },
+        "B": {
+          "commodity": 0,
+          "influence": 0
+        }
+      },
+      "supply": {
+        "commodity": 0,
+        "influence": 1
+      },
+      "market": [
+        "gravityDrive"
+      ],
+      "deckPos": 2,
+      "deckZone": {
+        "A": [],
+        "B": []
+      },
+      "hand": {
+        "A": [],
+        "B": []
+      },
+      "discard": {
+        "A": [
+          "antimassDeflectors"
+        ],
+        "B": []
+      }
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {},
+      "points": {
+        "A": 1,
+        "B": 0
+      },
+      "resources": {
+        "A": {
+          "commodity": 2,
+          "influence": 3
+        },
+        "B": {
+          "commodity": 2,
+          "influence": 1
+        }
+      },
+      "bonuses": {
+        "A": {
+          "commodity": 0,
+          "influence": 0
+        },
+        "B": {
+          "commodity": 0,
+          "influence": 0
+        }
+      },
+      "supply": {
+        "commodity": 0,
+        "influence": 1
+      },
+      "market": [
+        "gravityDrive"
+      ],
+      "deckPos": 2,
+      "deckZone": {
+        "A": [],
+        "B": []
+      },
+      "hand": {
+        "A": [],
+        "B": []
+      },
+      "discard": {
+        "A": [
+          "antimassDeflectors"
+        ],
+        "B": []
+      }
+    },
+    {
+      "status": "ended",
+      "winner": "A",
+      "turnIndex": 1,
+      "pieces": {},
+      "points": {
+        "A": 3,
+        "B": 0
+      },
+      "resources": {
+        "A": {
+          "commodity": 2,
+          "influence": 1
+        },
+        "B": {
+          "commodity": 2,
+          "influence": 1
+        }
+      },
+      "bonuses": {
+        "A": {
+          "commodity": 0,
+          "influence": 0
+        },
+        "B": {
+          "commodity": 0,
+          "influence": 0
+        }
+      },
+      "supply": {
+        "commodity": 0,
+        "influence": 3
+      },
+      "market": [],
+      "deckPos": 2,
+      "deckZone": {
+        "A": [],
+        "B": []
+      },
+      "hand": {
+        "A": [],
+        "B": []
+      },
+      "discard": {
+        "A": [
+          "antimassDeflectors",
+          "gravityDrive"
+        ],
+        "B": []
+      }
+    }
+  ]
+}

@@ -22,7 +22,7 @@ migrations/  # Definition migrations across major versions   — added when a v2
 ## Filled matrix cells
 
 Each cell is executable, and each is justified by a real reference game reduced to
-the smallest form that exercises it (31 fixtures, all Golden-Replay verified):
+the smallest form that exercises it (32 fixtures, all Golden-Replay verified):
 
 | Axis | Cell | Reference game (fixture) |
 |------|------|--------------------------|
@@ -49,7 +49,7 @@ the smallest form that exercises it (31 fixtures, all Golden-Replay verified):
 
 ### Next cells
 
-Tier 1–3 ability cells are covered (74 of 114 classified cells). Which cell to fill next
+Tier 1–3 ability cells are covered (76 of 114 classified cells). Which cell to fill next
 is **derived, not asserted**: [`docs/game-survey.json`](./docs/game-survey.json) decomposes
 top-ranked published games into matrix cells, and `npm run coverage` reports which
 unimplemented cell blocks the most of them. The first audit named `flow:round`
@@ -148,6 +148,15 @@ a slow card a real cost; and modular boards, which is just `buildBoard(def,
 state)` — the map is the definition plus what play has added, so before the door
 is opened the next room is not unreachable, it does not exist. **8 of 9 surveyed
 games are expressible.**
+
+Twilight Imperium closed the list with two: a technology is withheld until its
+prerequisite is *owned* — A starts holding more influence than the gravity drive
+costs and it still is not in the legal-move list — and trade, where both ledgers
+move at once in opposite directions. Trade states its reduction plainly: the
+engine expresses that resources cross between players on terms both can cover,
+and the definition declares which deals exist; inventing terms at the table stays
+outside. **All 9 surveyed games are expressible — the audit's blocking list is
+empty**, from 1 of 9 at the first audit.
 See
 [docs/coverage-audit-v1.0.md](./docs/coverage-audit-v1.0.md) for the findings, the
 procedure, and its data-provenance limits. Also remaining: turn phases and card effects,

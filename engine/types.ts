@@ -50,7 +50,8 @@ export type MoveRule =
   | "questVote"
   | "propose"
   | "approve"
-  | "playSequence";
+  | "playSequence"
+  | "trade";
 /** Config for the `step` rule: move along owner-relative direction vectors. */
 export interface StepParams {
   /** [dx, dy] offsets from the piece's cell; dy is multiplied by facing when `forward`. */
@@ -88,6 +89,9 @@ export interface MoveDef {
   into?: "discard" | "hand";
   /** Let this placement share a node with pieces already there (disease cubes pile up; workers do not). */
   stack?: boolean;
+  /** Trade rule: what the mover hands over, and what the partner hands back. */
+  give?: Record<string, number>;
+  get?: Record<string, number>;
   /** Restrict this rule to pieces of one kind (typed movement: fox vs hound, pawn vs rook). Absent = all of the mover's pieces. */
   kind?: string;
   /**
@@ -120,6 +124,8 @@ export interface CardDef {
   bonus?: string;
   /** Rank within a sequence stack (playSequence). A card is correct when value === stackTop + 1. */
   value?: number;
+  /** Cards the buyer must already own before this one may be bought (a technology's prerequisites). */
+  requires?: string[];
   /** Applied to the player who plays this card from hand. */
   effects?: EffectDef[];
 }
@@ -405,6 +411,11 @@ export interface PlaySequenceCommand {
   /** Hand position, not a card id — the actor may not be able to see the card. */
   index: number;
 }
+/** Take a declared exchange with another player (axis E — trade). */
+export interface TradeCommand {
+  type: "trade";
+  with: string;
+}
 export type Command =
   | MoveCommand
   | PlaceCommand
@@ -418,7 +429,8 @@ export type Command =
   | QuestVoteCommand
   | ProposeCommand
   | ApproveCommand
-  | PlaySequenceCommand;
+  | PlaySequenceCommand
+  | TradeCommand;
 
 export interface LegalMove {
   rule: MoveRule;
@@ -443,4 +455,8 @@ export interface LegalMove {
   resource?: string;
   /** Present for buy moves (card purchased). */
   card?: string;
+  /** Present for trade moves: the partner, and the two sides of the exchange. */
+  with?: string;
+  give?: Record<string, number>;
+  get?: Record<string, number>;
 }

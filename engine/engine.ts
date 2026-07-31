@@ -197,8 +197,9 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
     // Action dice: a rule that costs a die is unavailable unless that face was rolled.
     // What you rolled decides what you may do this round.
     if (mv.requiresDie && !(state.dicePool ?? []).includes(mv.requiresDie)) continue;
-    // Action cost: a rule you cannot pay for is not on offer.
+    // Action cost: a rule you cannot pay for is not on offer. A trade's `give` is a cost too.
     if (mv.cost && !canPay(state, player, mv.cost)) continue;
+    if (mv.give && !canPay(state, player, mv.give)) continue;
     const spendsDie = mv.requiresDie;
     const mark = (m: LegalMove): LegalMove => ({
       ...m,
@@ -230,6 +231,13 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
     } else if (mv.rule === "buy") {
       for (const card of state.market ?? []) {
         if (canAfford(def, state, player, card)) out.push({ rule: "buy", card });
+      }
+    } else if (mv.rule === "trade") {
+      // A deal is on offer with any partner who can cover their side of it.
+      for (const partner of def.players) {
+        if (partner === player) continue;
+        if (mv.get && !canPay(state, partner, mv.get)) continue;
+        out.push({ rule: "trade", with: partner, ...(mv.give ? { give: mv.give } : {}), ...(mv.get ? { get: mv.get } : {}) });
       }
     } else if (mv.rule === "roll") {
       out.push({ rule: "roll" });
@@ -342,9 +350,19 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
   return out;
 }
 
+/** Every card the player has acquired, wherever it sits (deck, hand or the researched pile). */
+function ownedCards(state: GameState, player: string): string[] {
+  return [...(state.deckZone?.[player] ?? []), ...(state.hand?.[player] ?? []), ...(state.discard?.[player] ?? [])];
+}
+
 function canAfford(def: GameDefinition, state: GameState, player: string, cardId: string): boolean {
   const card = def.cards?.[cardId];
   if (!card) return false;
+  // Prerequisites: a technology is unavailable until what it builds on is owned.
+  if (card.requires?.length) {
+    const owned = ownedCards(state, player);
+    if (!card.requires.every((r) => owned.includes(r))) return false;
+  }
   const res = state.resources?.[player] ?? {};
   const bon = state.bonuses?.[player] ?? {};
   for (const [gem, need] of Object.entries(card.cost ?? {})) {
@@ -764,6 +782,21 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
       deckPos,
       ...(bought && zone ? { [zone]: bought } : {}),
     });
+  }
+
+  if (cmd.type === "trade") {
+    const chosen = legalMovesFor(def, state, mover).find((m) => m.rule === "trade" && m.with === cmd.with);
+    if (!chosen) throw new EngineError("ILLEGAL_MOVE");
+    const resources = cloneCounts(state.resources);
+    for (const [r, n] of Object.entries(chosen.give ?? {})) {
+      resources[mover][r] = (resources[mover][r] ?? 0) - n;
+      resources[cmd.with][r] = (resources[cmd.with][r] ?? 0) + n;
+    }
+    for (const [r, n] of Object.entries(chosen.get ?? {})) {
+      resources[cmd.with][r] = (resources[cmd.with][r] ?? 0) - n;
+      resources[mover][r] = (resources[mover][r] ?? 0) + n;
+    }
+    return advance({ resources });
   }
 
   if (cmd.type === "roll") {
