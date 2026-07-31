@@ -123,3 +123,24 @@ export function raceToGoal(def: GameDefinition, state: GameState, player: string
   }
   return false;
 }
+
+/**
+ * How many pairs of `player`'s own pieces sit on adjacent nodes, each pair counted
+ * once. Unlike every other primitive here this returns a count rather than a truth
+ * value: what a tile is worth depends on what it touches, so the objective pays per
+ * pair (Ark Nova's enclosures, Terraforming Mars' tiles).
+ */
+export function adjacentPairs(def: GameDefinition, state: GameState, player: string): number {
+  if (!def.board) return 0;
+  const board = buildBoard(def);
+  const owner = ownerMap(def);
+  const mine = new Set<string>();
+  for (const [pieceId, node] of Object.entries(state.pieces)) {
+    if (node != null && owner[pieceId] === player) mine.add(node);
+  }
+  let pairs = 0;
+  for (const node of mine) {
+    for (const other of board.adjacent(node)) if (mine.has(other) && other > node) pairs++;
+  }
+  return pairs;
+}

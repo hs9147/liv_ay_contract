@@ -237,7 +237,7 @@
         },
         {
           "id": "adjacencyScoring",
-          "coverage": "deferred"
+          "coverage": "supported"
         }
       ],
       "note": "`cooperative` is NOT a separate primitive (matrix doc §6.4): cooperative victory is `interaction:cooperative` plus any existing trigger, with `outcome:\"draw\"` for the shared loss — hanabi-mini runs both ends of that today."

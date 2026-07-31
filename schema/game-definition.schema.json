@@ -281,7 +281,10 @@
         "required": ["id", "primitive", "points"],
         "properties": {
           "id": { "type": "string" },
-          "primitive": { "enum": ["noLegalMoves", "lineOfN", "elimination", "raceToGoal", "isThreatened", "threshold", "teamElimination", "teamParity", "teamThreshold", "rejectionLimit", "sequenceComplete", "strikeLimit", "roundLimit"] },
+          "primitive": {
+            "enum": ["noLegalMoves", "lineOfN", "elimination", "raceToGoal", "isThreatened", "threshold", "teamElimination", "teamParity", "teamThreshold", "rejectionLimit", "sequenceComplete", "strikeLimit", "roundLimit", "adjacencyScoring"],
+            "description": "A win primitive (pays points once when it holds) or adjacencyScoring, which pays points per adjacent pair of the player's own pieces. adjacencyScoring has no truth value and is not accepted in winConditions."
+          },
           "params": { "type": "object", "additionalProperties": false, "properties": { "n": { "type": "integer", "minimum": 1 } } },
           "points": { "type": "integer" }
         }

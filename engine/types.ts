@@ -158,7 +158,12 @@ export interface WinConditionDef {
  */
 export interface ObjectiveDef {
   id: string;
-  primitive: WinPrimitive;
+  /**
+   * A win primitive — pays `points` once when it holds — or `adjacencyScoring`, which pays
+   * `points` per adjacent pair of the player's own pieces. The counting kind is an objective
+   * primitive only: it has no truth value, so it cannot appear in `winConditions`.
+   */
+  primitive: WinPrimitive | "adjacencyScoring";
   params?: { n?: number };
   points: number;
 }

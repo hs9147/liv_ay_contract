@@ -9,6 +9,7 @@
 import type { Command, EffectDef, GameDefinition, GameState, LegalMove, WinConditionDef } from "./types";
 import { buildBoard, facing, ownerMap } from "./board";
 import {
+  adjacentPairs,
   elimination,
   isThreatened,
   lineOfN,
@@ -417,7 +418,10 @@ function scoreObjectives(def: GameDefinition, state: GameState): GameState {
   const points = { ...state.points };
   for (const player of def.players) {
     for (const obj of def.objectives) {
-      if (leafHolds(def, state, obj.primitive, player, obj.params)) {
+      // Counting objectives pay per occurrence; every other primitive pays once when it holds.
+      if (obj.primitive === "adjacencyScoring") {
+        points[player] = (points[player] ?? 0) + obj.points * adjacentPairs(def, state, player);
+      } else if (leafHolds(def, state, obj.primitive, player, obj.params)) {
         points[player] = (points[player] ?? 0) + obj.points;
       }
     }
