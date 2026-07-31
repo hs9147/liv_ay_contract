@@ -158,6 +158,26 @@ Surveyed games    : 1/9 expressible today   (Splendor — 대조군)
 
 두네 쪽이 더 싸다 — 두 셀 모두 이미 있는 `cost` 위에 각각 한 조각만 얹으면 된다.
 
+### 2.12 듄 완주 — 분해가 예측한 대로 (2026-07-31)
+
+§2.11이 "두네 쪽이 더 싸다"고 적은 근거는 §6.4의 분해였다 — 두 셀 모두 **`moves[].cost` + 나머지 절반**. 실제로 그랬다:
+
+| 셀 | 이미 있던 것 | 실제로 추가한 것 |
+|---|---|---|
+| `move:workerPlace` | `place`(점유가 곧 차단) + `cost` | `nodeEffects`(칸의 보상) · `recall`(라운드 경계 회수) |
+| `move:deckBuild` | `buy`(비용·시장 리필) + 덱 게임의 재셔플 | `into:"discard"` 한 값 |
+
+**분해가 견적서 역할을 했다.** 셀을 "게임이 원한 이름"이 아니라 "결여된 능력"으로 적어두면, 착수 전에 무엇이 남았는지가 이미 적혀 있다. §6.4의 전수 재심사가 되갚은 세 번째 지점이다(첫째는 중복 제거, 둘째는 `adjacencyScoring` 등재).
+
+**결과: 듄 `COVERED`, 조사 대상 5/9.** 남은 게임과 셀:
+
+| 게임 | 잔여 |
+|---|---|
+| 테라포밍 마스 | `flow:phase` · `move:draft` |
+| 팬데믹 레거시 S1 | `flow:actionPoint` · `pieceKind:resourceCube` · `randomness:deckWithInsert` · `setup:campaign` |
+| 글룸헤이븐 | `board:hex` · `flow:variableOrder` · `setup:campaign` · `setup:modular` |
+| TI4 | `economy:techTree` · `flow:phase` · `flow:variableOrder` · `move:trade` · `setup:modular` |
+
 ### 2.4 갱신 이력 — 체계의 첫 적용
 
 | 시점 | 조치 | 구현 셀 | 결과 |
@@ -179,6 +199,7 @@ Surveyed games    : 1/9 expressible today   (Splendor — 대조군)
 
 | 2026-07-31 | **`move:build` = 범용 `moves[].cost` 구현**(픽스처 `brass-mini`) | **61/113** | **브래스(BGG 1위) `COVERED`** — 조사 대상 3/9 표현 가능. 새 동사 없이 `buy`의 비용 지불을 행동 층위로 일반화했고, 같은 필드가 `workerPlace`·`deckBuild`의 잔여분에도 적용된다. 아크 노바가 1셀로 최근접 |
 | 2026-07-31 | **`winPrimitive:adjacencyScoring` 구현**(개수형 목표 프리미티브, 픽스처 `ark-nova-map-mini`) | **62/113** | **아크 노바(BGG 3위) `COVERED`** — 조사 대상 **4/9** 표현 가능. §2.7이 이름을 바로잡으며 등재한 셀을 실제로 구현. TM 3→2 |
+| 2026-07-31 | **`move:workerPlace` + `move:deckBuild` 구현**(`nodeEffects`+`recall` / `into:"discard"`, 픽스처 `dune-imperium-mini`·`dune-imperium-deck-mini`) | **64/113** | **듄: 임페리움 `COVERED`** — 조사 대상 **5/9**. 두 셀 모두 새 동사 없이 기존 동사(`place`·`buy`)에 결여분만 얹어 채움 |
 이 이력이 체계가 의도대로 닫혔음을 보여준다 — **감사가 셀을 지목하고, 구현이 그 셀을 채우고, 재측정이 효과를 수치로 확인했다.** 다음 증분도 같은 경로를 따른다.
 
 ---

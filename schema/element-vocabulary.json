@@ -127,7 +127,7 @@
         },
         {
           "id": "workerPlace",
-          "coverage": "deferred"
+          "coverage": "supported"
         },
         {
           "id": "build",
@@ -135,7 +135,7 @@
         },
         {
           "id": "deckBuild",
-          "coverage": "deferred"
+          "coverage": "supported"
         },
         {
           "id": "cardDriven",

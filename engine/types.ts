@@ -73,6 +73,12 @@ export interface MoveDef {
    * card that costs money). Supported on `place`, piece moves and `play`.
    */
   cost?: Record<string, number>;
+  /**
+   * Where a bought card goes. `"discard"` sends it to the buyer's own discard pile,
+   * so it shuffles into their deck and comes back to hand — deck building is `buy`
+   * with a destination, not a separate verb.
+   */
+  into?: "discard";
   /** Restrict this rule to pieces of one kind (typed movement: fox vs hound, pawn vs rook). Absent = all of the mover's pieces. */
   kind?: string;
   /**
@@ -230,6 +236,14 @@ export interface GameDefinition {
   actionDice?: { count: number; faces: string[] };
   /** Axis I — production: at each round boundary every player gains `resource` equal to their `from` stock. */
   production?: { resource: string; from: string }[];
+  /**
+   * Axis E — worker placement. What a board node gives the player who places on it.
+   * The space, not the rule, carries the reward; placing already blocks the node for
+   * everyone else, and `recall` frees it again.
+   */
+  nodeEffects?: Record<string, EffectDef[]>;
+  /** Axis E — worker placement: pieces (of `kind`, or all) return to reserve at each round boundary. */
+  recall?: { kind?: string };
 }
 
 export interface GameState {
@@ -370,6 +384,8 @@ export interface LegalMove {
   die?: string;
   /** Resources this move will cost its player (moves[].cost). */
   cost?: Record<string, number>;
+  /** Destination for a bought card (moves[].into). */
+  into?: "discard";
   /** Present for gain moves (resource taken). */
   resource?: string;
   /** Present for buy moves (card purchased). */

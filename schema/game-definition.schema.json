@@ -104,6 +104,7 @@
             "additionalProperties": { "type": "integer", "minimum": 1 },
             "description": "Element axis I. Resources the mover pays to take this action; the rule is unavailable while they cannot pay, and the cost returns to supply. The exchange `buy` makes for a market card, generalised to any action. Charged on place, piece moves and play."
           },
+          "into": { "enum": ["discard"], "description": "Element axis E (deck building). Send a bought card to the buyer's own discard pile, so it shuffles into their deck and returns to hand. Deck building is `buy` with a destination." },
           "players": { "type": "array", "items": { "type": "string" }, "description": "Element axis K. Restrict this rule to specific players (variable player powers / asymmetric factions). Omit to make it available to whoever is acting." },
           "params": {
             "type": "object",
@@ -314,6 +315,30 @@
         }
       },
       "description": "Element axis I. At each round boundary every player gains `resource` equal to their `from` stock. Output is created, not drawn from supply — that is what makes a production track worth more than taking the resource once."
+    },
+    "nodeEffects": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["op"],
+          "properties": {
+            "op": { "enum": ["gain", "score"] },
+            "resource": { "type": "string", "description": "Required by op `gain`." },
+            "amount": { "type": "integer", "minimum": 1 }
+          }
+        }
+      },
+      "description": "Element axis E (worker placement). What a board node gives the player who places on it. Placing already blocks the node for everyone else; `recall` frees it again."
+    },
+    "recall": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": { "kind": { "type": "string", "description": "Only pieces of this kind return; omit to recall every piece." } },
+      "description": "Element axis E (worker placement). Return placed pieces to reserve at each round boundary."
     },
     "rounds": {
       "type": "integer",

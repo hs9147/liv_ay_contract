@@ -1,0 +1,152 @@
+{
+  "game": "dune-imperium-mini",
+  "note": "Golden Replay. Read the pieces column at each round boundary: both agents go back to null, which is what makes the same three spaces worth contesting again. A moves first and takes the council every round, so B never gets it — B has to settle for spice, and on the last round even that (A had taken council, B took garrison for the same 1 point). Nothing about this is coded: council pays 2 and the others 1 because the board says so, and the space is unavailable to B simply because a piece is standing on it.",
+  "commands": [
+    {
+      "type": "place",
+      "to": "council"
+    },
+    {
+      "type": "place",
+      "to": "spice"
+    },
+    {
+      "type": "place",
+      "to": "council"
+    },
+    {
+      "type": "place",
+      "to": "spice"
+    },
+    {
+      "type": "place",
+      "to": "council"
+    },
+    {
+      "type": "place",
+      "to": "spice"
+    },
+    {
+      "type": "place",
+      "to": "council"
+    },
+    {
+      "type": "place",
+      "to": "garrison"
+    }
+  ],
+  "snapshots": [
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "council",
+        "b1": null
+      },
+      "points": {
+        "A": 2,
+        "B": 0
+      },
+      "round": 0
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "a1": null,
+        "b1": null
+      },
+      "points": {
+        "A": 2,
+        "B": 1
+      },
+      "round": 1
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "council",
+        "b1": null
+      },
+      "points": {
+        "A": 4,
+        "B": 1
+      },
+      "round": 1
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "a1": null,
+        "b1": null
+      },
+      "points": {
+        "A": 4,
+        "B": 2
+      },
+      "round": 2
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "council",
+        "b1": null
+      },
+      "points": {
+        "A": 6,
+        "B": 2
+      },
+      "round": 2
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "a1": null,
+        "b1": null
+      },
+      "points": {
+        "A": 6,
+        "B": 3
+      },
+      "round": 3
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "council",
+        "b1": null
+      },
+      "points": {
+        "A": 8,
+        "B": 3
+      },
+      "round": 3
+    },
+    {
+      "status": "ended",
+      "winner": "A",
+      "turnIndex": 0,
+      "pieces": {
+        "a1": null,
+        "b1": null
+      },
+      "points": {
+        "A": 8,
+        "B": 4
+      },
+      "round": 4
+    }
+  ]
+}

@@ -192,8 +192,9 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
       ...m,
       ...(spendsDie ? { die: spendsDie } : {}),
       ...(mv.cost ? { cost: mv.cost } : {}),
+      ...(mv.into ? { into: mv.into } : {}),
     });
-    const tag = spendsDie !== undefined || mv.cost !== undefined;
+    const tag = spendsDie !== undefined || mv.cost !== undefined || mv.into !== undefined;
     const before = out.length;
     if (mv.rule === "slide-adjacent-empty" && board) {
       for (const p of pieces) {
@@ -388,13 +389,19 @@ function spendDie(state: GameState, die?: string): Partial<GameState> {
  * reads a card id, so what a card does lives entirely in the definition (B2).
  */
 function applyEffects(state: GameState, player: string, effects: EffectDef[]): Partial<GameState> {
-  const resources = cloneCounts(state.resources);
-  const points = { ...state.points };
+  // Only the ledgers the effects actually touch appear in the patch: a game that
+  // scores but holds no resources must not grow an empty resource ledger.
+  const patch: Partial<GameState> = {};
   for (const e of effects) {
-    if (e.op === "gain") resources[player][e.resource] = (resources[player][e.resource] ?? 0) + e.amount;
-    else points[player] = (points[player] ?? 0) + e.amount;
+    if (e.op === "gain") {
+      const resources = (patch.resources ??= cloneCounts(state.resources));
+      resources[player][e.resource] = (resources[player][e.resource] ?? 0) + e.amount;
+    } else {
+      const points = (patch.points ??= { ...state.points });
+      points[player] = (points[player] ?? 0) + e.amount;
+    }
   }
-  return { resources, points };
+  return patch;
 }
 
 /**
@@ -410,6 +417,16 @@ function produce(def: GameDefinition, state: GameState): Record<string, Record<s
     }
   }
   return resources;
+}
+
+/** Return placed pieces of the recalled kind to reserve, freeing the spaces they held. */
+function recallPieces(def: GameDefinition, state: GameState): Record<string, string | null> {
+  const kind = def.recall!.kind;
+  const pieces = { ...state.pieces };
+  for (const p of def.pieces ?? []) {
+    if (kind === undefined || p.kind === kind) pieces[p.id] = null;
+  }
+  return pieces;
 }
 
 /** Award every objective's points to each player who satisfies it. Pure; returns a new state. */
@@ -584,6 +601,8 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
     };
     // Production pays out before the round's win check, so the round it completes can end the game.
     if (wrapped && def.production) next = { ...next, resources: produce(def, next) };
+    // Workers come home: the spaces they held are free again next round.
+    if (wrapped && def.recall) next = { ...next, pieces: recallPieces(def, next) };
     // A fresh pool is rolled each round: last round's unspent dice do not carry over.
     if (wrapped && def.actionDice) {
       const [pool, rngAfter] = rollDicePool(def, next.rng ?? 0);
@@ -609,10 +628,16 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
     if (!chosen) throw new EngineError("ILLEGAL_MOVE");
     const reserve = lowestReserve(def, state, mover);
     if (!reserve) throw new EngineError("NO_RESERVE");
+    const paid = payCost(state, mover, chosen.cost);
+    // Worker placement: the space pays whoever occupies it.
+    const gained = def.nodeEffects?.[cmd.to]
+      ? applyEffects({ ...state, ...paid }, mover, def.nodeEffects[cmd.to])
+      : {};
     return advance({
       pieces: { ...state.pieces, [reserve]: cmd.to },
       ...spendDie(state, chosen.die),
-      ...payCost(state, mover, chosen.cost),
+      ...paid,
+      ...gained,
     });
   }
 
@@ -627,8 +652,8 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
   }
 
   if (cmd.type === "buy") {
-    const legal = legalMovesFor(def, state, mover).some((m) => m.rule === "buy" && m.card === cmd.card);
-    if (!legal) throw new EngineError("ILLEGAL_MOVE");
+    const chosen = legalMovesFor(def, state, mover).find((m) => m.rule === "buy" && m.card === cmd.card);
+    if (!chosen) throw new EngineError("ILLEGAL_MOVE");
     const card = def.cards![cmd.card];
     const supply = { ...state.supply };
     const resources = cloneCounts(state.resources);
@@ -648,7 +673,11 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
       market.push(deck[deckPos]);
       deckPos++;
     }
-    return advance({ supply, resources, points, bonuses, market, deckPos });
+    // Deck building: the card goes into the buyer's own discard, so their next reshuffle
+    // deals it back to them. Nothing else about buying changes.
+    const discard = chosen.into === "discard" ? cloneZones(state.discard) : undefined;
+    discard?.[mover].push(cmd.card);
+    return advance({ supply, resources, points, bonuses, market, deckPos, ...(discard ? { discard } : {}) });
   }
 
   if (cmd.type === "roll") {

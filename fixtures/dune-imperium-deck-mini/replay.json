@@ -1,0 +1,658 @@
+{
+  "game": "dune-imperium-deck-mini",
+  "note": "Golden Replay. Follow the harvester A buys at command 4. Snapshot 4: it lands in A's discard, not on the table. Snapshot 6: A's deck is empty, so the discard is reshuffled with the seeded PRNG and the harvester is now in the deck. Snapshot 8: it is drawn into hand. Snapshot 10: A plays it, and the card that cost 2 solari pays 2 back and scores the point that ends the game — the starter convoy it displaced pays 1. That whole cycle is  with a destination plus machinery that already existed for deck games.",
+  "commands": [
+    {
+      "type": "play",
+      "card": "convoy"
+    },
+    {
+      "type": "play",
+      "card": "convoy"
+    },
+    {
+      "type": "play",
+      "card": "convoy"
+    },
+    {
+      "type": "play",
+      "card": "convoy"
+    },
+    {
+      "type": "buy",
+      "card": "harvester"
+    },
+    {
+      "type": "buy",
+      "card": "carryall"
+    },
+    {
+      "type": "draw"
+    },
+    {
+      "type": "draw"
+    },
+    {
+      "type": "draw"
+    },
+    {
+      "type": "draw"
+    },
+    {
+      "type": "play",
+      "card": "harvester"
+    }
+  ],
+  "snapshots": [
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {},
+      "points": {
+        "A": 0,
+        "B": 0
+      },
+      "resources": {
+        "A": {
+          "solari": 1
+        },
+        "B": {
+          "solari": 0
+        }
+      },
+      "bonuses": {
+        "A": {
+          "solari": 0
+        },
+        "B": {
+          "solari": 0
+        }
+      },
+      "supply": {
+        "solari": 0
+      },
+      "market": [
+        "harvester",
+        "carryall"
+      ],
+      "deckPos": 2,
+      "deckZone": {
+        "A": [],
+        "B": []
+      },
+      "hand": {
+        "A": [
+          "convoy"
+        ],
+        "B": [
+          "convoy",
+          "convoy"
+        ]
+      },
+      "discard": {
+        "A": [
+          "convoy"
+        ],
+        "B": []
+      },
+      "rng": 3
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {},
+      "points": {
+        "A": 0,
+        "B": 0
+      },
+      "resources": {
+        "A": {
+          "solari": 1
+        },
+        "B": {
+          "solari": 1
+        }
+      },
+      "bonuses": {
+        "A": {
+          "solari": 0
+        },
+        "B": {
+          "solari": 0
+        }
+      },
+      "supply": {
+        "solari": 0
+      },
+      "market": [
+        "harvester",
+        "carryall"
+      ],
+      "deckPos": 2,
+      "deckZone": {
+        "A": [],
+        "B": []
+      },
+      "hand": {
+        "A": [
+          "convoy"
+        ],
+        "B": [
+          "convoy"
+        ]
+      },
+      "discard": {
+        "A": [
+          "convoy"
+        ],
+        "B": [
+          "convoy"
+        ]
+      },
+      "rng": 3
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {},
+      "points": {
+        "A": 0,
+        "B": 0
+      },
+      "resources": {
+        "A": {
+          "solari": 2
+        },
+        "B": {
+          "solari": 1
+        }
+      },
+      "bonuses": {
+        "A": {
+          "solari": 0
+        },
+        "B": {
+          "solari": 0
+        }
+      },
+      "supply": {
+        "solari": 0
+      },
+      "market": [
+        "harvester",
+        "carryall"
+      ],
+      "deckPos": 2,
+      "deckZone": {
+        "A": [],
+        "B": []
+      },
+      "hand": {
+        "A": [],
+        "B": [
+          "convoy"
+        ]
+      },
+      "discard": {
+        "A": [
+          "convoy",
+          "convoy"
+        ],
+        "B": [
+          "convoy"
+        ]
+      },
+      "rng": 3
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {},
+      "points": {
+        "A": 0,
+        "B": 0
+      },
+      "resources": {
+        "A": {
+          "solari": 2
+        },
+        "B": {
+          "solari": 2
+        }
+      },
+      "bonuses": {
+        "A": {
+          "solari": 0
+        },
+        "B": {
+          "solari": 0
+        }
+      },
+      "supply": {
+        "solari": 0
+      },
+      "market": [
+        "harvester",
+        "carryall"
+      ],
+      "deckPos": 2,
+      "deckZone": {
+        "A": [],
+        "B": []
+      },
+      "hand": {
+        "A": [],
+        "B": []
+      },
+      "discard": {
+        "A": [
+          "convoy",
+          "convoy"
+        ],
+        "B": [
+          "convoy",
+          "convoy"
+        ]
+      },
+      "rng": 3
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {},
+      "points": {
+        "A": 1,
+        "B": 0
+      },
+      "resources": {
+        "A": {
+          "solari": 0
+        },
+        "B": {
+          "solari": 2
+        }
+      },
+      "bonuses": {
+        "A": {
+          "solari": 0
+        },
+        "B": {
+          "solari": 0
+        }
+      },
+      "supply": {
+        "solari": 2
+      },
+      "market": [
+        "carryall",
+        "ornithopter"
+      ],
+      "deckPos": 3,
+      "deckZone": {
+        "A": [],
+        "B": []
+      },
+      "hand": {
+        "A": [],
+        "B": []
+      },
+      "discard": {
+        "A": [
+          "convoy",
+          "convoy",
+          "harvester"
+        ],
+        "B": [
+          "convoy",
+          "convoy"
+        ]
+      },
+      "rng": 3
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {},
+      "points": {
+        "A": 1,
+        "B": 1
+      },
+      "resources": {
+        "A": {
+          "solari": 0
+        },
+        "B": {
+          "solari": 0
+        }
+      },
+      "bonuses": {
+        "A": {
+          "solari": 0
+        },
+        "B": {
+          "solari": 0
+        }
+      },
+      "supply": {
+        "solari": 4
+      },
+      "market": [
+        "ornithopter",
+        "crawler"
+      ],
+      "deckPos": 4,
+      "deckZone": {
+        "A": [],
+        "B": []
+      },
+      "hand": {
+        "A": [],
+        "B": []
+      },
+      "discard": {
+        "A": [
+          "convoy",
+          "convoy",
+          "harvester"
+        ],
+        "B": [
+          "convoy",
+          "convoy",
+          "carryall"
+        ]
+      },
+      "rng": 3
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {},
+      "points": {
+        "A": 1,
+        "B": 1
+      },
+      "resources": {
+        "A": {
+          "solari": 0
+        },
+        "B": {
+          "solari": 0
+        }
+      },
+      "bonuses": {
+        "A": {
+          "solari": 0
+        },
+        "B": {
+          "solari": 0
+        }
+      },
+      "supply": {
+        "solari": 4
+      },
+      "market": [
+        "ornithopter",
+        "crawler"
+      ],
+      "deckPos": 4,
+      "deckZone": {
+        "A": [
+          "harvester",
+          "convoy"
+        ],
+        "B": []
+      },
+      "hand": {
+        "A": [
+          "convoy"
+        ],
+        "B": []
+      },
+      "discard": {
+        "A": [],
+        "B": [
+          "convoy",
+          "convoy",
+          "carryall"
+        ]
+      },
+      "rng": 3993805841
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {},
+      "points": {
+        "A": 1,
+        "B": 1
+      },
+      "resources": {
+        "A": {
+          "solari": 0
+        },
+        "B": {
+          "solari": 0
+        }
+      },
+      "bonuses": {
+        "A": {
+          "solari": 0
+        },
+        "B": {
+          "solari": 0
+        }
+      },
+      "supply": {
+        "solari": 4
+      },
+      "market": [
+        "ornithopter",
+        "crawler"
+      ],
+      "deckPos": 4,
+      "deckZone": {
+        "A": [
+          "harvester",
+          "convoy"
+        ],
+        "B": [
+          "convoy",
+          "carryall"
+        ]
+      },
+      "hand": {
+        "A": [
+          "convoy"
+        ],
+        "B": [
+          "convoy"
+        ]
+      },
+      "discard": {
+        "A": [],
+        "B": []
+      },
+      "rng": 1990643108
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {},
+      "points": {
+        "A": 1,
+        "B": 1
+      },
+      "resources": {
+        "A": {
+          "solari": 0
+        },
+        "B": {
+          "solari": 0
+        }
+      },
+      "bonuses": {
+        "A": {
+          "solari": 0
+        },
+        "B": {
+          "solari": 0
+        }
+      },
+      "supply": {
+        "solari": 4
+      },
+      "market": [
+        "ornithopter",
+        "crawler"
+      ],
+      "deckPos": 4,
+      "deckZone": {
+        "A": [
+          "convoy"
+        ],
+        "B": [
+          "convoy",
+          "carryall"
+        ]
+      },
+      "hand": {
+        "A": [
+          "convoy",
+          "harvester"
+        ],
+        "B": [
+          "convoy"
+        ]
+      },
+      "discard": {
+        "A": [],
+        "B": []
+      },
+      "rng": 1990643108
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {},
+      "points": {
+        "A": 1,
+        "B": 1
+      },
+      "resources": {
+        "A": {
+          "solari": 0
+        },
+        "B": {
+          "solari": 0
+        }
+      },
+      "bonuses": {
+        "A": {
+          "solari": 0
+        },
+        "B": {
+          "solari": 0
+        }
+      },
+      "supply": {
+        "solari": 4
+      },
+      "market": [
+        "ornithopter",
+        "crawler"
+      ],
+      "deckPos": 4,
+      "deckZone": {
+        "A": [
+          "convoy"
+        ],
+        "B": [
+          "carryall"
+        ]
+      },
+      "hand": {
+        "A": [
+          "convoy",
+          "harvester"
+        ],
+        "B": [
+          "convoy",
+          "convoy"
+        ]
+      },
+      "discard": {
+        "A": [],
+        "B": []
+      },
+      "rng": 1990643108
+    },
+    {
+      "status": "ended",
+      "winner": "A",
+      "turnIndex": 1,
+      "pieces": {},
+      "points": {
+        "A": 2,
+        "B": 1
+      },
+      "resources": {
+        "A": {
+          "solari": 2
+        },
+        "B": {
+          "solari": 0
+        }
+      },
+      "bonuses": {
+        "A": {
+          "solari": 0
+        },
+        "B": {
+          "solari": 0
+        }
+      },
+      "supply": {
+        "solari": 4
+      },
+      "market": [
+        "ornithopter",
+        "crawler"
+      ],
+      "deckPos": 4,
+      "deckZone": {
+        "A": [
+          "convoy"
+        ],
+        "B": [
+          "carryall"
+        ]
+      },
+      "hand": {
+        "A": [
+          "convoy"
+        ],
+        "B": [
+          "convoy",
+          "convoy"
+        ]
+      },
+      "discard": {
+        "A": [
+          "harvester"
+        ],
+        "B": []
+      },
+      "rng": 1990643108
+    }
+  ]
+}
