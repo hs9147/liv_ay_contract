@@ -184,8 +184,15 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
     // Action dice: a rule that costs a die is unavailable unless that face was rolled.
     // What you rolled decides what you may do this round.
     if (mv.requiresDie && !(state.dicePool ?? []).includes(mv.requiresDie)) continue;
+    // Action cost: a rule you cannot pay for is not on offer.
+    if (mv.cost && !canPay(state, player, mv.cost)) continue;
     const spendsDie = mv.requiresDie;
-    const mark = (m: LegalMove): LegalMove => (spendsDie ? { ...m, die: spendsDie } : m);
+    const mark = (m: LegalMove): LegalMove => ({
+      ...m,
+      ...(spendsDie ? { die: spendsDie } : {}),
+      ...(mv.cost ? { cost: mv.cost } : {}),
+    });
+    const tag = spendsDie !== undefined || mv.cost !== undefined;
     const before = out.length;
     if (mv.rule === "slide-adjacent-empty" && board) {
       for (const p of pieces) {
@@ -305,9 +312,9 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
         }
       }
     }
-    // Tag whatever this rule just generated with the die it spends, so applyCommand
-    // knows which face to remove without re-deriving it.
-    if (spendsDie) for (let i = before; i < out.length; i++) out[i] = mark(out[i]);
+    // Tag whatever this rule just generated with what it spends — the die face and the
+    // resources — so applyCommand charges for it without re-deriving which rule it came from.
+    if (tag) for (let i = before; i < out.length; i++) out[i] = mark(out[i]);
   }
   out.sort(
     (a, b) =>
@@ -346,6 +353,24 @@ export function legalMovesFor(def: GameDefinition, state: GameState, player: str
 
 function cmp(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
+}
+
+/** Can this player pay an action's cost right now? */
+function canPay(state: GameState, player: string, cost: Record<string, number>): boolean {
+  const res = state.resources?.[player] ?? {};
+  return Object.entries(cost).every(([r, need]) => (res[r] ?? 0) >= need);
+}
+
+/** Charge an action's cost, returning it to supply. No-op when the move costs nothing. */
+function payCost(state: GameState, player: string, cost?: Record<string, number>): Partial<GameState> {
+  if (!cost) return {};
+  const resources = cloneCounts(state.resources);
+  const supply = { ...state.supply };
+  for (const [r, need] of Object.entries(cost)) {
+    resources[player][r] = (resources[player][r] ?? 0) - need;
+    supply[r] = (supply[r] ?? 0) + need;
+  }
+  return { resources, supply };
 }
 
 /** Remove one die of the given face from the pool. No-op when the move costs nothing. */
@@ -572,15 +597,19 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
     if (!chosen) throw new EngineError("ILLEGAL_MOVE");
     const pieces = { ...state.pieces, [cmd.piece]: cmd.to };
     if (chosen.captures) pieces[chosen.captures] = null;
-    return advance({ pieces, ...spendDie(state, chosen.die) });
+    return advance({ pieces, ...spendDie(state, chosen.die), ...payCost(state, mover, chosen.cost) });
   }
 
   if (cmd.type === "place") {
-    const legal = legalMovesFor(def, state, mover).some((m) => m.rule === "place" && m.to === cmd.to);
-    if (!legal) throw new EngineError("ILLEGAL_MOVE");
+    const chosen = legalMovesFor(def, state, mover).find((m) => m.rule === "place" && m.to === cmd.to);
+    if (!chosen) throw new EngineError("ILLEGAL_MOVE");
     const reserve = lowestReserve(def, state, mover);
     if (!reserve) throw new EngineError("NO_RESERVE");
-    return advance({ pieces: { ...state.pieces, [reserve]: cmd.to } });
+    return advance({
+      pieces: { ...state.pieces, [reserve]: cmd.to },
+      ...spendDie(state, chosen.die),
+      ...payCost(state, mover, chosen.cost),
+    });
   }
 
   if (cmd.type === "gain") {
@@ -656,8 +685,8 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
   }
 
   if (cmd.type === "play") {
-    const legal = legalMovesFor(def, state, mover).some((m) => m.rule === "play" && m.card === cmd.card);
-    if (!legal) throw new EngineError("ILLEGAL_MOVE");
+    const chosen = legalMovesFor(def, state, mover).find((m) => m.rule === "play" && m.card === cmd.card);
+    if (!chosen) throw new EngineError("ILLEGAL_MOVE");
     const hand = cloneZones(state.hand);
     const discard = cloneZones(state.discard);
     hand[mover].splice(hand[mover].indexOf(cmd.card), 1);
@@ -665,8 +694,10 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
     const card = def.cards?.[cmd.card];
     const points = { ...state.points };
     points[mover] = (points[mover] ?? 0) + (card?.points ?? 0);
-    const effects = card?.effects ? applyEffects({ ...state, points }, mover, card.effects) : {};
-    return advance({ hand, discard, points, ...effects });
+    // The cost is charged first, so a card's own effects build on what is left.
+    const paid = payCost(state, mover, chosen.cost);
+    const effects = card?.effects ? applyEffects({ ...state, ...paid, points }, mover, card.effects) : {};
+    return advance({ hand, discard, points, ...paid, ...effects });
   }
 
   if (cmd.type === "vote") {

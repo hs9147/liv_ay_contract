@@ -66,6 +66,13 @@ export interface MoveDef {
    * what you rolled decides what you may do (War of the Ring, Marco Polo).
    */
   requiresDie?: string;
+  /**
+   * Resources the mover pays to take this action. The rule is unavailable while they
+   * cannot pay, and the cost returns to `supply` when they do — the same exchange `buy`
+   * makes for a market card, generalised to any action (building an industry, playing a
+   * card that costs money). Supported on `place`, piece moves and `play`.
+   */
+  cost?: Record<string, number>;
   /** Restrict this rule to pieces of one kind (typed movement: fox vs hound, pawn vs rook). Absent = all of the mover's pieces. */
   kind?: string;
   /**
@@ -356,6 +363,8 @@ export interface LegalMove {
   captures?: string;
   /** Action-die face this move will consume from the pool. */
   die?: string;
+  /** Resources this move will cost its player (moves[].cost). */
+  cost?: Record<string, number>;
   /** Present for gain moves (resource taken). */
   resource?: string;
   /** Present for buy moves (card purchased). */

@@ -131,7 +131,7 @@
         },
         {
           "id": "build",
-          "coverage": "deferred"
+          "coverage": "supported"
         },
         {
           "id": "deckBuild",

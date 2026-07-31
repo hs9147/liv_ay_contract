@@ -98,6 +98,12 @@
           },
           "kind": { "type": "string", "description": "Restrict this rule to pieces of one kind (typed movement). Omit to apply to all of the mover's pieces." },
           "requiresDie": { "type": "string", "description": "Element axis H. Require and consume a die of this face from the rolled action pool (dice allocation)." },
+          "cost": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": { "type": "integer", "minimum": 1 },
+            "description": "Element axis I. Resources the mover pays to take this action; the rule is unavailable while they cannot pay, and the cost returns to supply. The exchange `buy` makes for a market card, generalised to any action. Charged on place, piece moves and play."
+          },
           "players": { "type": "array", "items": { "type": "string" }, "description": "Element axis K. Restrict this rule to specific players (variable player powers / asymmetric factions). Omit to make it available to whoever is acting." },
           "params": {
             "type": "object",

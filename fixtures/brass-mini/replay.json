@@ -1,0 +1,500 @@
+{
+  "game": "brass-mini",
+  "note": "Golden Replay. Read the legal-move list, not the board: for the first four commands neither player can afford to build, so the build rule is simply not on offer and taking loans is the only thing to do. At snapshots 3 and 9 both hold exactly 2 coin and the rule appears. Paying returns the coin to supply (snapshot 4: A 2->0, supply 4->6), so the money circulates rather than vanishing. Both players loan four times and build twice; only the placement differs, and the end-game network objective pays A the 3 points for two connected industries.",
+  "commands": [
+    {
+      "type": "gain",
+      "resource": "coin"
+    },
+    {
+      "type": "gain",
+      "resource": "coin"
+    },
+    {
+      "type": "gain",
+      "resource": "coin"
+    },
+    {
+      "type": "gain",
+      "resource": "coin"
+    },
+    {
+      "type": "place",
+      "to": "r0c0"
+    },
+    {
+      "type": "place",
+      "to": "r0c2"
+    },
+    {
+      "type": "gain",
+      "resource": "coin"
+    },
+    {
+      "type": "gain",
+      "resource": "coin"
+    },
+    {
+      "type": "gain",
+      "resource": "coin"
+    },
+    {
+      "type": "gain",
+      "resource": "coin"
+    },
+    {
+      "type": "place",
+      "to": "r0c1"
+    },
+    {
+      "type": "place",
+      "to": "r1c0"
+    }
+  ],
+  "snapshots": [
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": null,
+        "a2": null,
+        "b1": null,
+        "b2": null
+      },
+      "points": {
+        "A": 0,
+        "B": 0
+      },
+      "resources": {
+        "A": {
+          "coin": 1
+        },
+        "B": {
+          "coin": 0
+        }
+      },
+      "bonuses": {
+        "A": {
+          "coin": 0
+        },
+        "B": {
+          "coin": 0
+        }
+      },
+      "supply": {
+        "coin": 7
+      },
+      "market": [],
+      "deckPos": 0,
+      "round": 0
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "a1": null,
+        "a2": null,
+        "b1": null,
+        "b2": null
+      },
+      "points": {
+        "A": 0,
+        "B": 0
+      },
+      "resources": {
+        "A": {
+          "coin": 1
+        },
+        "B": {
+          "coin": 1
+        }
+      },
+      "bonuses": {
+        "A": {
+          "coin": 0
+        },
+        "B": {
+          "coin": 0
+        }
+      },
+      "supply": {
+        "coin": 6
+      },
+      "market": [],
+      "deckPos": 0,
+      "round": 1
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": null,
+        "a2": null,
+        "b1": null,
+        "b2": null
+      },
+      "points": {
+        "A": 0,
+        "B": 0
+      },
+      "resources": {
+        "A": {
+          "coin": 2
+        },
+        "B": {
+          "coin": 1
+        }
+      },
+      "bonuses": {
+        "A": {
+          "coin": 0
+        },
+        "B": {
+          "coin": 0
+        }
+      },
+      "supply": {
+        "coin": 5
+      },
+      "market": [],
+      "deckPos": 0,
+      "round": 1
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "a1": null,
+        "a2": null,
+        "b1": null,
+        "b2": null
+      },
+      "points": {
+        "A": 0,
+        "B": 0
+      },
+      "resources": {
+        "A": {
+          "coin": 2
+        },
+        "B": {
+          "coin": 2
+        }
+      },
+      "bonuses": {
+        "A": {
+          "coin": 0
+        },
+        "B": {
+          "coin": 0
+        }
+      },
+      "supply": {
+        "coin": 4
+      },
+      "market": [],
+      "deckPos": 0,
+      "round": 2
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "r0c0",
+        "a2": null,
+        "b1": null,
+        "b2": null
+      },
+      "points": {
+        "A": 0,
+        "B": 0
+      },
+      "resources": {
+        "A": {
+          "coin": 0
+        },
+        "B": {
+          "coin": 2
+        }
+      },
+      "bonuses": {
+        "A": {
+          "coin": 0
+        },
+        "B": {
+          "coin": 0
+        }
+      },
+      "supply": {
+        "coin": 6
+      },
+      "market": [],
+      "deckPos": 0,
+      "round": 2
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "a1": "r0c0",
+        "a2": null,
+        "b1": "r0c2",
+        "b2": null
+      },
+      "points": {
+        "A": 0,
+        "B": 0
+      },
+      "resources": {
+        "A": {
+          "coin": 0
+        },
+        "B": {
+          "coin": 0
+        }
+      },
+      "bonuses": {
+        "A": {
+          "coin": 0
+        },
+        "B": {
+          "coin": 0
+        }
+      },
+      "supply": {
+        "coin": 8
+      },
+      "market": [],
+      "deckPos": 0,
+      "round": 3
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "r0c0",
+        "a2": null,
+        "b1": "r0c2",
+        "b2": null
+      },
+      "points": {
+        "A": 0,
+        "B": 0
+      },
+      "resources": {
+        "A": {
+          "coin": 1
+        },
+        "B": {
+          "coin": 0
+        }
+      },
+      "bonuses": {
+        "A": {
+          "coin": 0
+        },
+        "B": {
+          "coin": 0
+        }
+      },
+      "supply": {
+        "coin": 7
+      },
+      "market": [],
+      "deckPos": 0,
+      "round": 3
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "a1": "r0c0",
+        "a2": null,
+        "b1": "r0c2",
+        "b2": null
+      },
+      "points": {
+        "A": 0,
+        "B": 0
+      },
+      "resources": {
+        "A": {
+          "coin": 1
+        },
+        "B": {
+          "coin": 1
+        }
+      },
+      "bonuses": {
+        "A": {
+          "coin": 0
+        },
+        "B": {
+          "coin": 0
+        }
+      },
+      "supply": {
+        "coin": 6
+      },
+      "market": [],
+      "deckPos": 0,
+      "round": 4
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "r0c0",
+        "a2": null,
+        "b1": "r0c2",
+        "b2": null
+      },
+      "points": {
+        "A": 0,
+        "B": 0
+      },
+      "resources": {
+        "A": {
+          "coin": 2
+        },
+        "B": {
+          "coin": 1
+        }
+      },
+      "bonuses": {
+        "A": {
+          "coin": 0
+        },
+        "B": {
+          "coin": 0
+        }
+      },
+      "supply": {
+        "coin": 5
+      },
+      "market": [],
+      "deckPos": 0,
+      "round": 4
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "a1": "r0c0",
+        "a2": null,
+        "b1": "r0c2",
+        "b2": null
+      },
+      "points": {
+        "A": 0,
+        "B": 0
+      },
+      "resources": {
+        "A": {
+          "coin": 2
+        },
+        "B": {
+          "coin": 2
+        }
+      },
+      "bonuses": {
+        "A": {
+          "coin": 0
+        },
+        "B": {
+          "coin": 0
+        }
+      },
+      "supply": {
+        "coin": 4
+      },
+      "market": [],
+      "deckPos": 0,
+      "round": 5
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "r0c0",
+        "a2": "r0c1",
+        "b1": "r0c2",
+        "b2": null
+      },
+      "points": {
+        "A": 0,
+        "B": 0
+      },
+      "resources": {
+        "A": {
+          "coin": 0
+        },
+        "B": {
+          "coin": 2
+        }
+      },
+      "bonuses": {
+        "A": {
+          "coin": 0
+        },
+        "B": {
+          "coin": 0
+        }
+      },
+      "supply": {
+        "coin": 6
+      },
+      "market": [],
+      "deckPos": 0,
+      "round": 5
+    },
+    {
+      "status": "ended",
+      "winner": "A",
+      "turnIndex": 0,
+      "pieces": {
+        "a1": "r0c0",
+        "a2": "r0c1",
+        "b1": "r0c2",
+        "b2": "r1c0"
+      },
+      "points": {
+        "A": 3,
+        "B": 0
+      },
+      "resources": {
+        "A": {
+          "coin": 0
+        },
+        "B": {
+          "coin": 0
+        }
+      },
+      "bonuses": {
+        "A": {
+          "coin": 0
+        },
+        "B": {
+          "coin": 0
+        }
+      },
+      "supply": {
+        "coin": 8
+      },
+      "market": [],
+      "deckPos": 0,
+      "round": 6
+    }
+  ]
+}
