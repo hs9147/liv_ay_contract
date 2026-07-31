@@ -272,12 +272,9 @@
         {
           "id": "draftSetup",
           "coverage": "deferred"
-        },
-        {
-          "id": "asymmetric",
-          "coverage": "deferred"
         }
-      ]
+      ],
+      "note": "Asymmetric starting positions are NOT a separate option: pieces carry owner/kind, moves[].players scope rules per side, and playerRoles assign differing roles — together these already express asymmetric setups (matrix doc §6.3)."
     },
     "flow": {
       "title": "Turn / Flow",
@@ -369,7 +366,7 @@
         },
         {
           "id": "actionDice",
-          "coverage": "deferred"
+          "coverage": "supported"
         },
         {
           "id": "deckWithInsert",

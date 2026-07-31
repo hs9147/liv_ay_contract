@@ -1,0 +1,26 @@
+{
+  "game": "war-of-the-ring-mini",
+  "note": "Golden Replay. Read the `dicePool` column, not the pieces: it is rolled from the seeded PRNG at setup, shrinks by exactly one face each time a side takes its move (the Fellowship spends a `travel`, the Shadow a `muster`), and is re-rolled to a fresh three faces whenever play wraps back to the first seat — see `rng` advance in step with each re-roll. The pieces merely walk their own columns so the dice stay visible. The Fellowship arrives at row 5 on the ninth command and wins at once by raceToGoal, so the Shadow's `conquest` objective is never scored: points stay 0/0 to the last snapshot.",
+  "commands": [
+    { "type": "move", "piece": "ring", "to": "r1c0" },
+    { "type": "move", "piece": "army", "to": "r4c1" },
+    { "type": "move", "piece": "ring", "to": "r2c0" },
+    { "type": "move", "piece": "army", "to": "r3c1" },
+    { "type": "move", "piece": "ring", "to": "r3c0" },
+    { "type": "move", "piece": "army", "to": "r2c1" },
+    { "type": "move", "piece": "ring", "to": "r4c0" },
+    { "type": "move", "piece": "army", "to": "r1c1" },
+    { "type": "move", "piece": "ring", "to": "r5c0" }
+  ],
+  "snapshots": [
+    { "status": "playing", "winner": null, "turnIndex": 1, "pieces": { "ring": "r1c0", "army": "r5c1" }, "points": { "F": 0, "S": 0 }, "round": 0, "rng": 2540630391, "dicePool": ["muster", "travel"] },
+    { "status": "playing", "winner": null, "turnIndex": 0, "pieces": { "ring": "r1c0", "army": "r4c1" }, "points": { "F": 0, "S": 0 }, "round": 1, "rng": 6142408, "dicePool": ["travel", "muster", "muster"] },
+    { "status": "playing", "winner": null, "turnIndex": 1, "pieces": { "ring": "r2c0", "army": "r4c1" }, "points": { "F": 0, "S": 0 }, "round": 1, "rng": 6142408, "dicePool": ["muster", "muster"] },
+    { "status": "playing", "winner": null, "turnIndex": 0, "pieces": { "ring": "r2c0", "army": "r3c1" }, "points": { "F": 0, "S": 0 }, "round": 2, "rng": 3650529655, "dicePool": ["muster", "muster", "travel"] },
+    { "status": "playing", "winner": null, "turnIndex": 1, "pieces": { "ring": "r3c0", "army": "r3c1" }, "points": { "F": 0, "S": 0 }, "round": 2, "rng": 3650529655, "dicePool": ["muster", "muster"] },
+    { "status": "playing", "winner": null, "turnIndex": 0, "pieces": { "ring": "r3c0", "army": "r2c1" }, "points": { "F": 0, "S": 0 }, "round": 3, "rng": 3994153553, "dicePool": ["muster", "travel", "travel"] },
+    { "status": "playing", "winner": null, "turnIndex": 1, "pieces": { "ring": "r4c0", "army": "r2c1" }, "points": { "F": 0, "S": 0 }, "round": 3, "rng": 3994153553, "dicePool": ["muster", "travel"] },
+    { "status": "playing", "winner": null, "turnIndex": 0, "pieces": { "ring": "r4c0", "army": "r1c1" }, "points": { "F": 0, "S": 0 }, "round": 4, "rng": 1992345709, "dicePool": ["muster", "travel", "travel"] },
+    { "status": "ended", "winner": "F", "turnIndex": 1, "pieces": { "ring": "r5c0", "army": "r1c1" }, "points": { "F": 0, "S": 0 }, "round": 4, "rng": 1992345709, "dicePool": ["muster", "travel"] }
+  ]
+}

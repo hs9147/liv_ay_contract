@@ -8,7 +8,8 @@
     "confidence": "Ranks 1-4 and 6-9 corroborated by search snippets citing BGG standings around mid-2025; rank 5 was not confirmed and is omitted. Ranks drift — treat them as ordering hints, not facts to rely on. The mechanic mapping, not the rank, is what this file is for.",
     "refreshInstruction": "Re-fetch the BGG ranked list from an environment whose policy permits boardgamegeek.com, update rank/name/year, then re-derive `requires` per the audit doc's procedure.",
     "corrections": [
-      "2026-07-27: board:area -> board:nodeGraph for Pandemic Legacy: Season 1, Twilight Imperium: Fourth Edition, War of the Ring (2e). Ruling (matrix doc §6.2): a region-adjacency map is structurally a graph, so these boards are expressible with the existing nodeGraph topology; `area` was not a distinct element. What area-control games need beyond adjacency is primitives (count/majority within a region), not a new topology. This also corrects Twilight Imperium, whose galaxy is hex-tiled but whose movement is plain adjacency — it never needed an `area` topology either."
+      "2026-07-27: board:area -> board:nodeGraph for Pandemic Legacy: Season 1, Twilight Imperium: Fourth Edition, War of the Ring (2e). Ruling (matrix doc §6.2): a region-adjacency map is structurally a graph, so these boards are expressible with the existing nodeGraph topology; `area` was not a distinct element. What area-control games need beyond adjacency is primitives (count/majority within a region), not a new topology. This also corrects Twilight Imperium, whose galaxy is hex-tiled but whose movement is plain adjacency — it never needed an `area` topology either.",
+      "2026-07-27: setup:asymmetric removed from Twilight Imperium: Fourth Edition, War of the Ring (2e). Same ruling shape as board:area — asymmetric starting positions are already expressible and were never a distinct element: pieces carry an owner (and kind), so players may begin with different counts and types (fox-and-hounds: 1 fox vs 2 hounds); moves[].players gives sides different action sets (scotland-yard-mini); playerRoles gives them different secret roles (mafia-mini). Caught by the audit procedure's 'check existing cells first' step (audit doc §3.2)."
     ]
   },
   "cellIdFormat": "axis:option, both as they appear in schema/element-vocabulary.json",
@@ -128,7 +129,6 @@
       "requires": [
         "board:nodeGraph",
         "setup:modular",
-        "setup:asymmetric",
         "flow:round",
         "flow:phase",
         "flow:variableOrder",
@@ -151,7 +151,6 @@
       "note": "Two asymmetric sides allocate rolled action dice to different action types across an area map; each side has its own distinct victory path (military conquest vs. the Ring's journey).",
       "requires": [
         "board:nodeGraph",
-        "setup:asymmetric",
         "flow:round",
         "randomness:actionDice",
         "randomness:seededDice",

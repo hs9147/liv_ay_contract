@@ -97,6 +97,7 @@
             "description": "Element axis E. Board: slide-adjacent-empty, place, step, jump-capture. Economy: gain, buy. Press-luck: roll, hold. Deck: draw, play. Social (Tier 3): vote (open plurality-target ballot). questVote (secret succeed/fail ballot; any fail present -> the round fails, contributing to a running team score; who may vote fail is governed by questFailTeams). propose (the current leader picks questTeamSize players). approve (open majority vote on the proposed team; rejection rotates leadership and grows the rejection streak). Cooperative: playSequence (play a hand card, addressed by position, onto the shared ascending stack; a wrong rank is a strike)."
           },
           "kind": { "type": "string", "description": "Restrict this rule to pieces of one kind (typed movement). Omit to apply to all of the mover's pieces." },
+          "requiresDie": { "type": "string", "description": "Element axis H. Require and consume a die of this face from the rolled action pool (dice allocation)." },
           "players": { "type": "array", "items": { "type": "string" }, "description": "Element axis K. Restrict this rule to specific players (variable player powers / asymmetric factions). Omit to make it available to whoever is acting." },
           "params": {
             "type": "object",
@@ -265,6 +266,16 @@
         }
       },
       "description": "Element axis J. End-game scoring: when the game ends on a mostPointsWins resolution, every player satisfying an objective gains its points before totals are compared. Conditions reuse the ordinary primitive library."
+    },
+    "actionDice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["count", "faces"],
+      "properties": {
+        "count": { "type": "integer", "minimum": 1 },
+        "faces": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+      },
+      "description": "Element axis H. Roll `count` dice from `faces` at setup and again each round; moves with requiresDie consume matching faces. What you rolled decides what you may do."
     },
     "rounds": {
       "type": "integer",

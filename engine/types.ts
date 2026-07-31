@@ -60,6 +60,12 @@ export interface StepParams {
 export interface MoveDef {
   id: string;
   rule: MoveRule;
+  /**
+   * Require (and consume) a die of this face from the rolled action pool.
+   * Dice-allocation games roll a pool each round and spend dice to take actions —
+   * what you rolled decides what you may do (War of the Ring, Marco Polo).
+   */
+  requiresDie?: string;
   /** Restrict this rule to pieces of one kind (typed movement: fox vs hound, pawn vs rook). Absent = all of the mover's pieces. */
   kind?: string;
   /**
@@ -198,6 +204,8 @@ export interface GameDefinition {
   rounds?: number;
   /** End-game scoring awarded before final comparison (see ObjectiveDef). */
   objectives?: ObjectiveDef[];
+  /** Axis H — action dice: roll `count` dice from `faces` each round; moves consume matching faces via requiresDie. */
+  actionDice?: { count: number; faces: string[] };
 }
 
 export interface GameState {
@@ -223,6 +231,8 @@ export interface GameState {
   rng?: number;
   /** Unbanked points accumulated this turn (press-your-luck). */
   pending?: number;
+  /** Rolled action dice available to spend; refilled each round. */
+  dicePool?: string[];
   // Axis B/G — deck-game zones (per player).
   deckZone?: Record<string, string[]>;
   hand?: Record<string, string[]>;
@@ -332,6 +342,8 @@ export interface LegalMove {
   index?: number;
   /** Piece id removed as a result (capture); absent for non-capturing moves. */
   captures?: string;
+  /** Action-die face this move will consume from the pool. */
+  die?: string;
   /** Present for gain moves (resource taken). */
   resource?: string;
   /** Present for buy moves (card purchased). */

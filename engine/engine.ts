@@ -49,6 +49,18 @@ function seededShuffle<T>(arr: T[], seed: number): [T[], number] {
   return [a, r];
 }
 
+/** Roll the action-die pool from the seeded PRNG. Returns the pool and the advanced state (B4). */
+function rollDicePool(def: GameDefinition, seed: number): [string[], number] {
+  const { count, faces } = def.actionDice!;
+  const pool: string[] = [];
+  let r = seed;
+  for (let i = 0; i < count; i++) {
+    r = nextRng(r);
+    pool.push(faces[r % faces.length]);
+  }
+  return [pool, r];
+}
+
 /** Games that score players need a points ledger: a threshold to reach, or a final comparison. */
 function usesPoints(def: GameDefinition): boolean {
   return def.winConditions.some(
@@ -138,6 +150,11 @@ export function createInitialState(def: GameDefinition): GameState {
     if (state.rng === undefined) state.rng = def.rngSeed;
     if (def.moves.some((m) => m.rule === "roll" || m.rule === "hold")) state.pending = 0;
   }
+  if (def.actionDice) {
+    const [pool, rngAfter] = rollDicePool(def, state.rng ?? 0);
+    state.dicePool = pool;
+    state.rng = rngAfter;
+  }
   return state;
 }
 
@@ -164,6 +181,12 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
     // Variable player powers: a rule declared for specific players is unavailable
     // to everyone else, so asymmetric factions differ in the verbs they may use.
     if (mv.players && !mv.players.includes(player)) continue;
+    // Action dice: a rule that costs a die is unavailable unless that face was rolled.
+    // What you rolled decides what you may do this round.
+    if (mv.requiresDie && !(state.dicePool ?? []).includes(mv.requiresDie)) continue;
+    const spendsDie = mv.requiresDie;
+    const mark = (m: LegalMove): LegalMove => (spendsDie ? { ...m, die: spendsDie } : m);
+    const before = out.length;
     if (mv.rule === "slide-adjacent-empty" && board) {
       for (const p of pieces) {
         if (p.owner !== player) continue;
@@ -282,6 +305,9 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
         }
       }
     }
+    // Tag whatever this rule just generated with the die it spends, so applyCommand
+    // knows which face to remove without re-deriving it.
+    if (spendsDie) for (let i = before; i < out.length; i++) out[i] = mark(out[i]);
   }
   out.sort(
     (a, b) =>
@@ -320,6 +346,15 @@ export function legalMovesFor(def: GameDefinition, state: GameState, player: str
 
 function cmp(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
+}
+
+/** Remove one die of the given face from the pool. No-op when the move costs nothing. */
+function spendDie(state: GameState, die?: string): Partial<GameState> {
+  if (!die || !state.dicePool) return {};
+  const pool = [...state.dicePool];
+  const i = pool.indexOf(die);
+  if (i >= 0) pool.splice(i, 1);
+  return { dicePool: pool };
 }
 
 /** Award every objective's points to each player who satisfies it. Pure; returns a new state. */
@@ -481,11 +516,20 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
     // that pass the turn early or not at all.
     const wrapped = def.rounds !== undefined && turnIndex === 0;
     const round = wrapped ? (state.round ?? 0) + 1 : state.round;
-    return evaluateWin(
-      def,
-      { ...state, ...patch, status: "playing", winner: null, turnIndex, ...(round !== undefined ? { round } : {}) },
-      mover,
-    );
+    let next: GameState = {
+      ...state,
+      ...patch,
+      status: "playing",
+      winner: null,
+      turnIndex,
+      ...(round !== undefined ? { round } : {}),
+    };
+    // A fresh pool is rolled each round: last round's unspent dice do not carry over.
+    if (wrapped && def.actionDice) {
+      const [pool, rngAfter] = rollDicePool(def, next.rng ?? 0);
+      next = { ...next, dicePool: pool, rng: rngAfter };
+    }
+    return evaluateWin(def, next, mover);
   };
 
   if (cmd.type === "move") {
@@ -497,7 +541,7 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
     if (!chosen) throw new EngineError("ILLEGAL_MOVE");
     const pieces = { ...state.pieces, [cmd.piece]: cmd.to };
     if (chosen.captures) pieces[chosen.captures] = null;
-    return advance({ pieces });
+    return advance({ pieces, ...spendDie(state, chosen.die) });
   }
 
   if (cmd.type === "place") {

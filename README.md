@@ -22,7 +22,7 @@ migrations/  # Definition migrations across major versions   — added when a v2
 ## Filled matrix cells
 
 Each cell is executable, and each is justified by a real reference game reduced to
-the smallest form that exercises it (18 fixtures, all Golden-Replay verified):
+the smallest form that exercises it (19 fixtures, all Golden-Replay verified):
 
 | Axis | Cell | Reference game (fixture) |
 |------|------|--------------------------|
@@ -33,9 +33,9 @@ the smallest form that exercises it (18 fixtures, all Golden-Replay verified):
 | E Actions | …`vote` (open), `questVote` (secret), `propose`, `approve`, **`playSequence`** (by hand position) | …아발론(리더) / **하나비(미니)** |
 | F Rules | `all` combinator (AND/NOT), royal check, `isThreatened` | 미니 체크메이트 |
 | G Information | perfect info; hidden hand; hidden roles; secret ballot; **inverted hand** (`handVisibility:"others"` — you see every hand but your own) | 덱 게임 / 마피아 / 아발론 / **하나비(미니)** |
-| H Randomness | seeded PRNG (dice + deck shuffle + reshuffle), press-your-luck turn continuation | 피그 / 스플렌더(셔플) / 덱 게임 |
+| H Randomness | seeded PRNG (dice + deck shuffle + reshuffle), press-your-luck turn continuation, **action dice** (the rolled faces gate which moves exist) | 피그 / 스플렌더(셔플) / **반지전쟁(미니)** |
 | I Economy | resources, card market (deck refill), engine-building bonuses | 스플렌더(미니) |
-| J Victory | 14 trigger primitives x 4 resolutions (…`roundLimit`; `mostPointsWins`), plus **end-game `objectives[]`** that pay points before the final comparison | 18 games |
+| J Victory | 14 trigger primitives x 4 resolutions (…`roundLimit`; `mostPointsWins`), plus **end-game `objectives[]`** that pay points before the final comparison | 19 games |
 | K Interaction | competitive; one-vs-many (hidden traitor); cooperative (shared outcome); **variable player powers** (`moves[].players`) | 마피아 / 하나비 / **스코틀랜드 야드(미니)** |
 
 - **Deterministic reference engine** (`engine/`): move rules dispatch per axis-E option; victory per axis-J primitive or an `all(...)` combination. With a declared `royal`, moves that leave the king in check are filtered out (`pseudoMovesFor` vs `legalMovesFor`). Same command sequence ⇒ same state (B4).
@@ -49,7 +49,7 @@ the smallest form that exercises it (18 fixtures, all Golden-Replay verified):
 
 ### Next cells
 
-Tier 1–3 ability cells are covered (57 of 119 classified cells). Which cell to fill next
+Tier 1–3 ability cells are covered (58 of 118 classified cells). Which cell to fill next
 is **derived, not asserted**: [`docs/game-survey.json`](./docs/game-survey.json) decomposes
 top-ranked published games into matrix cells, and `npm run coverage` reports which
 unimplemented cell blocks the most of them. The first audit named `flow:round`
@@ -60,11 +60,15 @@ removed it from the blocker list and shrank every surveyed game's gap. `variable
 so the ranking no longer names one clear next step — **cell expansion is
 deferred at this point by decision**, and the system now measures rather than
 directs. Resume conditions and the deferred/axis-L split are in the matrix doc
-§6.1. One deferred cell was resolved rather than built: `area` is not a distinct
+§6.1. Two deferred cells were resolved rather than built: `area` is not a distinct
 topology, since a region-adjacency map is structurally a graph, so area maps are
-expressed with `nodeGraph` (§6.2). Removing that duplicate shrank three surveyed
-games' gaps with no code at all — War of the Ring is now 2 cells from
-expressible. See
+expressed with `nodeGraph` (§6.2); and `setup:asymmetric` is not one ability but
+three existing cells taking different values per player — piece owner/kind,
+`moves[].players`, and `playerRoles` (§6.3). Removing those duplicates shrank
+several surveyed games' gaps with no code at all, and left War of the Ring one
+cell short. That cell — `randomness:actionDice` — is now implemented, making
+**War of the Ring the first surveyed ranked game to become fully expressible**.
+See
 [docs/coverage-audit-v1.0.md](./docs/coverage-audit-v1.0.md) for the findings, the
 procedure, and its data-provenance limits. Also remaining: turn phases and card effects,
 multi-objective cooperative victory, and Hanabi's hint action. Special rules — castling, en passant, promotion, cannon, forced capture —
