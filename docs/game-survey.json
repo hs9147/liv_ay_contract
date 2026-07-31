@@ -9,7 +9,8 @@
     "refreshInstruction": "Re-fetch the BGG ranked list from an environment whose policy permits boardgamegeek.com, update rank/name/year, then re-derive `requires` per the audit doc's procedure.",
     "corrections": [
       "2026-07-27: board:area -> board:nodeGraph for Pandemic Legacy: Season 1, Twilight Imperium: Fourth Edition, War of the Ring (2e). Ruling (matrix doc §6.2): a region-adjacency map is structurally a graph, so these boards are expressible with the existing nodeGraph topology; `area` was not a distinct element. What area-control games need beyond adjacency is primitives (count/majority within a region), not a new topology. This also corrects Twilight Imperium, whose galaxy is hex-tiled but whose movement is plain adjacency — it never needed an `area` topology either.",
-      "2026-07-27: setup:asymmetric removed from Twilight Imperium: Fourth Edition, War of the Ring (2e). Same ruling shape as board:area — asymmetric starting positions are already expressible and were never a distinct element: pieces carry an owner (and kind), so players may begin with different counts and types (fox-and-hounds: 1 fox vs 2 hounds); moves[].players gives sides different action sets (scotland-yard-mini); playerRoles gives them different secret roles (mafia-mini). Caught by the audit procedure's 'check existing cells first' step (audit doc §3.2)."
+      "2026-07-27: setup:asymmetric removed from Twilight Imperium: Fourth Edition, War of the Ring (2e). Same ruling shape as board:area — asymmetric starting positions are already expressible and were never a distinct element: pieces carry an owner (and kind), so players may begin with different counts and types (fox-and-hounds: 1 fox vs 2 hounds); moves[].players gives sides different action sets (scotland-yard-mini); playerRoles gives them different secret roles (mafia-mini). Caught by the audit procedure's 'check existing cells first' step (audit doc §3.2).",
+      "2026-07-31: duplicate sweep — the 'check existing cells first' step applied retroactively to every remaining blocking cell (matrix doc §6.4). Five more cells were rulings, not gaps, and were removed from the vocabulary and from these entries: board:network -> board:nodeGraph (Brass — a canal/rail network is a graph; link slots expand to nodes); economy:incomeTrack -> economy:production (Brass — both are automatic output at a round boundary, differing only in what is produced); economy:influenceTrack -> economy:resourceTracks (Dune — a per-player named counter, exactly what splendor-mini already runs); pieceKind:tile + move:tilePlace -> move:place with pieces[].kind (Brass, Ark Nova, Terraforming Mars — their tiles go into fixed slots, which is placement of a typed piece); winPrimitive:cooperative -> interaction:cooperative with the existing triggers and outcome:draw (Pandemic, Gloomhaven — hanabi-mini already wins and loses cooperatively without a cooperative victory primitive). Where a removed cell was masking a real capability, that capability was registered in its place: winPrimitive:adjacencyScoring (Ark Nova, Terraforming Mars — scoring a tile by what it touches) is new and deferred. These edits do not make any game playable; they stop counting non-elements as gaps and name the real ones."
     ]
   },
   "cellIdFormat": "axis:option, both as they appear in schema/element-vocabulary.json",
@@ -20,15 +21,13 @@
       "year": 2018,
       "note": "Network/route building across an area map over two eras, funded by a loan/income economy; cards drive which actions are available.",
       "requires": [
-        "board:network",
+        "board:nodeGraph",
         "move:build",
         "move:cardDriven",
         "flow:round",
         "economy:currency",
-        "economy:incomeTrack",
         "economy:production",
         "winPrimitive:mostAtEnd",
-        "pieceKind:tile",
         "interaction:competitive",
         "information:hiddenHand"
       ]
@@ -51,7 +50,6 @@
         "move:play",
         "pieceKind:card",
         "pieceKind:resourceCube",
-        "winPrimitive:cooperative",
         "winPrimitive:strikeLimit"
       ]
     },
@@ -62,14 +60,14 @@
       "note": "Card-driven tableau and tile building; actions are chosen from a sliding track that strengthens the longer an action goes unused; two victory tracks converge from opposite ends.",
       "requires": [
         "move:cardDriven",
-        "move:tilePlace",
+        "move:place",
         "move:buy",
         "flow:round",
         "economy:currency",
         "economy:engineBuilding",
         "winPrimitive:endTrigger",
         "winPrimitive:objectivePoints",
-        "pieceKind:tile",
+        "winPrimitive:adjacencyScoring",
         "pieceKind:card",
         "information:hiddenHand",
         "interaction:competitive"
@@ -94,8 +92,7 @@
         "move:play",
         "move:draw",
         "randomness:seededShuffle",
-        "pieceKind:card",
-        "winPrimitive:cooperative"
+        "pieceKind:card"
       ]
     },
     {
@@ -111,7 +108,7 @@
         "move:play",
         "flow:round",
         "economy:currency",
-        "economy:influenceTrack",
+        "economy:resourceTracks",
         "economy:engineBuilding",
         "information:hiddenHand",
         "randomness:seededShuffle",
@@ -171,7 +168,7 @@
       "year": 2016,
       "note": "Engine building on a shared tile-placed map; production income pays for cards, and the game ends when three global parameters complete, after which final scoring decides the winner.",
       "requires": [
-        "move:tilePlace",
+        "move:place",
         "move:buy",
         "move:draft",
         "move:cardDriven",
@@ -183,7 +180,7 @@
         "winPrimitive:endTrigger",
         "winPrimitive:mostAtEnd",
         "winPrimitive:objectivePoints",
-        "pieceKind:tile",
+        "winPrimitive:adjacencyScoring",
         "pieceKind:card",
         "information:hiddenHand",
         "interaction:variablePlayerPowers",

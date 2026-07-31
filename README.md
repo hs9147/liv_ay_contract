@@ -49,7 +49,7 @@ the smallest form that exercises it (19 fixtures, all Golden-Replay verified):
 
 ### Next cells
 
-Tier 1–3 ability cells are covered (58 of 118 classified cells). Which cell to fill next
+Tier 1–3 ability cells are covered (58 of 113 classified cells). Which cell to fill next
 is **derived, not asserted**: [`docs/game-survey.json`](./docs/game-survey.json) decomposes
 top-ranked published games into matrix cells, and `npm run coverage` reports which
 unimplemented cell blocks the most of them. The first audit named `flow:round`
@@ -68,6 +68,18 @@ three existing cells taking different values per player — piece owner/kind,
 several surveyed games' gaps with no code at all, and left War of the Ring one
 cell short. That cell — `randomness:actionDice` — is now implemented, making
 **War of the Ring the first surveyed ranked game to become fully expressible**.
+
+Two rulings in a row landing the same way meant the survey itself had a
+systematic fault, so every remaining blocking cell was re-examined against the
+same test (§6.4). Five more were rulings rather than gaps — a canal network is a
+graph, an income track is production, an influence track is a per-player counter,
+a fixed-slot tile is `place` with a `kind`, and cooperative victory is
+`interaction:cooperative` with any existing trigger, as `hanabi-mini` already
+demonstrates. Where a removed name was masking a real capability it was
+registered in its place (`winPrimitive:adjacencyScoring`). None of this makes a
+game playable: it stops counting non-elements as gaps and names the real ones —
+the largest being card effects. The cause was importing marketing vocabulary
+("network building", "tile placement", "co-op game") as element names.
 See
 [docs/coverage-audit-v1.0.md](./docs/coverage-audit-v1.0.md) for the findings, the
 procedure, and its data-provenance limits. Also remaining: turn phases and card effects,

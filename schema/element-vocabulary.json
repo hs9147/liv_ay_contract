@@ -27,10 +27,6 @@
           "coverage": "deferred"
         },
         {
-          "id": "network",
-          "coverage": "deferred"
-        },
-        {
           "id": "free",
           "coverage": "deferred"
         },
@@ -39,7 +35,7 @@
           "coverage": "deferred"
         }
       ],
-      "note": "Region/area maps are NOT a separate option: they are expressed with nodeGraph (matrix doc §6.2). `hex` remains distinct only because hex coordinate geometry is more than adjacency."
+      "note": "Region/area maps are NOT a separate option: they are expressed with nodeGraph (matrix doc §6.2), and neither is `network` — a canal/rail network is a graph whose link slots expand to nodes (§6.4). `hex` remains distinct only because hex coordinate geometry is more than adjacency."
     },
     "move": {
       "title": "Actions / Moves",
@@ -131,10 +127,6 @@
         },
         {
           "id": "workerPlace",
-          "coverage": "deferred"
-        },
-        {
-          "id": "tilePlace",
           "coverage": "deferred"
         },
         {
@@ -244,10 +236,11 @@
           "coverage": "supported"
         },
         {
-          "id": "cooperative",
+          "id": "adjacencyScoring",
           "coverage": "deferred"
         }
-      ]
+      ],
+      "note": "`cooperative` is NOT a separate primitive (matrix doc §6.4): cooperative victory is `interaction:cooperative` plus any existing trigger, with `outcome:\"draw\"` for the shared loss — hanabi-mini runs both ends of that today."
     },
     "setup": {
       "title": "Setup",
@@ -403,14 +396,6 @@
           "coverage": "deferred"
         },
         {
-          "id": "incomeTrack",
-          "coverage": "deferred"
-        },
-        {
-          "id": "influenceTrack",
-          "coverage": "deferred"
-        },
-        {
           "id": "techTree",
           "coverage": "deferred"
         },
@@ -418,7 +403,8 @@
           "id": "market",
           "coverage": "supported"
         }
-      ]
+      ],
+      "note": "`incomeTrack` and `influenceTrack` are NOT separate options (matrix doc §6.4): automatic income at a round boundary is `production` differing only in what it produces, and an influence track is a per-player named counter — `resourceTracks`, which splendor-mini already runs."
     },
     "pieceKind": {
       "title": "Components / Pieces",
@@ -433,10 +419,6 @@
           "coverage": "supported"
         },
         {
-          "id": "tile",
-          "coverage": "deferred"
-        },
-        {
           "id": "die",
           "coverage": "deferred"
         },
@@ -444,7 +426,8 @@
           "id": "resourceCube",
           "coverage": "deferred"
         }
-      ]
+      ],
+      "note": "`tile` is NOT a separate option (matrix doc §6.4): a tile placed into a fixed slot is a typed piece placed by `move:place`. What tile games add is elsewhere — adjacency scoring (`winPrimitive:adjacencyScoring`) and boards whose topology grows during play (`setup:modular`)."
     },
     "interaction": {
       "title": "Players / Interaction",
