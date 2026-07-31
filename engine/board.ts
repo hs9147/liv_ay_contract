@@ -38,18 +38,57 @@ const KING: [number, number][] = [
   [-1, -1],
 ];
 
-export function buildBoard(def: GameDefinition): Board {
+/** The six axial directions of a hex grid: [dq, dr]. */
+const HEX: [number, number][] = [
+  [1, 0],
+  [-1, 0],
+  [0, 1],
+  [0, -1],
+  [1, -1],
+  [-1, 1],
+];
+
+export function buildBoard(def: GameDefinition, state?: { addedNodes?: string[]; addedEdges?: [string, string][] }): Board {
   const board = def.board;
   if (!board) throw new Error("buildBoard called on a game without a board");
   if (board.type === "nodeGraph") {
-    const nodes = board.nodes;
+    // Modular boards grow during play: nodes and edges added by a module join the map (axis C).
+    const nodes = [...board.nodes, ...(state?.addedNodes ?? [])];
+    const edges = [...board.edges, ...(state?.addedEdges ?? [])];
     const adj = new Map<string, string[]>();
     for (const n of nodes) adj.set(n, []);
-    for (const [a, b] of board.edges) {
+    for (const [a, b] of edges) {
       adj.get(a)?.push(b);
       adj.get(b)?.push(a);
     }
     return { nodes, adjacent: (n) => adj.get(n) ?? [], coordOf: () => null, nodeAt: () => null };
+  }
+  if (board.type === "hex") {
+    // Axial coordinates (q, r): six neighbours, and `step` vectors are read in the same
+    // space, so a hex direction slides the way a rook does on a square grid.
+    const { width, height } = board;
+    const nodes: string[] = [];
+    const coord = new Map<string, [number, number]>();
+    const id = (q: number, r: number) => `q${q}r${r}`;
+    for (let r = 0; r < height; r++) {
+      for (let q = 0; q < width; q++) {
+        nodes.push(id(q, r));
+        coord.set(id(q, r), [q, r]);
+      }
+    }
+    const nodeAt = (q: number, r: number): string | null =>
+      q >= 0 && q < width && r >= 0 && r < height ? id(q, r) : null;
+    const adjacent = (n: string): string[] => {
+      const c = coord.get(n);
+      if (!c) return [];
+      const out: string[] = [];
+      for (const [dq, dr] of HEX) {
+        const to = nodeAt(c[0] + dq, c[1] + dr);
+        if (to) out.push(to);
+      }
+      return out;
+    };
+    return { nodes, adjacent, coordOf: (n) => coord.get(n) ?? null, nodeAt };
   }
 
   const { width, height, adjacency } = board;

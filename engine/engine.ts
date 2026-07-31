@@ -26,8 +26,13 @@ export class EngineError extends Error {
   }
 }
 
+/** Seat order in force: the one play decided this round, or the declared one. */
+export function orderOf(def: GameDefinition, state: GameState): string[] {
+  return state.order ?? def.turn.order;
+}
+
 export function activePlayer(def: GameDefinition, state: GameState): string {
-  return def.turn.order[state.turnIndex];
+  return orderOf(def, state)[state.turnIndex];
 }
 
 /** Deterministic PRNG (mulberry32) — advances an unsigned 32-bit state (B4). */
@@ -144,6 +149,7 @@ export function createInitialState(def: GameDefinition): GameState {
   if (def.rounds !== undefined) state.round = 0;
   if (def.phases) state.phaseIndex = 0;
   if (def.actionPoints !== undefined) state.apLeft = def.actionPoints;
+  if (def.turn.orderBy === "initiative") state.initiative = {};
   if (def.questTeamSize !== undefined) {
     state.leaderIndex = 0;
     state.rejectionStreak = 0;
@@ -173,7 +179,7 @@ export function legalMoves(def: GameDefinition, state: GameState): LegalMove[] {
  */
 export function pseudoMovesFor(def: GameDefinition, state: GameState, player: string): LegalMove[] {
   if (state.status !== "playing") return [];
-  const board = def.board ? buildBoard(def) : null;
+  const board = def.board ? buildBoard(def, state) : null;
   const pieces = def.pieces ?? [];
   const owner = ownerMap(def);
   const nodeToPiece = new Map<string, string>();
@@ -395,7 +401,7 @@ function spendDie(state: GameState, die?: string): Partial<GameState> {
  * Apply a played card's effects to one player. The engine dispatches on `op` and never
  * reads a card id, so what a card does lives entirely in the definition (B2).
  */
-function applyEffects(state: GameState, player: string, effects: EffectDef[]): Partial<GameState> {
+function applyEffects(def: GameDefinition, state: GameState, player: string, effects: EffectDef[]): Partial<GameState> {
   // Only the ledgers the effects actually touch appear in the patch: a game that
   // scores but holds no resources must not grow an empty resource ledger.
   const patch: Partial<GameState> = {};
@@ -406,6 +412,13 @@ function applyEffects(state: GameState, player: string, effects: EffectDef[]): P
     } else if (e.op === "score") {
       const points = (patch.points ??= { ...state.points });
       points[player] = (points[player] ?? 0) + e.amount;
+    } else if (e.op === "addModule") {
+      // Modular board: the map grows by the module this effect names.
+      const module = def.modules?.[e.module];
+      if (module) {
+        patch.addedNodes = [...(patch.addedNodes ?? state.addedNodes ?? []), ...module.nodes];
+        patch.addedEdges = [...(patch.addedEdges ?? state.addedEdges ?? []), ...module.edges];
+      }
     } else {
       // The discard comes back shuffled and on top, so what was already drawn is drawn again soon.
       const [shuffled, rngAfter] = seededShuffle(state.discard?.[player] ?? [], patch.rng ?? state.rng ?? 0);
@@ -432,6 +445,15 @@ function produce(def: GameDefinition, state: GameState): Record<string, Record<s
     }
   }
   return resources;
+}
+
+/** Players sorted by the initiative they declared this round; unset counts as last, ties keep seat order. */
+function byInitiative(def: GameDefinition, state: GameState): string[] {
+  const declared = state.initiative ?? {};
+  return def.turn.order
+    .map((player, seat) => ({ player, seat, value: declared[player] ?? Infinity }))
+    .sort((a, b) => a.value - b.value || a.seat - b.seat)
+    .map((e) => e.player);
 }
 
 /** Move every hand `direction` seats along the turn order (drafting). */
@@ -627,7 +649,7 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
     // Action points: the turn stays with the same player until their budget runs out.
     const apLeft = def.actionPoints !== undefined ? (state.apLeft ?? def.actionPoints) - 1 : 0;
     const keepsTurn = def.actionPoints !== undefined && apLeft > 0;
-    const turnIndex = keepsTurn ? state.turnIndex : (state.turnIndex + 1) % def.turn.order.length;
+    const turnIndex = keepsTurn ? state.turnIndex : (state.turnIndex + 1) % orderOf(def, state).length;
     // A round completes when play wraps back to the first seat. Counting it here
     // (rather than per move) keeps it correct for any move rule, including ones
     // that pass the turn early or not at all.
@@ -653,6 +675,11 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
     if (roundEnded && def.recall) next = { ...next, pieces: recallPieces(def, next) };
     // Drafting: hands move on, so the cards you passed over are someone else's choice.
     if (roundEnded && def.passHands) next = { ...next, hand: rotateHands(def, next) };
+    // Variable order: the initiative just declared decides who acts first from here — at the
+    // end of the card phase, which is what makes committing to a slow card a real cost.
+    if (wrapped && def.turn.orderBy === "initiative") {
+      next = { ...next, order: byInitiative(def, next), ...(roundEnded ? { initiative: {} } : {}) };
+    }
     // A fresh pool is rolled each round: last round's unspent dice do not carry over.
     if (roundEnded && def.actionDice) {
       const [pool, rngAfter] = rollDicePool(def, next.rng ?? 0);
@@ -681,7 +708,7 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
     const paid = payCost(state, mover, chosen.cost);
     // Worker placement: the space pays whoever occupies it.
     const gained = def.nodeEffects?.[cmd.to]
-      ? applyEffects({ ...state, ...paid }, mover, def.nodeEffects[cmd.to])
+      ? applyEffects(def, { ...state, ...paid }, mover, def.nodeEffects[cmd.to])
       : {};
     return advance({
       pieces: { ...state.pieces, [reserve]: cmd.to },
@@ -786,12 +813,17 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
     points[mover] = (points[mover] ?? 0) + (card?.points ?? 0);
     // The cost is charged first, so a card's own effects build on what is left.
     const paid = payCost(state, mover, chosen.cost);
-    const effects = card?.effects ? applyEffects({ ...state, ...paid, points }, mover, card.effects) : {};
+    const effects = card?.effects ? applyEffects(def, { ...state, ...paid, points }, mover, card.effects) : {};
     // The card lands in the discard after its effects resolve, so an effect that clears
     // the discard (deckInsert) does not take the card that caused it with it.
     const discard = cloneZones(effects.discard ?? state.discard);
     discard[mover].push(cmd.card);
-    return advance({ hand, points, ...paid, ...effects, discard });
+    // Variable order: a card's value is the initiative its player declared for this round.
+    const initiative =
+      def.turn.orderBy === "initiative" && card?.value !== undefined
+        ? { ...state.initiative, [mover]: card.value }
+        : undefined;
+    return advance({ hand, points, ...paid, ...effects, discard, ...(initiative ? { initiative } : {}) });
   }
 
   if (cmd.type === "vote") {

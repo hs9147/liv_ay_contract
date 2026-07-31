@@ -1,0 +1,410 @@
+{
+  "game": "gloomhaven-scenario-mini",
+  "note": "Golden Replay. Before the first command the map is three tiles and r2a does not exist — a move there is not merely illegal, there is nowhere to move to. Playing the door card writes addedNodes and addedEdges into the state, and from snapshot 0 onward the corridor r1c-r2a is part of the board: on command 3 the ally walks into a room that was not there when the game started. The board an engine sees is the definition plus what play has added, which is why buildBoard reads the state.",
+  "commands": [
+    {
+      "type": "play",
+      "card": "openDoor"
+    },
+    {
+      "type": "move",
+      "piece": "ally",
+      "to": "r1c"
+    },
+    {
+      "type": "move",
+      "piece": "hero",
+      "to": "r1b"
+    },
+    {
+      "type": "move",
+      "piece": "ally",
+      "to": "r2a"
+    },
+    {
+      "type": "play",
+      "card": "advance"
+    },
+    {
+      "type": "play",
+      "card": "advance"
+    },
+    {
+      "type": "move",
+      "piece": "hero",
+      "to": "r1c"
+    },
+    {
+      "type": "play",
+      "card": "advance"
+    }
+  ],
+  "snapshots": [
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "hero": "r1a",
+        "ally": "r1b"
+      },
+      "points": {
+        "A": 0,
+        "B": 0
+      },
+      "deckZone": {
+        "A": [],
+        "B": []
+      },
+      "hand": {
+        "A": [
+          "advance"
+        ],
+        "B": [
+          "advance",
+          "advance"
+        ]
+      },
+      "discard": {
+        "A": [
+          "openDoor"
+        ],
+        "B": []
+      },
+      "addedNodes": [
+        "r2a",
+        "r2b"
+      ],
+      "addedEdges": [
+        [
+          "r1c",
+          "r2a"
+        ],
+        [
+          "r2a",
+          "r2b"
+        ]
+      ]
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "hero": "r1a",
+        "ally": "r1c"
+      },
+      "points": {
+        "A": 0,
+        "B": 0
+      },
+      "deckZone": {
+        "A": [],
+        "B": []
+      },
+      "hand": {
+        "A": [
+          "advance"
+        ],
+        "B": [
+          "advance",
+          "advance"
+        ]
+      },
+      "discard": {
+        "A": [
+          "openDoor"
+        ],
+        "B": []
+      },
+      "addedNodes": [
+        "r2a",
+        "r2b"
+      ],
+      "addedEdges": [
+        [
+          "r1c",
+          "r2a"
+        ],
+        [
+          "r2a",
+          "r2b"
+        ]
+      ]
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "hero": "r1b",
+        "ally": "r1c"
+      },
+      "points": {
+        "A": 0,
+        "B": 0
+      },
+      "deckZone": {
+        "A": [],
+        "B": []
+      },
+      "hand": {
+        "A": [
+          "advance"
+        ],
+        "B": [
+          "advance",
+          "advance"
+        ]
+      },
+      "discard": {
+        "A": [
+          "openDoor"
+        ],
+        "B": []
+      },
+      "addedNodes": [
+        "r2a",
+        "r2b"
+      ],
+      "addedEdges": [
+        [
+          "r1c",
+          "r2a"
+        ],
+        [
+          "r2a",
+          "r2b"
+        ]
+      ]
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "hero": "r1b",
+        "ally": "r2a"
+      },
+      "points": {
+        "A": 0,
+        "B": 0
+      },
+      "deckZone": {
+        "A": [],
+        "B": []
+      },
+      "hand": {
+        "A": [
+          "advance"
+        ],
+        "B": [
+          "advance",
+          "advance"
+        ]
+      },
+      "discard": {
+        "A": [
+          "openDoor"
+        ],
+        "B": []
+      },
+      "addedNodes": [
+        "r2a",
+        "r2b"
+      ],
+      "addedEdges": [
+        [
+          "r1c",
+          "r2a"
+        ],
+        [
+          "r2a",
+          "r2b"
+        ]
+      ]
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "hero": "r1b",
+        "ally": "r2a"
+      },
+      "points": {
+        "A": 1,
+        "B": 0
+      },
+      "deckZone": {
+        "A": [],
+        "B": []
+      },
+      "hand": {
+        "A": [],
+        "B": [
+          "advance",
+          "advance"
+        ]
+      },
+      "discard": {
+        "A": [
+          "openDoor",
+          "advance"
+        ],
+        "B": []
+      },
+      "addedNodes": [
+        "r2a",
+        "r2b"
+      ],
+      "addedEdges": [
+        [
+          "r1c",
+          "r2a"
+        ],
+        [
+          "r2a",
+          "r2b"
+        ]
+      ]
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "hero": "r1b",
+        "ally": "r2a"
+      },
+      "points": {
+        "A": 1,
+        "B": 1
+      },
+      "deckZone": {
+        "A": [],
+        "B": []
+      },
+      "hand": {
+        "A": [],
+        "B": [
+          "advance"
+        ]
+      },
+      "discard": {
+        "A": [
+          "openDoor",
+          "advance"
+        ],
+        "B": [
+          "advance"
+        ]
+      },
+      "addedNodes": [
+        "r2a",
+        "r2b"
+      ],
+      "addedEdges": [
+        [
+          "r1c",
+          "r2a"
+        ],
+        [
+          "r2a",
+          "r2b"
+        ]
+      ]
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "hero": "r1c",
+        "ally": "r2a"
+      },
+      "points": {
+        "A": 1,
+        "B": 1
+      },
+      "deckZone": {
+        "A": [],
+        "B": []
+      },
+      "hand": {
+        "A": [],
+        "B": [
+          "advance"
+        ]
+      },
+      "discard": {
+        "A": [
+          "openDoor",
+          "advance"
+        ],
+        "B": [
+          "advance"
+        ]
+      },
+      "addedNodes": [
+        "r2a",
+        "r2b"
+      ],
+      "addedEdges": [
+        [
+          "r1c",
+          "r2a"
+        ],
+        [
+          "r2a",
+          "r2b"
+        ]
+      ]
+    },
+    {
+      "status": "ended",
+      "winner": "B",
+      "turnIndex": 0,
+      "pieces": {
+        "hero": "r1c",
+        "ally": "r2a"
+      },
+      "points": {
+        "A": 1,
+        "B": 2
+      },
+      "deckZone": {
+        "A": [],
+        "B": []
+      },
+      "hand": {
+        "A": [],
+        "B": []
+      },
+      "discard": {
+        "A": [
+          "openDoor",
+          "advance"
+        ],
+        "B": [
+          "advance",
+          "advance"
+        ]
+      },
+      "addedNodes": [
+        "r2a",
+        "r2b"
+      ],
+      "addedEdges": [
+        [
+          "r1c",
+          "r2a"
+        ],
+        [
+          "r2a",
+          "r2b"
+        ]
+      ]
+    }
+  ]
+}

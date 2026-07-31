@@ -17,7 +17,13 @@ export interface SquareGridBoard {
   height: number;
   adjacency?: "orthogonal" | "king";
 }
-export type BoardDef = NodeGraphBoard | SquareGridBoard;
+/** Axial-coordinate hex map. Six neighbours, and `step` vectors are read in axial space. */
+export interface HexBoard {
+  type: "hex";
+  width: number;
+  height: number;
+}
+export type BoardDef = NodeGraphBoard | SquareGridBoard | HexBoard;
 
 // Axis B — Components / Pieces. `node` omitted => the piece starts in reserve
 // (off-board), available to a `place` action.
@@ -102,7 +108,9 @@ export type EffectDef =
   | { op: "gain"; resource: string; amount: number }
   | { op: "score"; amount: number }
   /** Shuffle the player's discard pile and put it back on top of their deck (Pandemic's epidemic). */
-  | { op: "deckInsert" };
+  | { op: "deckInsert" }
+  /** Add a declared module's nodes and edges to the board (modular maps built during play). */
+  | { op: "addModule"; module: string };
 
 export interface CardDef {
   /** Purchase cost (market cards). Omit for deck cards played from hand. */
@@ -185,6 +193,11 @@ export interface TurnDef {
   order: string[];
   /** simultaneous: every living player who hasn't yet acted this round may act (voting), resolved once all have. */
   mode: "sequential" | "simultaneous";
+  /**
+   * "initiative": the order for the next round is decided in play — players are sorted by
+   * the `value` of the card each played this round (lowest first), ties keeping `order`.
+   */
+  orderBy?: "initiative";
 }
 
 export interface GameDefinition {
@@ -265,6 +278,8 @@ export interface GameDefinition {
   passHands?: { direction: number };
   /** Axis D — action points: how many actions a player takes before the turn passes. */
   actionPoints?: number;
+  /** Axis C — modular boards: named node/edge groups a module effect can add during play. */
+  modules?: Record<string, { nodes: string[]; edges: [string, string][] }>;
   /**
    * Axis C — campaign. Starting state carried in from a previous session, merged over the
    * setup this definition would otherwise produce. A campaign is a sequence of definitions
@@ -325,6 +340,13 @@ export interface GameState {
   phaseIndex?: number;
   /** Actions left in the current player's turn (axis D — action points). */
   apLeft?: number;
+  /** Seat order for the current round when it is decided in play (axis D — variable order). */
+  order?: string[];
+  /** Initiative values declared this round, by player (axis D — variable order). */
+  initiative?: Record<string, number>;
+  /** Board nodes/edges added by modules during play (axis C — modular). */
+  addedNodes?: string[];
+  addedEdges?: [string, string][];
 }
 
 export interface MoveCommand {

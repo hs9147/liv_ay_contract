@@ -1,0 +1,368 @@
+{
+  "game": "gloomhaven-mini",
+  "note": "Golden Replay. Two things to read. First, order: it is absent at the start (the declared A, B applies) and becomes [\"B\",\"A\"] the moment both cards are down — the scoundrel committed initiative 1 against the brute's 9, so the scoundrel acts first for the rest of the round and every round after. Second, the map: the scoundrel's last move goes q3r0 -> q1r2, two hexes along the [-1,1] direction. That is a straight line on a hex map and nothing at all on a square one, which is the whole reason hex is a topology here rather than a graph. A wins 6 to 2 hitting for 3 twice while acting last: initiative is bought with damage.",
+  "commands": [
+    {
+      "type": "play",
+      "card": "heavyStrike"
+    },
+    {
+      "type": "play",
+      "card": "quickCut"
+    },
+    {
+      "type": "move",
+      "piece": "scoundrel",
+      "to": "q3r0"
+    },
+    {
+      "type": "move",
+      "piece": "brute",
+      "to": "q2r0"
+    },
+    {
+      "type": "play",
+      "card": "quickCut"
+    },
+    {
+      "type": "play",
+      "card": "heavyStrike"
+    },
+    {
+      "type": "move",
+      "piece": "scoundrel",
+      "to": "q1r2"
+    },
+    {
+      "type": "move",
+      "piece": "brute",
+      "to": "q2r2"
+    }
+  ],
+  "snapshots": [
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "brute": "q0r0",
+        "scoundrel": "q3r2"
+      },
+      "points": {
+        "A": 3,
+        "B": 0
+      },
+      "deckZone": {
+        "A": [],
+        "B": []
+      },
+      "hand": {
+        "A": [
+          "heavyStrike"
+        ],
+        "B": [
+          "quickCut",
+          "quickCut"
+        ]
+      },
+      "discard": {
+        "A": [
+          "heavyStrike"
+        ],
+        "B": []
+      },
+      "round": 0,
+      "phaseIndex": 0,
+      "initiative": {
+        "A": 9
+      }
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "brute": "q0r0",
+        "scoundrel": "q3r2"
+      },
+      "points": {
+        "A": 3,
+        "B": 1
+      },
+      "deckZone": {
+        "A": [],
+        "B": []
+      },
+      "hand": {
+        "A": [
+          "heavyStrike"
+        ],
+        "B": [
+          "quickCut"
+        ]
+      },
+      "discard": {
+        "A": [
+          "heavyStrike"
+        ],
+        "B": [
+          "quickCut"
+        ]
+      },
+      "round": 0,
+      "phaseIndex": 1,
+      "initiative": {
+        "A": 9,
+        "B": 1
+      },
+      "order": [
+        "B",
+        "A"
+      ]
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "brute": "q0r0",
+        "scoundrel": "q3r0"
+      },
+      "points": {
+        "A": 3,
+        "B": 1
+      },
+      "deckZone": {
+        "A": [],
+        "B": []
+      },
+      "hand": {
+        "A": [
+          "heavyStrike"
+        ],
+        "B": [
+          "quickCut"
+        ]
+      },
+      "discard": {
+        "A": [
+          "heavyStrike"
+        ],
+        "B": [
+          "quickCut"
+        ]
+      },
+      "round": 0,
+      "phaseIndex": 1,
+      "initiative": {
+        "A": 9,
+        "B": 1
+      },
+      "order": [
+        "B",
+        "A"
+      ]
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "brute": "q2r0",
+        "scoundrel": "q3r0"
+      },
+      "points": {
+        "A": 3,
+        "B": 1
+      },
+      "deckZone": {
+        "A": [],
+        "B": []
+      },
+      "hand": {
+        "A": [
+          "heavyStrike"
+        ],
+        "B": [
+          "quickCut"
+        ]
+      },
+      "discard": {
+        "A": [
+          "heavyStrike"
+        ],
+        "B": [
+          "quickCut"
+        ]
+      },
+      "round": 1,
+      "phaseIndex": 0,
+      "initiative": {},
+      "order": [
+        "B",
+        "A"
+      ]
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "brute": "q2r0",
+        "scoundrel": "q3r0"
+      },
+      "points": {
+        "A": 3,
+        "B": 2
+      },
+      "deckZone": {
+        "A": [],
+        "B": []
+      },
+      "hand": {
+        "A": [
+          "heavyStrike"
+        ],
+        "B": []
+      },
+      "discard": {
+        "A": [
+          "heavyStrike"
+        ],
+        "B": [
+          "quickCut",
+          "quickCut"
+        ]
+      },
+      "round": 1,
+      "phaseIndex": 0,
+      "initiative": {
+        "B": 1
+      },
+      "order": [
+        "B",
+        "A"
+      ]
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "brute": "q2r0",
+        "scoundrel": "q3r0"
+      },
+      "points": {
+        "A": 6,
+        "B": 2
+      },
+      "deckZone": {
+        "A": [],
+        "B": []
+      },
+      "hand": {
+        "A": [],
+        "B": []
+      },
+      "discard": {
+        "A": [
+          "heavyStrike",
+          "heavyStrike"
+        ],
+        "B": [
+          "quickCut",
+          "quickCut"
+        ]
+      },
+      "round": 1,
+      "phaseIndex": 1,
+      "initiative": {
+        "B": 1,
+        "A": 9
+      },
+      "order": [
+        "B",
+        "A"
+      ]
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "brute": "q2r0",
+        "scoundrel": "q1r2"
+      },
+      "points": {
+        "A": 6,
+        "B": 2
+      },
+      "deckZone": {
+        "A": [],
+        "B": []
+      },
+      "hand": {
+        "A": [],
+        "B": []
+      },
+      "discard": {
+        "A": [
+          "heavyStrike",
+          "heavyStrike"
+        ],
+        "B": [
+          "quickCut",
+          "quickCut"
+        ]
+      },
+      "round": 1,
+      "phaseIndex": 1,
+      "initiative": {
+        "B": 1,
+        "A": 9
+      },
+      "order": [
+        "B",
+        "A"
+      ]
+    },
+    {
+      "status": "ended",
+      "winner": "A",
+      "turnIndex": 0,
+      "pieces": {
+        "brute": "q2r2",
+        "scoundrel": "q1r2"
+      },
+      "points": {
+        "A": 6,
+        "B": 2
+      },
+      "deckZone": {
+        "A": [],
+        "B": []
+      },
+      "hand": {
+        "A": [],
+        "B": []
+      },
+      "discard": {
+        "A": [
+          "heavyStrike",
+          "heavyStrike"
+        ],
+        "B": [
+          "quickCut",
+          "quickCut"
+        ]
+      },
+      "round": 2,
+      "phaseIndex": 0,
+      "initiative": {},
+      "order": [
+        "B",
+        "A"
+      ]
+    }
+  ]
+}

@@ -48,6 +48,16 @@
           "additionalProperties": false,
           "required": ["type", "width", "height"],
           "properties": {
+            "type": { "const": "hex" },
+            "width": { "type": "integer", "minimum": 1 },
+            "height": { "type": "integer", "minimum": 1 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "width", "height"],
+          "properties": {
             "type": { "const": "squareGrid" },
             "width": { "type": "integer", "minimum": 1 },
             "height": { "type": "integer", "minimum": 1 },
@@ -63,6 +73,10 @@
       "required": ["order", "mode"],
       "properties": {
         "order": { "type": "array", "minItems": 2, "items": { "type": "string" } },
+        "orderBy": {
+          "enum": ["initiative"],
+          "description": "Element axis D. Turn order for the next round is decided in play: players are sorted by the `value` of the card each played this round (lowest first), ties keeping the declared order."
+        },
         "mode": {
           "enum": ["sequential", "simultaneous"],
           "description": "simultaneous: every living player who hasn't yet acted this round may act (voting), resolved once all have."
@@ -202,7 +216,8 @@
               "additionalProperties": false,
               "required": ["op"],
               "properties": {
-                "op": { "enum": ["gain", "score", "deckInsert"] },
+                "op": { "enum": ["gain", "score", "deckInsert", "addModule"] },
+            "module": { "type": "string", "description": "Required by op `addModule`: which entry of `modules` joins the board." },
                 "resource": { "type": "string", "description": "Required by op `gain`." },
                 "amount": { "type": "integer", "minimum": 1 }
               }
@@ -327,7 +342,8 @@
           "additionalProperties": false,
           "required": ["op"],
           "properties": {
-            "op": { "enum": ["gain", "score", "deckInsert"] },
+            "op": { "enum": ["gain", "score", "deckInsert", "addModule"] },
+            "module": { "type": "string", "description": "Required by op `addModule`: which entry of `modules` joins the board." },
             "resource": { "type": "string", "description": "Required by op `gain`." },
             "amount": { "type": "integer", "minimum": 1 }
           }
@@ -339,6 +355,19 @@
       "type": "integer",
       "minimum": 1,
       "description": "Element axis D. How many actions a player takes before the turn passes (action-point allowance)."
+    },
+    "modules": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["nodes", "edges"],
+        "properties": {
+          "nodes": { "type": "array", "items": { "type": "string" } },
+          "edges": { "type": "array", "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "string" } } }
+        }
+      },
+      "description": "Element axis C (modular boards). Named node/edge groups that an addModule effect joins to the board during play."
     },
     "initialState": {
       "type": "object",

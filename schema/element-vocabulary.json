@@ -24,7 +24,7 @@
         },
         {
           "id": "hex",
-          "coverage": "deferred"
+          "coverage": "supported"
         },
         {
           "id": "free",
@@ -260,7 +260,7 @@
         },
         {
           "id": "modular",
-          "coverage": "deferred"
+          "coverage": "supported"
         },
         {
           "id": "campaign",
@@ -303,7 +303,7 @@
         },
         {
           "id": "variableOrder",
-          "coverage": "deferred"
+          "coverage": "supported"
         },
         {
           "id": "realTime",

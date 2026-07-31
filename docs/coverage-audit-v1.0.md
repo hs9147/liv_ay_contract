@@ -219,6 +219,7 @@ Surveyed games    : 1/9 expressible today   (Splendor — 대조군)
 | 2026-07-31 | **`move:workerPlace` + `move:deckBuild` 구현**(`nodeEffects`+`recall` / `into:"discard"`, 픽스처 `dune-imperium-mini`·`dune-imperium-deck-mini`) | **64/113** | **듄: 임페리움 `COVERED`** — 조사 대상 **5/9**. 두 셀 모두 새 동사 없이 기존 동사(`place`·`buy`)에 결여분만 얹어 채움 |
 | 2026-07-31 | **`flow:phase` + `move:draft` 구현**(`phases[]` / `passHands`, 픽스처 `terraforming-mars-research-mini`·`terraforming-mars-draft-mini`) | **66/113** | **테라포밍 마스 `COVERED`** — 조사 대상 **6/9**. 남은 세 게임(팬데믹·글룸헤이븐·TI4)은 각 4셀 |
 | 2026-07-31 | **팬데믹 4셀 구현**(`actionPoints` / `stack`+`pileLimit` / `deckInsert` / `initialState`, 픽스처 `pandemic-mini`·`pandemic-campaign-mini`) | **71/114** | **팬데믹 레거시 `COVERED`** — 조사 대상 **7/9**. 축 L 후보였던 `deckWithInsert`가 효과 `op` 하나로 해결됨. 글룸헤이븐 4→3, TI4는 그대로 4 |
+| 2026-07-31 | **글룸헤이븐 3셀 구현**(hex 축좌표 / `turn.orderBy` / `modules`+`addModule`, 픽스처 `gloomhaven-mini`·`gloomhaven-scenario-mini`) | **74/114** | **글룸헤이븐 `COVERED`** — 조사 대상 **8/9**. TI4만 2셀(`techTree`·`trade`) 남음 |
 이 이력이 체계가 의도대로 닫혔음을 보여준다 — **감사가 셀을 지목하고, 구현이 그 셀을 채우고, 재측정이 효과를 수치로 확인했다.** 다음 증분도 같은 경로를 따른다.
 
 ---

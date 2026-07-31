@@ -2,6 +2,7 @@ export * from "./types";
 export {
   EngineError,
   activePlayer,
+  orderOf,
   createInitialState,
   legalMoves,
   legalMovesFor,

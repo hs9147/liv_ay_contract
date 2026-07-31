@@ -27,7 +27,7 @@ const LINE_DIRECTIONS: [number, number][] = [
  */
 export function lineOfN(def: GameDefinition, state: GameState, player: string, n: number): boolean {
   if (n <= 0 || !def.board) return false;
-  const board = buildBoard(def);
+  const board = buildBoard(def, state);
   const owner = ownerMap(def);
   const own = new Set<string>();
   for (const [pieceId, node] of Object.entries(state.pieces)) {
@@ -114,7 +114,7 @@ export function isThreatened(def: GameDefinition, state: GameState, player: stri
 export function raceToGoal(def: GameDefinition, state: GameState, player: string): boolean {
   if (!def.board || def.board.type !== "squareGrid") return false;
   const goalY = facing(def, player) > 0 ? def.board.height - 1 : 0;
-  const board = buildBoard(def);
+  const board = buildBoard(def, state);
   const owner = ownerMap(def);
   for (const [pieceId, node] of Object.entries(state.pieces)) {
     if (node == null || owner[pieceId] !== player) continue;
@@ -132,7 +132,7 @@ export function raceToGoal(def: GameDefinition, state: GameState, player: string
  */
 export function adjacentPairs(def: GameDefinition, state: GameState, player: string): number {
   if (!def.board) return 0;
-  const board = buildBoard(def);
+  const board = buildBoard(def, state);
   const owner = ownerMap(def);
   const mine = new Set<string>();
   for (const [pieceId, node] of Object.entries(state.pieces)) {

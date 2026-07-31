@@ -22,11 +22,11 @@ migrations/  # Definition migrations across major versions   — added when a v2
 ## Filled matrix cells
 
 Each cell is executable, and each is justified by a real reference game reduced to
-the smallest form that exercises it (29 fixtures, all Golden-Replay verified):
+the smallest form that exercises it (31 fixtures, all Golden-Replay verified):
 
 | Axis | Cell | Reference game (fixture) |
 |------|------|--------------------------|
-| A Space | `nodeGraph`, `squareGrid` (adjacency + coordinates) | 우물고누 / 틱택토·오목 |
+| A Space | `nodeGraph`, `squareGrid` (adjacency + coordinates), **`hex`** (axial coordinates — `step` vectors slide along hex directions), **modular growth** (`buildBoard` reads the state) | 우물고누 / 틱택토·오목 / **글룸헤이븐(미니)** |
 | B Pieces | per-kind movement (typed pieces); card zones (deck/hand/discard) | 여우와 사냥개 / 덱 게임 |
 | C Setup | fixed placement; deal (`initialHandSize`); **campaign** (`initialState` — a session seeded from what the last one left) | 대부분 / 하나비(미니) / **팬데믹 캠페인(미니)** |
 | D Flow | sequential (+turn continuation), simultaneous (+multi-round, leader rotation), fixed-length rounds (`def.rounds`), **turn phases** (`phases[]` — a wrap ends a phase, the round ends when the phases run out) | 피그 / 아발론(리더) / 스시고(미니) / **테라포밍 마스 연구(미니)** |
@@ -49,7 +49,7 @@ the smallest form that exercises it (29 fixtures, all Golden-Replay verified):
 
 ### Next cells
 
-Tier 1–3 ability cells are covered (71 of 114 classified cells). Which cell to fill next
+Tier 1–3 ability cells are covered (74 of 114 classified cells). Which cell to fill next
 is **derived, not asserted**: [`docs/game-survey.json`](./docs/game-survey.json) decomposes
 top-ranked published games into matrix cells, and `npm run coverage` reports which
 unimplemented cell blocks the most of them. The first audit named `flow:round`
@@ -139,6 +139,15 @@ first by that one field, and opens two cubes and two research in. The epidemic i
 worth noting: it had been filed as an axis-L candidate, and once an effect
 vocabulary existed it turned out to be a single `op`. **7 of 9 surveyed games are
 expressible.**
+
+Gloomhaven added three: hex as axial coordinates — six neighbours, and `step`
+vectors read in the same space, so a hex direction slides the way a rook does and
+q3r0 to q1r2 is a straight line no square grid has; turn order decided in play,
+where the `value` of the card you commit is your initiative for the round, making
+a slow card a real cost; and modular boards, which is just `buildBoard(def,
+state)` — the map is the definition plus what play has added, so before the door
+is opened the next room is not unreachable, it does not exist. **8 of 9 surveyed
+games are expressible.**
 See
 [docs/coverage-audit-v1.0.md](./docs/coverage-audit-v1.0.md) for the findings, the
 procedure, and its data-provenance limits. Also remaining: turn phases and card effects,
