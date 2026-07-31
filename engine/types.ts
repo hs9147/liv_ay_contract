@@ -80,6 +80,8 @@ export interface MoveDef {
    * played later (Terraforming Mars' research step).
    */
   into?: "discard" | "hand";
+  /** Let this placement share a node with pieces already there (disease cubes pile up; workers do not). */
+  stack?: boolean;
   /** Restrict this rule to pieces of one kind (typed movement: fox vs hound, pawn vs rook). Absent = all of the mover's pieces. */
   kind?: string;
   /**
@@ -98,7 +100,9 @@ export interface MoveDef {
  */
 export type EffectDef =
   | { op: "gain"; resource: string; amount: number }
-  | { op: "score"; amount: number };
+  | { op: "score"; amount: number }
+  /** Shuffle the player's discard pile and put it back on top of their deck (Pandemic's epidemic). */
+  | { op: "deckInsert" };
 
 export interface CardDef {
   /** Purchase cost (market cards). Omit for deck cards played from hand. */
@@ -134,6 +138,7 @@ export type WinPrimitive =
   | "sequenceComplete"
   | "strikeLimit"
   | "roundLimit"
+  | "pileLimit"
   | "all";
 /** A leaf primitive within an `all` combinator, optionally negated. */
 export interface SubCondition {
@@ -258,6 +263,14 @@ export interface GameDefinition {
    * Drafting is not a verb: it is playing from hand plus this rotation.
    */
   passHands?: { direction: number };
+  /** Axis D — action points: how many actions a player takes before the turn passes. */
+  actionPoints?: number;
+  /**
+   * Axis C — campaign. Starting state carried in from a previous session, merged over the
+   * setup this definition would otherwise produce. A campaign is a sequence of definitions
+   * that seed from what the last one left behind.
+   */
+  initialState?: Partial<GameState>;
 }
 
 export interface GameState {
@@ -310,6 +323,8 @@ export interface GameState {
   phase?: "propose" | "approve" | "quest";
   /** Index into def.phases — which phase of the round is being played (axis D). */
   phaseIndex?: number;
+  /** Actions left in the current player's turn (axis D — action points). */
+  apLeft?: number;
 }
 
 export interface MoveCommand {

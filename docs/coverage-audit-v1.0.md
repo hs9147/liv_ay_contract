@@ -185,6 +185,16 @@ Surveyed games    : 1/9 expressible today   (Splendor — 대조군)
 
 **결과: 테라포밍 마스 `COVERED`, 조사 대상 6/9.** 이로써 조사 대상 중 **네 셀 이상 남은 게임만 남았다** — 팬데믹 레거시·글룸헤이븐·TI4 각 4셀. 이 셋의 잔여는 성격이 다르다: `setup:campaign`(세션 간 상태 영속)·`setup:modular`(플레이 중 자라는 위상)·`flow:variableOrder`(턴 순서가 플레이 중 결정) 같은 **구조적 셀**이 절반이다.
 
+### 2.14 팬데믹 완주 — 축 L 경계의 첫 실측 (2026-07-31)
+
+네 셀을 한 증분에 채웠지만, 주목할 것은 그중 하나다. **`randomness:deckWithInsert`는 §6.1에서 "축 L 후보(예외 성격)"로 분류돼 있었다.** 실제로 구현해 보니 **효과 `op` 하나**였다 — `{op:"deckInsert"}`.
+
+이것이 축 L의 경계에 대한 첫 실측 데이터다: **"트리거+효과"로 보이는 것 중 상당수는, 효과 어휘가 생기고 나면 그냥 효과 하나다.** 축 L이 진짜로 필요한 것은 효과가 아니라 **조건**이 특수한 경우(기물 이력·경로·스크린 카운트 같은 가드)일 가능성이 높다. 축 L 정의를 재개할 때 이 관측을 근거로 삼는다.
+
+나머지 셋도 §6.4의 분해대로였다 — 행동점은 "횟수로 게이팅"(주사위는 "면으로 게이팅"), 큐브는 "기물 종류가 아니라 노드별 수량 누적", 캠페인은 "정의가 이전 상태를 시드로 받는 것".
+
+**결과: 팬데믹 `COVERED`, 조사 대상 7/9.** 남은 둘은 글룸헤이븐(3셀)과 TI4(4셀)이고, 공유 셀이 `setup:modular`·`flow:variableOrder` 둘이라 **실질 잔여는 4셀**이다.
+
 ### 2.4 갱신 이력 — 체계의 첫 적용
 
 | 시점 | 조치 | 구현 셀 | 결과 |
@@ -208,6 +218,7 @@ Surveyed games    : 1/9 expressible today   (Splendor — 대조군)
 | 2026-07-31 | **`winPrimitive:adjacencyScoring` 구현**(개수형 목표 프리미티브, 픽스처 `ark-nova-map-mini`) | **62/113** | **아크 노바(BGG 3위) `COVERED`** — 조사 대상 **4/9** 표현 가능. §2.7이 이름을 바로잡으며 등재한 셀을 실제로 구현. TM 3→2 |
 | 2026-07-31 | **`move:workerPlace` + `move:deckBuild` 구현**(`nodeEffects`+`recall` / `into:"discard"`, 픽스처 `dune-imperium-mini`·`dune-imperium-deck-mini`) | **64/113** | **듄: 임페리움 `COVERED`** — 조사 대상 **5/9**. 두 셀 모두 새 동사 없이 기존 동사(`place`·`buy`)에 결여분만 얹어 채움 |
 | 2026-07-31 | **`flow:phase` + `move:draft` 구현**(`phases[]` / `passHands`, 픽스처 `terraforming-mars-research-mini`·`terraforming-mars-draft-mini`) | **66/113** | **테라포밍 마스 `COVERED`** — 조사 대상 **6/9**. 남은 세 게임(팬데믹·글룸헤이븐·TI4)은 각 4셀 |
+| 2026-07-31 | **팬데믹 4셀 구현**(`actionPoints` / `stack`+`pileLimit` / `deckInsert` / `initialState`, 픽스처 `pandemic-mini`·`pandemic-campaign-mini`) | **71/114** | **팬데믹 레거시 `COVERED`** — 조사 대상 **7/9**. 축 L 후보였던 `deckWithInsert`가 효과 `op` 하나로 해결됨. 글룸헤이븐 4→3, TI4는 그대로 4 |
 이 이력이 체계가 의도대로 닫혔음을 보여준다 — **감사가 셀을 지목하고, 구현이 그 셀을 채우고, 재측정이 효과를 수치로 확인했다.** 다음 증분도 같은 경로를 따른다.
 
 ---

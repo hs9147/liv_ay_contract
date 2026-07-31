@@ -216,6 +216,10 @@
           "coverage": "supported"
         },
         {
+          "id": "pileLimit",
+          "coverage": "supported"
+        },
+        {
           "id": "setCollection",
           "coverage": "deferred"
         },
@@ -260,7 +264,7 @@
         },
         {
           "id": "campaign",
-          "coverage": "deferred"
+          "coverage": "supported"
         },
         {
           "id": "draftSetup",
@@ -287,7 +291,7 @@
         },
         {
           "id": "actionPoint",
-          "coverage": "deferred"
+          "coverage": "supported"
         },
         {
           "id": "priorityPass",
@@ -363,7 +367,7 @@
         },
         {
           "id": "deckWithInsert",
-          "coverage": "deferred"
+          "coverage": "supported"
         }
       ]
     },
@@ -424,7 +428,7 @@
         },
         {
           "id": "resourceCube",
-          "coverage": "deferred"
+          "coverage": "supported"
         }
       ],
       "note": "`tile` is NOT a separate option (matrix doc §6.4): a tile placed into a fixed slot is a typed piece placed by `move:place`. What tile games add is elsewhere — adjacency scoring (`winPrimitive:adjacencyScoring`) and boards whose topology grows during play (`setup:modular`)."

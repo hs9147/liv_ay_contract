@@ -96,6 +96,7 @@
             "enum": ["slide-adjacent-empty", "place", "step", "jump-capture", "gain", "buy", "roll", "hold", "draw", "play", "vote", "questVote", "propose", "approve", "playSequence"],
             "description": "Element axis E. Board: slide-adjacent-empty, place, step, jump-capture. Economy: gain, buy. Press-luck: roll, hold. Deck: draw, play. Social (Tier 3): vote (open plurality-target ballot). questVote (secret succeed/fail ballot; any fail present -> the round fails, contributing to a running team score; who may vote fail is governed by questFailTeams). propose (the current leader picks questTeamSize players). approve (open majority vote on the proposed team; rejection rotates leadership and grows the rejection streak). Cooperative: playSequence (play a hand card, addressed by position, onto the shared ascending stack; a wrong rank is a strike)."
           },
+          "stack": { "type": "boolean", "description": "Element axis B. Let this placement share a node with pieces already there (disease cubes pile up). Omit for placements that claim the node." },
           "kind": { "type": "string", "description": "Restrict this rule to pieces of one kind (typed movement). Omit to apply to all of the mover's pieces." },
           "requiresDie": { "type": "string", "description": "Element axis H. Require and consume a die of this face from the rolled action pool (dice allocation)." },
           "cost": {
@@ -134,7 +135,7 @@
         "required": ["primitive", "subject", "outcome"],
         "description": "Element axis J. A victory is a general primitive (or an `all` combination of primitives) evaluated for a subject player (B2). Evaluated in declaration order (determinism). checkmate = all(isThreatened, noLegalMoves).",
         "properties": {
-          "primitive": { "enum": ["noLegalMoves", "lineOfN", "elimination", "raceToGoal", "isThreatened", "threshold", "teamElimination", "teamParity", "teamThreshold", "rejectionLimit", "sequenceComplete", "strikeLimit", "roundLimit", "all"] },
+          "primitive": { "enum": ["noLegalMoves", "lineOfN", "elimination", "raceToGoal", "isThreatened", "threshold", "teamElimination", "teamParity", "teamThreshold", "rejectionLimit", "sequenceComplete", "strikeLimit", "roundLimit", "pileLimit", "all"] },
           "subject": { "type": "string", "description": "\"active\", \"lastMoved\", or a literal player id." },
           "outcome": { "enum": ["activeLoses", "subjectWins", "draw", "mostPointsWins"], "description": "How the game resolves once the primitive holds. Trigger and resolution are orthogonal. mostPointsWins compares final points (ties -> no winner)." },
           "params": {
@@ -151,7 +152,7 @@
               "additionalProperties": false,
               "required": ["primitive"],
               "properties": {
-                "primitive": { "enum": ["noLegalMoves", "lineOfN", "elimination", "raceToGoal", "isThreatened", "threshold", "teamElimination", "teamParity", "teamThreshold", "rejectionLimit", "sequenceComplete", "strikeLimit", "roundLimit"] },
+                "primitive": { "enum": ["noLegalMoves", "lineOfN", "elimination", "raceToGoal", "isThreatened", "threshold", "teamElimination", "teamParity", "teamThreshold", "rejectionLimit", "sequenceComplete", "strikeLimit", "roundLimit", "pileLimit"] },
                 "not": { "type": "boolean" },
                 "params": {
                   "type": "object",
@@ -201,7 +202,7 @@
               "additionalProperties": false,
               "required": ["op"],
               "properties": {
-                "op": { "enum": ["gain", "score"] },
+                "op": { "enum": ["gain", "score", "deckInsert"] },
                 "resource": { "type": "string", "description": "Required by op `gain`." },
                 "amount": { "type": "integer", "minimum": 1 }
               }
@@ -283,7 +284,7 @@
         "properties": {
           "id": { "type": "string" },
           "primitive": {
-            "enum": ["noLegalMoves", "lineOfN", "elimination", "raceToGoal", "isThreatened", "threshold", "teamElimination", "teamParity", "teamThreshold", "rejectionLimit", "sequenceComplete", "strikeLimit", "roundLimit", "adjacencyScoring"],
+            "enum": ["noLegalMoves", "lineOfN", "elimination", "raceToGoal", "isThreatened", "threshold", "teamElimination", "teamParity", "teamThreshold", "rejectionLimit", "sequenceComplete", "strikeLimit", "roundLimit", "pileLimit", "adjacencyScoring"],
             "description": "A win primitive (pays points once when it holds) or adjacencyScoring, which pays points per adjacent pair of the player's own pieces. adjacencyScoring has no truth value and is not accepted in winConditions."
           },
           "params": { "type": "object", "additionalProperties": false, "properties": { "n": { "type": "integer", "minimum": 1 } } },
@@ -326,13 +327,22 @@
           "additionalProperties": false,
           "required": ["op"],
           "properties": {
-            "op": { "enum": ["gain", "score"] },
+            "op": { "enum": ["gain", "score", "deckInsert"] },
             "resource": { "type": "string", "description": "Required by op `gain`." },
             "amount": { "type": "integer", "minimum": 1 }
           }
         }
       },
       "description": "Element axis E (worker placement). What a board node gives the player who places on it. Placing already blocks the node for everyone else; `recall` frees it again."
+    },
+    "actionPoints": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Element axis D. How many actions a player takes before the turn passes (action-point allowance)."
+    },
+    "initialState": {
+      "type": "object",
+      "description": "Element axis C (campaign). Starting state carried in from a previous session, merged over the setup this definition would otherwise produce."
     },
     "phases": {
       "type": "array",

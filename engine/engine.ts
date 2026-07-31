@@ -143,6 +143,7 @@ export function createInitialState(def: GameDefinition): GameState {
   }
   if (def.rounds !== undefined) state.round = 0;
   if (def.phases) state.phaseIndex = 0;
+  if (def.actionPoints !== undefined) state.apLeft = def.actionPoints;
   if (def.questTeamSize !== undefined) {
     state.leaderIndex = 0;
     state.rejectionStreak = 0;
@@ -157,7 +158,8 @@ export function createInitialState(def: GameDefinition): GameState {
     state.dicePool = pool;
     state.rng = rngAfter;
   }
-  return state;
+  // Campaign: what the previous session left behind overrides this setup (axis C).
+  return def.initialState ? { ...state, ...def.initialState } : state;
 }
 
 export function legalMoves(def: GameDefinition, state: GameState): LegalMove[] {
@@ -212,7 +214,8 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
     } else if (mv.rule === "place" && board) {
       const hasReserve = pieces.some((p) => p.owner === player && state.pieces[p.id] == null);
       if (hasReserve) {
-        for (const node of board.nodes) if (!occupied(node)) out.push({ rule: "place", to: node });
+        // Stacking placements share a node (cubes pile up); ordinary ones claim it.
+        for (const node of board.nodes) if (mv.stack || !occupied(node)) out.push({ rule: "place", to: node });
       }
     } else if (mv.rule === "gain") {
       for (const r of def.resourceTypes ?? []) {
@@ -400,9 +403,17 @@ function applyEffects(state: GameState, player: string, effects: EffectDef[]): P
     if (e.op === "gain") {
       const resources = (patch.resources ??= cloneCounts(state.resources));
       resources[player][e.resource] = (resources[player][e.resource] ?? 0) + e.amount;
-    } else {
+    } else if (e.op === "score") {
       const points = (patch.points ??= { ...state.points });
       points[player] = (points[player] ?? 0) + e.amount;
+    } else {
+      // The discard comes back shuffled and on top, so what was already drawn is drawn again soon.
+      const [shuffled, rngAfter] = seededShuffle(state.discard?.[player] ?? [], patch.rng ?? state.rng ?? 0);
+      const deckZone = (patch.deckZone ??= cloneZones(state.deckZone));
+      const discard = (patch.discard ??= cloneZones(state.discard));
+      deckZone[player] = [...shuffled, ...deckZone[player]];
+      discard[player] = [];
+      patch.rng = rngAfter;
     }
   }
   return patch;
@@ -432,6 +443,18 @@ function rotateHands(def: GameDefinition, state: GameState): Record<string, stri
   const hand: Record<string, string[]> = {};
   for (let i = 0; i < n; i++) hand[order[i]] = state.hand?.[order[(i - shift + n) % n]] ?? [];
   return hand;
+}
+
+/** Most pieces standing on any one node. Board-wide, so the subject player is irrelevant. */
+function tallestPile(state: GameState): number {
+  const perNode: Record<string, number> = {};
+  let tallest = 0;
+  for (const node of Object.values(state.pieces)) {
+    if (node == null) continue;
+    perNode[node] = (perNode[node] ?? 0) + 1;
+    if (perNode[node] > tallest) tallest = perNode[node];
+  }
+  return tallest;
 }
 
 /** Return placed pieces of the recalled kind to reserve, freeing the spaces they held. */
@@ -563,6 +586,7 @@ function leafHolds(
   if (primitive === "sequenceComplete") return (state.stackTop ?? 0) >= (def.sequence?.max ?? Infinity);
   if (primitive === "strikeLimit") return (state.strikes ?? 0) >= (params?.n ?? Infinity);
   if (primitive === "roundLimit") return (state.round ?? 0) >= (params?.n ?? def.rounds ?? Infinity);
+  if (primitive === "pileLimit") return tallestPile(state) >= (params?.n ?? Infinity);
   return false;
 }
 
@@ -600,11 +624,14 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
   if (state.status !== "playing") throw new EngineError("GAME_ENDED");
   const mover = activePlayer(def, state);
   const advance = (patch: Partial<GameState>): GameState => {
-    const turnIndex = (state.turnIndex + 1) % def.turn.order.length;
+    // Action points: the turn stays with the same player until their budget runs out.
+    const apLeft = def.actionPoints !== undefined ? (state.apLeft ?? def.actionPoints) - 1 : 0;
+    const keepsTurn = def.actionPoints !== undefined && apLeft > 0;
+    const turnIndex = keepsTurn ? state.turnIndex : (state.turnIndex + 1) % def.turn.order.length;
     // A round completes when play wraps back to the first seat. Counting it here
     // (rather than per move) keeps it correct for any move rule, including ones
     // that pass the turn early or not at all.
-    const wrapped = turnIndex === 0;
+    const wrapped = !keepsTurn && turnIndex === 0;
     // With phases, one wrap ends a phase; the round ends only when the phases wrap too.
     const phaseIndex =
       wrapped && def.phases ? ((state.phaseIndex ?? 0) + 1) % def.phases.length : state.phaseIndex;
@@ -618,6 +645,7 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
       turnIndex,
       ...(round !== undefined ? { round } : {}),
       ...(phaseIndex !== undefined ? { phaseIndex } : {}),
+      ...(def.actionPoints !== undefined ? { apLeft: keepsTurn ? apLeft : def.actionPoints } : {}),
     };
     // Production pays out before the round's win check, so the round it completes can end the game.
     if (roundEnded && def.production) next = { ...next, resources: produce(def, next) };
@@ -752,16 +780,18 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
     const chosen = legalMovesFor(def, state, mover).find((m) => m.rule === "play" && m.card === cmd.card);
     if (!chosen) throw new EngineError("ILLEGAL_MOVE");
     const hand = cloneZones(state.hand);
-    const discard = cloneZones(state.discard);
     hand[mover].splice(hand[mover].indexOf(cmd.card), 1);
-    discard[mover].push(cmd.card);
     const card = def.cards?.[cmd.card];
     const points = { ...state.points };
     points[mover] = (points[mover] ?? 0) + (card?.points ?? 0);
     // The cost is charged first, so a card's own effects build on what is left.
     const paid = payCost(state, mover, chosen.cost);
     const effects = card?.effects ? applyEffects({ ...state, ...paid, points }, mover, card.effects) : {};
-    return advance({ hand, discard, points, ...paid, ...effects });
+    // The card lands in the discard after its effects resolve, so an effect that clears
+    // the discard (deckInsert) does not take the card that caused it with it.
+    const discard = cloneZones(effects.discard ?? state.discard);
+    discard[mover].push(cmd.card);
+    return advance({ hand, points, ...paid, ...effects, discard });
   }
 
   if (cmd.type === "vote") {

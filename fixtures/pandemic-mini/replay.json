@@ -1,0 +1,560 @@
+{
+  "game": "pandemic-mini",
+  "note": "Golden Replay. Three things run at once. apLeft counts 2, 1, then back to 2 as the turn passes — a turn is a budget, and A acts twice before B acts at all. phaseIndex holds at 0 while both players infect and flips to 1 for the research step, so the round is four turns rather than two. And the cubes pile: c1 takes two, c2 takes one, and on the last command a third cube lands on c2. The game ends with winner null — the shared loss, the same outcome hanabi-mini uses, reached here at 2 research points each with the cure four away.",
+  "commands": [
+    {
+      "type": "place",
+      "to": "c1"
+    },
+    {
+      "type": "place",
+      "to": "c2"
+    },
+    {
+      "type": "place",
+      "to": "c3"
+    },
+    {
+      "type": "place",
+      "to": "c1"
+    },
+    {
+      "type": "play",
+      "card": "cure"
+    },
+    {
+      "type": "play",
+      "card": "cure"
+    },
+    {
+      "type": "play",
+      "card": "cure"
+    },
+    {
+      "type": "play",
+      "card": "cure"
+    },
+    {
+      "type": "place",
+      "to": "c2"
+    },
+    {
+      "type": "place",
+      "to": "c3"
+    },
+    {
+      "type": "place",
+      "to": "c2"
+    }
+  ],
+  "snapshots": [
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "a1": "c1",
+        "a2": null,
+        "a3": null,
+        "a4": null,
+        "b1": null,
+        "b2": null,
+        "b3": null,
+        "b4": null
+      },
+      "points": {
+        "A": 0,
+        "B": 0
+      },
+      "deckZone": {
+        "A": [
+          "epidemic",
+          "cure"
+        ],
+        "B": [
+          "epidemic",
+          "cure"
+        ]
+      },
+      "hand": {
+        "A": [
+          "cure",
+          "cure"
+        ],
+        "B": [
+          "cure",
+          "cure"
+        ]
+      },
+      "discard": {
+        "A": [],
+        "B": []
+      },
+      "phaseIndex": 0,
+      "apLeft": 1,
+      "rng": 5
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "c1",
+        "a2": "c2",
+        "a3": null,
+        "a4": null,
+        "b1": null,
+        "b2": null,
+        "b3": null,
+        "b4": null
+      },
+      "points": {
+        "A": 0,
+        "B": 0
+      },
+      "deckZone": {
+        "A": [
+          "epidemic",
+          "cure"
+        ],
+        "B": [
+          "epidemic",
+          "cure"
+        ]
+      },
+      "hand": {
+        "A": [
+          "cure",
+          "cure"
+        ],
+        "B": [
+          "cure",
+          "cure"
+        ]
+      },
+      "discard": {
+        "A": [],
+        "B": []
+      },
+      "phaseIndex": 0,
+      "apLeft": 2,
+      "rng": 5
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "c1",
+        "a2": "c2",
+        "a3": null,
+        "a4": null,
+        "b1": "c3",
+        "b2": null,
+        "b3": null,
+        "b4": null
+      },
+      "points": {
+        "A": 0,
+        "B": 0
+      },
+      "deckZone": {
+        "A": [
+          "epidemic",
+          "cure"
+        ],
+        "B": [
+          "epidemic",
+          "cure"
+        ]
+      },
+      "hand": {
+        "A": [
+          "cure",
+          "cure"
+        ],
+        "B": [
+          "cure",
+          "cure"
+        ]
+      },
+      "discard": {
+        "A": [],
+        "B": []
+      },
+      "phaseIndex": 0,
+      "apLeft": 1,
+      "rng": 5
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "a1": "c1",
+        "a2": "c2",
+        "a3": null,
+        "a4": null,
+        "b1": "c3",
+        "b2": "c1",
+        "b3": null,
+        "b4": null
+      },
+      "points": {
+        "A": 0,
+        "B": 0
+      },
+      "deckZone": {
+        "A": [
+          "epidemic",
+          "cure"
+        ],
+        "B": [
+          "epidemic",
+          "cure"
+        ]
+      },
+      "hand": {
+        "A": [
+          "cure",
+          "cure"
+        ],
+        "B": [
+          "cure",
+          "cure"
+        ]
+      },
+      "discard": {
+        "A": [],
+        "B": []
+      },
+      "phaseIndex": 1,
+      "apLeft": 2,
+      "rng": 5
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "a1": "c1",
+        "a2": "c2",
+        "a3": null,
+        "a4": null,
+        "b1": "c3",
+        "b2": "c1",
+        "b3": null,
+        "b4": null
+      },
+      "points": {
+        "A": 1,
+        "B": 0
+      },
+      "deckZone": {
+        "A": [
+          "epidemic",
+          "cure"
+        ],
+        "B": [
+          "epidemic",
+          "cure"
+        ]
+      },
+      "hand": {
+        "A": [
+          "cure"
+        ],
+        "B": [
+          "cure",
+          "cure"
+        ]
+      },
+      "discard": {
+        "A": [
+          "cure"
+        ],
+        "B": []
+      },
+      "phaseIndex": 1,
+      "apLeft": 1,
+      "rng": 5
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "c1",
+        "a2": "c2",
+        "a3": null,
+        "a4": null,
+        "b1": "c3",
+        "b2": "c1",
+        "b3": null,
+        "b4": null
+      },
+      "points": {
+        "A": 2,
+        "B": 0
+      },
+      "deckZone": {
+        "A": [
+          "epidemic",
+          "cure"
+        ],
+        "B": [
+          "epidemic",
+          "cure"
+        ]
+      },
+      "hand": {
+        "A": [],
+        "B": [
+          "cure",
+          "cure"
+        ]
+      },
+      "discard": {
+        "A": [
+          "cure",
+          "cure"
+        ],
+        "B": []
+      },
+      "phaseIndex": 1,
+      "apLeft": 2,
+      "rng": 5
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "c1",
+        "a2": "c2",
+        "a3": null,
+        "a4": null,
+        "b1": "c3",
+        "b2": "c1",
+        "b3": null,
+        "b4": null
+      },
+      "points": {
+        "A": 2,
+        "B": 1
+      },
+      "deckZone": {
+        "A": [
+          "epidemic",
+          "cure"
+        ],
+        "B": [
+          "epidemic",
+          "cure"
+        ]
+      },
+      "hand": {
+        "A": [],
+        "B": [
+          "cure"
+        ]
+      },
+      "discard": {
+        "A": [
+          "cure",
+          "cure"
+        ],
+        "B": [
+          "cure"
+        ]
+      },
+      "phaseIndex": 1,
+      "apLeft": 1,
+      "rng": 5
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "a1": "c1",
+        "a2": "c2",
+        "a3": null,
+        "a4": null,
+        "b1": "c3",
+        "b2": "c1",
+        "b3": null,
+        "b4": null
+      },
+      "points": {
+        "A": 2,
+        "B": 2
+      },
+      "deckZone": {
+        "A": [
+          "epidemic",
+          "cure"
+        ],
+        "B": [
+          "epidemic",
+          "cure"
+        ]
+      },
+      "hand": {
+        "A": [],
+        "B": []
+      },
+      "discard": {
+        "A": [
+          "cure",
+          "cure"
+        ],
+        "B": [
+          "cure",
+          "cure"
+        ]
+      },
+      "phaseIndex": 0,
+      "apLeft": 2,
+      "rng": 5
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "a1": "c1",
+        "a2": "c2",
+        "a3": "c2",
+        "a4": null,
+        "b1": "c3",
+        "b2": "c1",
+        "b3": null,
+        "b4": null
+      },
+      "points": {
+        "A": 2,
+        "B": 2
+      },
+      "deckZone": {
+        "A": [
+          "epidemic",
+          "cure"
+        ],
+        "B": [
+          "epidemic",
+          "cure"
+        ]
+      },
+      "hand": {
+        "A": [],
+        "B": []
+      },
+      "discard": {
+        "A": [
+          "cure",
+          "cure"
+        ],
+        "B": [
+          "cure",
+          "cure"
+        ]
+      },
+      "phaseIndex": 0,
+      "apLeft": 1,
+      "rng": 5
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "c1",
+        "a2": "c2",
+        "a3": "c2",
+        "a4": "c3",
+        "b1": "c3",
+        "b2": "c1",
+        "b3": null,
+        "b4": null
+      },
+      "points": {
+        "A": 2,
+        "B": 2
+      },
+      "deckZone": {
+        "A": [
+          "epidemic",
+          "cure"
+        ],
+        "B": [
+          "epidemic",
+          "cure"
+        ]
+      },
+      "hand": {
+        "A": [],
+        "B": []
+      },
+      "discard": {
+        "A": [
+          "cure",
+          "cure"
+        ],
+        "B": [
+          "cure",
+          "cure"
+        ]
+      },
+      "phaseIndex": 0,
+      "apLeft": 2,
+      "rng": 5
+    },
+    {
+      "status": "ended",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "c1",
+        "a2": "c2",
+        "a3": "c2",
+        "a4": "c3",
+        "b1": "c3",
+        "b2": "c1",
+        "b3": "c2",
+        "b4": null
+      },
+      "points": {
+        "A": 2,
+        "B": 2
+      },
+      "deckZone": {
+        "A": [
+          "epidemic",
+          "cure"
+        ],
+        "B": [
+          "epidemic",
+          "cure"
+        ]
+      },
+      "hand": {
+        "A": [],
+        "B": []
+      },
+      "discard": {
+        "A": [
+          "cure",
+          "cure"
+        ],
+        "B": [
+          "cure",
+          "cure"
+        ]
+      },
+      "phaseIndex": 0,
+      "apLeft": 1,
+      "rng": 5
+    }
+  ]
+}

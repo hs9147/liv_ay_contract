@@ -22,13 +22,13 @@ migrations/  # Definition migrations across major versions   — added when a v2
 ## Filled matrix cells
 
 Each cell is executable, and each is justified by a real reference game reduced to
-the smallest form that exercises it (27 fixtures, all Golden-Replay verified):
+the smallest form that exercises it (29 fixtures, all Golden-Replay verified):
 
 | Axis | Cell | Reference game (fixture) |
 |------|------|--------------------------|
 | A Space | `nodeGraph`, `squareGrid` (adjacency + coordinates) | 우물고누 / 틱택토·오목 |
 | B Pieces | per-kind movement (typed pieces); card zones (deck/hand/discard) | 여우와 사냥개 / 덱 게임 |
-| C Setup | fixed placement; **deal** (`initialHandSize`) | 대부분 / 하나비(미니) |
+| C Setup | fixed placement; deal (`initialHandSize`); **campaign** (`initialState` — a session seeded from what the last one left) | 대부분 / 하나비(미니) / **팬데믹 캠페인(미니)** |
 | D Flow | sequential (+turn continuation), simultaneous (+multi-round, leader rotation), fixed-length rounds (`def.rounds`), **turn phases** (`phases[]` — a wrap ends a phase, the round ends when the phases run out) | 피그 / 아발론(리더) / 스시고(미니) / **테라포밍 마스 연구(미니)** |
 | E Actions | …`vote` (open), `questVote` (secret), `propose`, `approve`, `playSequence` (by hand position), card effects (`cards[].effects`, dispatched by `op`), **worker placement** (`nodeEffects` + `recall`), **deck building** (`into:"discard"`) | …아발론(리더) / 아크 노바(미니) / **듄: 임페리움(미니)** |
 | F Rules | `all` combinator (AND/NOT), royal check, `isThreatened` | 미니 체크메이트 |
@@ -49,7 +49,7 @@ the smallest form that exercises it (27 fixtures, all Golden-Replay verified):
 
 ### Next cells
 
-Tier 1–3 ability cells are covered (66 of 113 classified cells). Which cell to fill next
+Tier 1–3 ability cells are covered (71 of 114 classified cells). Which cell to fill next
 is **derived, not asserted**: [`docs/game-survey.json`](./docs/game-survey.json) decomposes
 top-ranked published games into matrix cells, and `npm run coverage` reports which
 unimplemented cell blocks the most of them. The first audit named `flow:round`
@@ -129,6 +129,16 @@ leave is the card your opponent gets. **6 of 9 surveyed games are expressible**;
 the three that remain (Pandemic Legacy, Gloomhaven, Twilight Imperium) are four
 cells each, and half of those are structural — campaign persistence, a board that
 grows during play, turn order decided in play.
+
+Pandemic took four: an action-point budget (a turn ends when the budget does —
+the same family as action dice, gating by count instead of by face), cubes that
+stack on a city with a `pileLimit` primitive reading the tallest pile, the
+epidemic that shuffles a discard back on top of a deck, and campaign
+persistence as `initialState` — the second session's definition differs from the
+first by that one field, and opens two cubes and two research in. The epidemic is
+worth noting: it had been filed as an axis-L candidate, and once an effect
+vocabulary existed it turned out to be a single `op`. **7 of 9 surveyed games are
+expressible.**
 See
 [docs/coverage-audit-v1.0.md](./docs/coverage-audit-v1.0.md) for the findings, the
 procedure, and its data-provenance limits. Also remaining: turn phases and card effects,
