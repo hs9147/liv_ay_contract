@@ -357,6 +357,21 @@ function spendDie(state: GameState, die?: string): Partial<GameState> {
   return { dicePool: pool };
 }
 
+/**
+ * Round-boundary output: every player gains each entry's `resource` equal to what they
+ * hold of `from`. Production is not drawn from `supply` — a production track pays out of
+ * the general stock, which is why holding it is worth more than taking the resource once.
+ */
+function produce(def: GameDefinition, state: GameState): Record<string, Record<string, number>> {
+  const resources = cloneCounts(state.resources);
+  for (const player of def.players) {
+    for (const p of def.production!) {
+      resources[player][p.resource] = (resources[player][p.resource] ?? 0) + (resources[player][p.from] ?? 0);
+    }
+  }
+  return resources;
+}
+
 /** Award every objective's points to each player who satisfies it. Pure; returns a new state. */
 function scoreObjectives(def: GameDefinition, state: GameState): GameState {
   if (!def.objectives?.length) return state;
@@ -514,8 +529,8 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
     // A round completes when play wraps back to the first seat. Counting it here
     // (rather than per move) keeps it correct for any move rule, including ones
     // that pass the turn early or not at all.
-    const wrapped = def.rounds !== undefined && turnIndex === 0;
-    const round = wrapped ? (state.round ?? 0) + 1 : state.round;
+    const wrapped = turnIndex === 0;
+    const round = wrapped && def.rounds !== undefined ? (state.round ?? 0) + 1 : state.round;
     let next: GameState = {
       ...state,
       ...patch,
@@ -524,6 +539,8 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
       turnIndex,
       ...(round !== undefined ? { round } : {}),
     };
+    // Production pays out before the round's win check, so the round it completes can end the game.
+    if (wrapped && def.production) next = { ...next, resources: produce(def, next) };
     // A fresh pool is rolled each round: last round's unspent dice do not carry over.
     if (wrapped && def.actionDice) {
       const [pool, rngAfter] = rollDicePool(def, next.rng ?? 0);

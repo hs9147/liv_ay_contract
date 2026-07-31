@@ -109,6 +109,15 @@ Surveyed games    : 1/9 expressible today   (Splendor — 대조군)
 
 **주의:** 제거는 커버리지 수치를 좋아 보이게 하는 방향이므로, **실증 픽스처를 댈 수 있을 때만** 한다(§6.4 표의 마지막 열). 이 재심사로 플레이 가능해진 게임은 없다 — 갭의 *이름*만 정확해졌다.
 
+### 2.8 보류 해제 — 데이터가 다시 1순위를 지목한다 (2026-07-31)
+
+보류의 전제는 “**차단 수 3게임 동률 4개** — 우선순위가 데이터에서 나오지 않는다”였다(§2.5). §2.7의 재심사가 그 동률을 **2개**(`economy:production`·`move:cardDriven`)로 줄였고, 그중 하나를 채우자 전제가 완전히 해소됐다.
+
+- **`economy:production` 구현** — 라운드 경계마다 보유한 `from`만큼 `resource`를 지급한다(픽스처 `terraforming-mars-mini`). **행동 없이 상태에서 산출이 나오는 첫 셀**이며, 훅은 `flow:round`가 이미 열어둔 라운드 경계를 재사용한다(행동 주사위 재굴림과 같은 지점).
+- **결과: `move:cardDriven`이 단독 1순위(3게임 — Brass·아크노바·테라포밍 마스).** 동률이 아니므로 **감사가 다시 "지시"할 수 있는 상태**다.
+
+**다음 셀은 `move:cardDriven`이며, 이것은 앞선 셀들과 성격이 다르다.** 카드가 *효과를 실행*한다는 것은 곧 **효과 DSL**을 정의한다는 뜻이고, 효과를 게임별 코드로 넣는 순간 위장된 `ChessManager`(B2 위반)가 된다. 즉 이 셀은 "한 셀 더 채우기"가 아니라 **축 F(Trigger→Condition→Action)의 본체를 여는 작업**이며, 축 L(특수 규칙)이 기다리고 있는 것도 정확히 같은 기계다. 착수 전에 효과 어휘의 범위를 먼저 정해야 한다.
+
 ### 2.4 갱신 이력 — 체계의 첫 적용
 
 | 시점 | 조치 | 구현 셀 | 결과 |
@@ -125,6 +134,7 @@ Surveyed games    : 1/9 expressible today   (Splendor — 대조군)
 | 2026-07-31 | **`setup:asymmetric` 판정**(§3.2 2단계 적용) — 중복 셀로 확인해 어휘에서 제거 + 조사 2건 정정. **코드 변경 없음** | 57/**118** | 비대칭 시작은 `pieces[].owner/kind` + `moves[].players` + `playerRoles`의 조합이며 이미 픽스처 3종이 실증한다([매트릭스 §6.3](./boardgame-element-matrix-v1.0.md#63-setupasymmetric-판정-완료--기존-셀-조합으로-표현-2026-07)). TI4 8→7, **반지전쟁 2→1** |
 | 2026-07-31 | **`randomness:actionDice` 구현**(`actionDice` + `moves[].requiresDie`, 픽스처 `war-of-the-ring-mini`) | **58/118** | **반지전쟁 `COVERED` — 조사 대상 랭킹 게임 중 최초.** 표현 가능 게임 1/9(대조군만)→2/9. 재개 조건 **G-CELL ①**(특정 게임을 목표로 삼아 잔여 셀이 요구사항이 된 경우)에 따른 증분 |
 | 2026-07-31 | **잔여 차단 셀 전수 재심사**(§3.2 2단계 소급 적용) — 5셀 중복 판정·제거, 1셀 신설(`winPrimitive:adjacencyScoring`). **코드 변경 없음** | 58/**113** | `board:network`·`economy:incomeTrack`·`economy:influenceTrack`·`pieceKind:tile`+`move:tilePlace`·`winPrimitive:cooperative` 제거([매트릭스 §6.4](./boardgame-element-matrix-v1.0.md)). Brass 6→3, 아크노바 3→2, 두네 3→2, 팬데믹 5→4, 글룸헤이븐 5→4, TM 6→5 |
+| 2026-07-31 | **`economy:production` 구현**(`production: [{resource, from}]`, 픽스처 `terraforming-mars-mini`) | **59/113** | 3게임 차단 동률이 깨지고 **`move:cardDriven`이 단독 1순위(3게임)** 로 부상 — 보류 이후 처음으로 감사가 다시 단일 1순위를 지목한다(보류의 전제였던 "데이터가 1순위를 못 정한다"가 해소). Brass 3→2, TI4 6→5, TM 5→4 |
 
 이 이력이 체계가 의도대로 닫혔음을 보여준다 — **감사가 셀을 지목하고, 구현이 그 셀을 채우고, 재측정이 효과를 수치로 확인했다.** 다음 증분도 같은 경로를 따른다.
 

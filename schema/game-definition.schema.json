@@ -277,6 +277,20 @@
       },
       "description": "Element axis H. Roll `count` dice from `faces` at setup and again each round; moves with requiresDie consume matching faces. What you rolled decides what you may do."
     },
+    "production": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["resource", "from"],
+        "properties": {
+          "resource": { "type": "string" },
+          "from": { "type": "string" }
+        }
+      },
+      "description": "Element axis I. At each round boundary every player gains `resource` equal to their `from` stock. Output is created, not drawn from supply — that is what makes a production track worth more than taking the resource once."
+    },
     "rounds": {
       "type": "integer",
       "minimum": 1,

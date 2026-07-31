@@ -206,6 +206,8 @@ export interface GameDefinition {
   objectives?: ObjectiveDef[];
   /** Axis H — action dice: roll `count` dice from `faces` each round; moves consume matching faces via requiresDie. */
   actionDice?: { count: number; faces: string[] };
+  /** Axis I — production: at each round boundary every player gains `resource` equal to their `from` stock. */
+  production?: { resource: string; from: string }[];
 }
 
 export interface GameState {

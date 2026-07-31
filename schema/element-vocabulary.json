@@ -393,7 +393,7 @@
         },
         {
           "id": "production",
-          "coverage": "deferred"
+          "coverage": "supported"
         },
         {
           "id": "techTree",
