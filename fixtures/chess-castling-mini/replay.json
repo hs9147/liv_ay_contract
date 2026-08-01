@@ -1,0 +1,113 @@
+{
+  "game": "chess-castling-mini",
+  "note": "Golden Replay. The enemy rook on c2 covers the castle's transit square, so command 1 is the king waiting — a pawn tempo is all the cover costs, but it is a real tempo. Command 2 is the cover leaving to start its own race down the c0 file, and command 3 is the whole cell in one line of the snapshot: one command, two pieces — the king steps its skipping vector to r0c3 and the movePiece effect carries the rook to r0c2, closing both pieces' histories in the moved ledger. The rook now stands on the file the enemy just freed. Command 4 captures the pawn to open the invasion file; command 5 is the castled rook reaching the far rank first. B's dive still needed one more move — castling's compound is exactly the tempo A wins by.",
+  "commands": [
+    {
+      "type": "move",
+      "piece": "pawn",
+      "to": "r2c0"
+    },
+    {
+      "type": "move",
+      "piece": "rookB",
+      "to": "r3c0"
+    },
+    {
+      "type": "move",
+      "piece": "king",
+      "to": "r0c3"
+    },
+    {
+      "type": "move",
+      "piece": "rookB",
+      "to": "r2c0"
+    },
+    {
+      "type": "move",
+      "piece": "rookA",
+      "to": "r3c2"
+    }
+  ],
+  "snapshots": [
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "king": "r0c1",
+        "rookA": "r0c4",
+        "pawn": "r2c0",
+        "rookB": "r3c2"
+      },
+      "moved": {
+        "pawn": true
+      }
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "king": "r0c1",
+        "rookA": "r0c4",
+        "pawn": "r2c0",
+        "rookB": "r3c0"
+      },
+      "moved": {
+        "pawn": true,
+        "rookB": true
+      }
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "king": "r0c3",
+        "rookA": "r0c2",
+        "pawn": "r2c0",
+        "rookB": "r3c0"
+      },
+      "moved": {
+        "pawn": true,
+        "rookB": true,
+        "rookA": true,
+        "king": true
+      }
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "king": "r0c3",
+        "rookA": "r0c2",
+        "pawn": null,
+        "rookB": "r2c0"
+      },
+      "moved": {
+        "pawn": true,
+        "rookB": true,
+        "rookA": true,
+        "king": true
+      }
+    },
+    {
+      "status": "ended",
+      "winner": "A",
+      "turnIndex": 1,
+      "pieces": {
+        "king": "r0c3",
+        "rookA": "r3c2",
+        "pawn": null,
+        "rookB": "r2c0"
+      },
+      "moved": {
+        "pawn": true,
+        "rookB": true,
+        "rookA": true,
+        "king": true
+      }
+    }
+  ]
+}

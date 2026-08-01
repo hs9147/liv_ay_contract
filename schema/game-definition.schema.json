@@ -116,6 +116,7 @@
           "lastMoveThrough": { "type": "boolean", "description": "Element axis E (lastMoveGuard). The rule offers only destinations the last-moved piece passed over; the window closes when the next move overwrites lastMove. En passant." },
           "unmovedOnly": { "type": "boolean", "description": "Element axis E. The rule is open only to pieces that have never moved (pawn double step, castling). The engine keeps the moved ledger." },
           "withinNodes": { "type": "array", "minItems": 1, "items": { "type": "string" }, "description": "Element axis E (zoneRestricted). Confine this rule's destinations to a fixed node set. The board does not shrink — other rules roam it freely; this rule alone is walled in. Janggi/xiangqi palace." },
+          "throughSafety": { "type": "boolean", "description": "Element axis E (throughSafety). Every square strictly between from and to must be empty and out of the enemy's capturing reach, and the mover may not start from an attacked square; the landing square is the royal filter's job. Castling's through-check rule." },
           "stack": { "type": "boolean", "description": "Element axis B. Let this placement share a node with pieces already there (disease cubes pile up). Omit for placements that claim the node." },
           "kind": { "type": "string", "description": "Restrict this rule to pieces of one kind (typed movement). Omit to apply to all of the mover's pieces." },
           "requiresDie": { "type": "string", "description": "Element axis H. Require and consume a die of this face from the rolled action pool (dice allocation)." },
@@ -134,12 +135,14 @@
               "additionalProperties": false,
               "required": ["op"],
               "properties": {
-                "op": { "enum": ["gain", "score", "deckInsert", "addModule", "transformKind", "removePiece"] },
+                "op": { "enum": ["gain", "score", "deckInsert", "addModule", "transformKind", "removePiece", "movePiece"] },
                 "target": { "enum": ["lastMoved"], "description": "Required by op `removePiece`: which piece it removes." },
                 "resource": { "type": "string", "description": "Required by op `gain`." },
                 "amount": { "type": "integer", "minimum": 1 },
                 "module": { "type": "string", "description": "Required by op `addModule`." },
-                "kind": { "type": "string", "description": "Required by op `transformKind`: the moved piece's new kind." }
+                "kind": { "type": "string", "description": "Required by op `transformKind`: the moved piece's new kind." },
+                "piece": { "type": "string", "description": "Required by op `movePiece`: the displaced piece (castling's rook)." },
+                "to": { "type": "string", "description": "Required by op `movePiece`: where the displaced piece lands." }
               }
             },
             "description": "Element axis E (moveEffects). Fired when this move executes, applied to the mover with the moved piece in context. Gated by `when`; absent gate = every execution. Promotion = transformKind when.farRank."

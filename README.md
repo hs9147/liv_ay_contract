@@ -22,7 +22,7 @@ migrations/  # Definition migrations across major versions   — added when a v2
 ## Filled matrix cells
 
 Each cell is executable, and each is justified by a real reference game reduced to
-the smallest form that exercises it (40 fixtures, all Golden-Replay verified):
+the smallest form that exercises it (41 fixtures, all Golden-Replay verified):
 
 | Axis | Cell | Reference game (fixture) |
 |------|------|--------------------------|
@@ -30,7 +30,7 @@ the smallest form that exercises it (40 fixtures, all Golden-Replay verified):
 | B Pieces | per-kind movement (typed pieces); card zones (deck/hand/discard) | 여우와 사냥개 / 덱 게임 |
 | C Setup | fixed placement; deal (`initialHandSize`); **campaign** (`initialState` — a session seeded from what the last one left) | 대부분 / 하나비(미니) / **팬데믹 캠페인(미니)** |
 | D Flow | sequential (+turn continuation), simultaneous (+multi-round, leader rotation), fixed-length rounds (`def.rounds`), **turn phases** (`phases[]` — a wrap ends a phase, the round ends when the phases run out) | 피그 / 아발론(리더) / 스시고(미니) / **테라포밍 마스 연구(미니)** |
-| E Actions | …`vote` (open), `questVote` (secret), `propose`, `approve`, `playSequence` (by hand position), card effects (`cards[].effects`, dispatched by `op`), worker placement (`nodeEffects` + `recall`), deck building (`into:"discard"`), screen slide (`screens`), move effects (`moves[].effects` + `when` — promotion transforms the piece's kind, and every kind-filtered rule follows it), **zone restriction** (`withinNodes` — one rule walled into a fixed node set while the board stays whole) | …듄: 임페리움(미니) / 장기 포(미니) / 체스 프로모션(미니) / **장기 궁성(미니)** |
+| E Actions | …`vote` (open), `questVote` (secret), `propose`, `approve`, `playSequence` (by hand position), card effects (`cards[].effects`, dispatched by `op`), worker placement (`nodeEffects` + `recall`), deck building (`into:"discard"`), screen slide (`screens`), move effects (`moves[].effects` + `when` — promotion transforms the piece's kind, and every kind-filtered rule follows it), **zone restriction** (`withinNodes` — one rule walled into a fixed node set while the board stays whole), **castling** (`throughSafety` + a `movePiece` effect — one command, two pieces) | …듄: 임페리움(미니) / 장기 포(미니) / 체스 프로모션(미니) / 장기 궁성(미니) / **체스 캐슬링(미니)** |
 | F Rules | `all` combinator (AND/NOT), royal check, `isThreatened` | 미니 체크메이트 |
 | G Information | perfect info; hidden hand; hidden roles; secret ballot; **inverted hand** (`handVisibility:"others"` — you see every hand but your own) | 덱 게임 / 마피아 / 아발론 / **하나비(미니)** |
 | H Randomness | seeded PRNG (dice + deck shuffle + reshuffle), press-your-luck turn continuation, **action dice** (the rolled faces gate which moves exist) | 피그 / 스플렌더(셔플) / **반지전쟁(미니)** |
@@ -49,7 +49,7 @@ the smallest form that exercises it (40 fixtures, all Golden-Replay verified):
 
 ### Next cells
 
-Tier 1–3 ability cells are covered (89 of 99 classified cells). Which cell to fill next
+Tier 1–3 ability cells are covered (90 of 99 classified cells). Which cell to fill next
 is **derived, not asserted**: [`docs/game-survey.json`](./docs/game-survey.json) decomposes
 top-ranked published games into matrix cells, and `npm run coverage` reports which
 unimplemented cell blocks the most of them. The first audit named `flow:round`
@@ -206,7 +206,13 @@ trio: `withinNodes` confines one rule's destinations to a fixed node set while
 the board stays whole, and the fixture's replay measures what the wall costs —
 a lone chariot can never run down a general on an open board, but inside the
 six-node palace its row-plus-column net eventually covers every square the
-general is allowed to want.
+general is allowed to want. Castling then closes the guard family: the king
+steps a skipping vector while a `movePiece` effect carries the rook — one
+command, two pieces, both histories closed — and `throughSafety` is the
+through-check rule, refusing a transit square inside the enemy's capturing
+reach. The fixture's replay prices it: covering the transit costs the king
+exactly one pawn tempo, and the compound move wins the rook race by exactly
+that tempo back.
 
 ## Develop
 

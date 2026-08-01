@@ -7,7 +7,7 @@
 // combinations over general primitives (axis F). Games are pure data.
 
 import type { Command, EffectDef, GameDefinition, GameState, LegalMove, WinConditionDef } from "./types";
-import { buildBoard, facing, ownerMap } from "./board";
+import { buildBoard, facing, ownerMap, type Board } from "./board";
 import {
   adjacentPairs,
   elimination,
@@ -187,8 +187,12 @@ export function legalMoves(def: GameDefinition, state: GameState): LegalMove[] {
  * Candidate moves before king-safety filtering. For coordinate topologies with a
  * `royal` piece, a pseudo-move may leave the mover's own royal in check; use it
  * for attack detection (isThreatened), not as the set a player may actually pick.
+ *
+ * `forAttack` generates only the capturing reach — step rules whose target may
+ * capture — and excludes throughSafety rules, which cannot capture and whose own
+ * safety guard would otherwise recurse into this very projection.
  */
-export function pseudoMovesFor(def: GameDefinition, state: GameState, player: string): LegalMove[] {
+export function pseudoMovesFor(def: GameDefinition, state: GameState, player: string, forAttack = false): LegalMove[] {
   if (state.status !== "playing") return [];
   const board = def.board ? buildBoard(def, state) : null;
   const pieces = def.pieces ?? [];
@@ -202,6 +206,8 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
 
   const phase = def.phases?.[state.phaseIndex ?? 0];
   for (const mv of def.moves) {
+    // Attack projection: only rules that could capture threaten a square.
+    if (forAttack && (mv.throughSafety || mv.rule !== "step" || mv.params?.target === "empty")) continue;
     // Turn phases: only the moves this phase allows exist right now.
     if (phase && !phase.moves.includes(mv.id)) continue;
     // Variable player powers: a rule declared for specific players is unavailable
@@ -303,14 +309,21 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
       const through = mv.lastMoveThrough ? passedThrough(def, state) : null;
       // zoneRestricted: this rule's destinations are walled into a fixed node set (the palace).
       const zone = mv.withinNodes ? new Set(mv.withinNodes) : null;
+      // throughSafety: the enemy's capturing reach, computed once for this rule.
+      const unsafe = mv.throughSafety ? unsafeFor(def, state, player) : null;
+      // Castling: the partner piece the effect displaces must be unmoved too.
+      const partnerMoved =
+        mv.unmovedOnly && (mv.effects?.some((e) => e.op === "movePiece" && state.moved?.[e.piece]) ?? false);
       const f = forward ? facing(def, player) : 1;
       const reach = range ?? 1;
       for (const p of pieces) {
         if (p.owner !== player) continue;
         if (mv.kind && kindOf(p) !== mv.kind) continue;
-        if (mv.unmovedOnly && state.moved?.[p.id]) continue;
+        if (mv.unmovedOnly && (state.moved?.[p.id] || partnerMoved)) continue;
         const from = state.pieces[p.id];
         if (from == null) continue;
+        // Cannot castle out of check: a throughSafety move may not start from an attacked square.
+        if (unsafe?.has(from)) continue;
         const c = board.coordOf(from);
         if (!c) continue;
         for (const [dx, dy] of vectors) {
@@ -321,6 +334,9 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
           for (let k = 1; k <= reach; k++) {
             const dest = board.nodeAt(c[0] + dx * k, c[1] + dy * f * k);
             if (!dest) break;
+            // throughSafety: the vector may skip squares (castling's [2,0]); every square
+            // strictly between must be empty and outside the enemy's capturing reach.
+            if (unsafe && transitUnsafe(board, c, dx * k, dy * f * k, nodeToPiece, unsafe)) continue;
             const occupantId = nodeToPiece.get(dest);
             const mayLand = screens === undefined || jumped === screens;
             if (occupantId == null) {
@@ -482,6 +498,34 @@ function passedThrough(def: GameDefinition, state: GameState): Set<string> {
   return out;
 }
 
+/** Every square some enemy of `player` could capture on right now (throughSafety's projection). */
+function unsafeFor(def: GameDefinition, state: GameState, player: string): Set<string> {
+  const out = new Set<string>();
+  for (const enemy of def.turn.order) {
+    if (enemy === player) continue;
+    for (const m of pseudoMovesFor(def, state, enemy, true)) if (m.to) out.add(m.to);
+  }
+  return out;
+}
+
+/** True when the straight/diagonal transit from `c` by (tx,ty) crosses an occupied or attacked square. */
+function transitUnsafe(
+  board: Board,
+  c: [number, number],
+  tx: number,
+  ty: number,
+  nodeToPiece: Map<string, string>,
+  unsafe: Set<string>,
+): boolean {
+  if (tx !== 0 && ty !== 0 && Math.abs(tx) !== Math.abs(ty)) return false; // no well-defined path
+  const steps = Math.max(Math.abs(tx), Math.abs(ty));
+  for (let s = 1; s < steps; s++) {
+    const node = board.nodeAt(c[0] + Math.sign(tx) * s, c[1] + Math.sign(ty) * s);
+    if (!node || nodeToPiece.has(node) || unsafe.has(node)) return true;
+  }
+  return false;
+}
+
 /** Does a finished move satisfy its rule's `when` gate? Absent gate = always; present fields AND. */
 function moveWhenHolds(def: GameDefinition, state: GameState, player: string, move: LegalMove): boolean {
   const when = move.when;
@@ -524,6 +568,14 @@ function applyEffects(
       if (e.target === "lastMoved" && ctx.lastMoved) {
         const pieces = (patch.pieces ??= { ...state.pieces });
         pieces[ctx.lastMoved] = null;
+      }
+    } else if (e.op === "movePiece") {
+      // Castling's second half: the rook travels by the king's rule, and its history closes too.
+      const pieces = (patch.pieces ??= { ...state.pieces });
+      pieces[e.piece] = e.to;
+      if (state.moved !== undefined) {
+        const moved = (patch.moved ??= { ...state.moved });
+        moved[e.piece] = true;
       }
     } else if (e.op === "addModule") {
       // Modular board: the map grows by the module this effect names.
@@ -858,7 +910,8 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
       ...paid,
       ...fired,
       // The moved ledger exists only when a rule cares; first-move-only rules close here.
-      ...(state.moved !== undefined ? { moved: { ...state.moved, [cmd.piece]: true } } : {}),
+      // Effects may have marked pieces too (castling's rook), so build on the fired patch.
+      ...(state.moved !== undefined ? { moved: { ...state.moved, ...fired.moved, [cmd.piece]: true } } : {}),
       // Overwriting lastMove is what closes the en-passant window after one turn.
       ...(state.lastMove !== undefined ? { lastMove: { piece: cmd.piece, from: fromNode, to: cmd.to } } : {}),
     });

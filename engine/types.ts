@@ -123,9 +123,20 @@ export interface MoveDef {
   /**
    * The rule is open only to pieces that have never moved (axis E — unmovedOnly).
    * The engine keeps a moved ledger the way it keeps dicePool for actionDice:
-   * state that ships with the capability. Pawn double step, castling.
+   * state that ships with the capability. Pawn double step, castling. When the
+   * rule carries movePiece effects, the named partner pieces must be unmoved too
+   * (castling requires the rook's history as well as the king's).
    */
   unmovedOnly?: boolean;
+  /**
+   * The transit must be safe (axis E — throughSafety): every square strictly between
+   * from and to must be empty and out of the enemy's capturing reach, and the mover
+   * may not start from an attacked square. The landing square is the royal filter's
+   * job, not this guard's. "Reach" is what enemy capturing step rules could take right
+   * now — a target-"empty" rule projects no threat, and throughSafety rules are
+   * excluded from the projection (castling cannot capture). Castling's through-check rule.
+   */
+  throughSafety?: boolean;
   /**
    * Confine this rule's destinations to a fixed set of nodes (axis E — zoneRestricted).
    * The board does not shrink — other rules roam it freely; this rule alone is walled
@@ -158,7 +169,9 @@ export type EffectDef =
   /** Change the moved piece's kind (promotion). Meaningful only where a piece is in context (moves[].effects). */
   | { op: "transformKind"; kind: string }
   /** Remove a piece other than the one on the destination — en passant takes the piece that just rushed past. */
-  | { op: "removePiece"; target: "lastMoved" };
+  | { op: "removePiece"; target: "lastMoved" }
+  /** Displace a named piece as part of the move — castling's rook travels by the king's rule, not its own. */
+  | { op: "movePiece"; piece: string; to: string };
 
 export interface CardDef {
   /** Purchase cost (market cards). Omit for deck cards played from hand. */
