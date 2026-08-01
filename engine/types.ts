@@ -145,6 +145,12 @@ export interface MoveDef {
    */
   chainCapture?: boolean;
   /**
+   * The rule is on offer only while every named node is empty. Queenside castling's
+   * b1: the rook's path square the king's line does not cover — the guard config the
+   * axis-L dissolution anticipated (§6.7). Not a cell; a setting.
+   */
+  requiresEmpty?: string[];
+  /**
    * Confine this rule's destinations to a fixed set of nodes (axis E — zoneRestricted).
    * The board does not shrink — other rules roam it freely; this rule alone is walled
    * in. Janggi/xiangqi palace: the general never leaves its nine points.

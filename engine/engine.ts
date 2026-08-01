@@ -217,6 +217,8 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
     // Action dice: a rule that costs a die is unavailable unless that face was rolled.
     // What you rolled decides what you may do this round.
     if (mv.requiresDie && !(state.dicePool ?? []).includes(mv.requiresDie)) continue;
+    // Guard config (§6.7): on offer only while the named nodes are empty (queenside b1).
+    if (mv.requiresEmpty?.some((n) => occupied(n))) continue;
     // Action cost: a rule you cannot pay for is not on offer. A trade's `give` is a cost too.
     if (mv.cost && !canPay(state, player, mv.cost)) continue;
     if (mv.give && !canPay(state, player, mv.give)) continue;

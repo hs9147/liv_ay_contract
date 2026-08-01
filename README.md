@@ -22,7 +22,7 @@ migrations/  # Definition migrations across major versions   — added when a v2
 ## Filled matrix cells
 
 Each cell is executable, and each is justified by a real reference game reduced to
-the smallest form that exercises it (42 fixtures, all Golden-Replay verified):
+the smallest form that exercises it (43 fixtures, all Golden-Replay verified):
 
 | Axis | Cell | Reference game (fixture) |
 |------|------|--------------------------|
@@ -222,6 +222,19 @@ the board and no legal way to play them, and obeying the rules is what
 loses both men. **With that, the re-registered axis-L roadmap is exhausted:
 every rule of chess, janggi and checkers is now engine vocabulary, and
 what remains of those games is data entry, not capability.**
+
+That claim was then put on the board: `fixtures/chess` is FULL chess as pure
+data — 8x8, all thirty-two pieces, double step, en passant, promotion, all
+four castles, check, checkmate and stalemate, with no chess-specific code
+anywhere. Its Golden Replay is a real game, Réti–Tartakower (Vienna 1910),
+and the engine's legal-move counts measure the classic's forcing sequence:
+exactly twenty moves in the opening position, exactly one legal reply after
+the queen sacrifice 9.Qd8+ (the king must take), exactly two after the
+double check. Queenside castling's b-file square — the one square on the
+rook's path but not the king's — is a `requiresEmpty` guard config, the
+last remainder the axis-L dissolution had anticipated. The one honest
+reduction: promotion is auto-queen, since choosing the piece is a
+command-shape question rather than a rule capability.
 
 ## Develop
 
