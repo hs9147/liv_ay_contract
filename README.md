@@ -49,7 +49,7 @@ the smallest form that exercises it (35 fixtures, all Golden-Replay verified):
 
 ### Next cells
 
-Tier 1–3 ability cells are covered (84 of 107 classified cells). Which cell to fill next
+Tier 1–3 ability cells are covered (84 of 99 classified cells). Which cell to fill next
 is **derived, not asserted**: [`docs/game-survey.json`](./docs/game-survey.json) decomposes
 top-ranked published games into matrix cells, and `npm run coverage` reports which
 unimplemented cell blocks the most of them. The first audit named `flow:round`
@@ -176,10 +176,17 @@ decision — with one measurement in hand, since Pandemic's epidemic had been fi
 there and turned out to be a single effect op.
 See
 [docs/coverage-audit-v1.0.md](./docs/coverage-audit-v1.0.md) for the findings, the
-procedure, and its data-provenance limits. Also remaining: turn phases and card effects,
-multi-objective cooperative victory, and Hanabi's hint action. Special rules — castling, en passant, promotion, cannon, forced capture —
-are held as a **provisional axis L**: decomposed into general sub-mechanisms in the
-matrix doc, with the definition deferred until more real examples are studied.
+procedure, and its data-provenance limits. Also remaining: multi-objective cooperative victory and Hanabi's hint action.
+Special rules — castling, en passant, promotion, cannon, forced capture — were
+held as a provisional axis L until enough real examples accumulated; they have.
+**Axis L is dissolved** (§6.7): a "special" rule is a guard, an effect or a
+legality policy on an ordinary move, so its 16 cells re-registered as 8 under
+axis E — six of them collapsing into one `moveEffects` cell whose op vocabulary
+grows the way card effects already do, and one (a slider's clear path) turning
+out to be supported all along. The two measurements that settled it: Pandemic's
+epidemic was filed under L and became a single effect op, and the cannon is not
+an exception at all but a slide parameter. Full chess and janggi are now an
+ordinary cell-filling sequence, not a waiting room.
 
 ## Develop
 

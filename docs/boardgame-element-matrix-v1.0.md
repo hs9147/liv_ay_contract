@@ -40,7 +40,7 @@
 | **I** | **Economy / Resources** (경제) | 축적·소모·전환되는 자원은? | Resource Engine | `resourceTypes`·`supply`·`cards`·`market` | ✅ 자원·카드시장·엔진빌딩 |
 | **J** | **Scoring / Victory** (종료) | 언제 누가 이기나? | Rule Engine(트리거 × 해결) | `winConditions` | ✅ 14 프리미티브 × 4 해결(…·**roundLimit** × **mostPointsWins**) |
 | **K** | **Players / Interaction** (플레이어) | 몇 명이 어떻게 얽히나? | Session | `players`·`roleTeams`·`moves[].players` | ✅ 경쟁·팀/배신·협력·**비대칭 능력** |
-| **L** | **Exceptions / Special Rules** (특수 규칙) | 예외는 어떻게 일반화하나? | Rule Engine(F 심화) | (`state`·`triggers` 예정) | ⏸ **잠정(정의 보류)** |
+| ~~L~~ | ~~Exceptions / Special Rules~~ | **축 아님 — 해체 판정(§6.7).** 특수 규칙 = 기존 축 위의 가드·효과·정책이며, 16셀 전부 축 E/F에 재등재됨 | — | — | 판정 완료 |
 
 > **직교성 주의:** 완벽한 직교는 이상이다. 실제로 E(액션)와 F(해결), I(경제)와 J(득점)는 결합이 잦다. 축은 *설계·에디터·커버리지 관리의 단위*이지 물리적 독립성 주장이 아니다.
 
@@ -209,7 +209,7 @@
 
 ### L. Exceptions / Special Rules — 특수 규칙 (조합으로 분해)
 
-> **지위: 잠정 — 정의 보류.** 아래는 방향을 잡기 위한 개념화이며 **확정 스키마가 아니다.** 특수 규칙은 향후 더 많은 실례(장기·샹치·쇼기·정식 체커 등)를 학습한 뒤 하위 차원·옵션을 확정한다. 그때까지 이 축은 구현하지 않고, 새 실례가 추가될 때마다 개념을 지속 검토한다.
+> **지위: 판정 완료 — 축이 아니다 (총괄 승인 2026-08, §6.7).** 유보 기간에 쌓인 실례(에피데믹이 효과 `op` 하나로 흡수, 포가 이동 파라미터로 판명)가 결론을 줬다: "특수 규칙"은 기존 축 위의 **가드·효과·정책**이며, 별도 축으로 세우면 대상의 축(A~K)이 아니라 규칙의 *느낌*으로 분할하게 된다. 16셀은 축 E에 8셀로 재등재됐고(§6.7의 매핑표), 아래 5분해는 **축 F의 설계 어휘**로 존치한다 — 생각의 틀로는 유효했고, 분해표는 여전히 각 특수 규칙이 어느 셀의 조합인지 보여준다.
 
 **핵심 명제: "특수 규칙"은 특수하지 않다.** 캐슬링·앙파상·프로모션·킹 승격·포(cannon)·강제 포획·연속 점프는 통짜 규칙이 아니라 **소수의 범용 하위 메커니즘의 조합**이다. 이들을 게임별 규칙으로 엔진에 넣으면 곧 위장된 `ChessManager`(B2 위반)다. 그래서 이 축은 *옵션 목록*이 아니라 **하위 차원(sub-dimension)의 매트릭스**로 잡는다. 이는 boardgame-runtime-final §3.1의 **Trigger→Condition→Action** 규칙 엔진을 예외 케이스에 적용한 것 + **기물 상태(State/History)** 를 명시화한 것 — 즉 **축 L = 축 F의 완전 실현**이지 새 마법이 아니다.
 
@@ -235,7 +235,7 @@
 
 > **관찰:** 열의 재사용 패턴이 곧 §8 심사(2게임 이상 범용) 통과 여부다. `transform-kind`=프로모션+킹승격(2+), `history-guard`=캐슬링+앙파상(2+), `screen-count`는 포 계열(장기·샹치) — 모두 **범용 프리미티브로 성립**. 게임 전용은 없다.
 
-**커버리지 & 로드맵(전부 deferred):** 재사용도 높은 하위 메커니즘부터 채운다 — ① `transform-kind`(프로모션·킹승격, 최저비용·최고재사용) → ② `per-piece flags`+`history-guard`(State 축 도입: 캐슬링·앙파상 기반) → ③ `compound-move`·`extra-capture`(효과) → ④ `screen-count`·`zone` guard(장기·샹치) → ⑤ `mandatory-capture`·`must-continue`(체커 정식). **원칙: "캐슬링을 구현한다"가 아니라 "compound-move·history-guard를 구현하면 캐슬링은 데이터로 성립".**
+**로드맵은 재등재된 셀 기준(§6.7):** ① `screenSlide`(포 — 파라미터 하나, 최저비용) → ② `moveEffects`(프로모션이 첫 픽스처; 이후 op 어휘 성장) → ③ `unmovedOnly`·`lastMoveGuard`(캐슬링·앙파상 가드) → ④ `throughSafety`·`zoneRestricted` → ⑤ `mandatoryCapture`·`chainCapture`(체커 정식). **원칙 유지: "캐슬링을 구현한다"가 아니라 "가드·효과 셀을 채우면 캐슬링은 데이터로 성립".**
 
 ---
 
@@ -496,3 +496,29 @@ Game = ⟨ A:board, B:pieces, C:setup, D:flow, E:actionSet,
 | 축 L 16셀 | **총괄 유보** | 실례를 더 학습한 뒤 정의(§2.L). 다만 첫 실측이 나왔다 — 팬데믹의 에피데믹은 축 L 후보였으나 효과 어휘가 생기자 `op` 하나였다(감사 §2.14) |
 
 **즉 이 매트릭스에는 이제 "이유 없이 비어 있는 칸"이 없다.** 다음 확장의 근거는 이 조사가 아니라 새 조사 대상(감사 §3.4)이나 제품 요구에서 나온다.
+
+### 6.7 축 L 해체 — 특수 규칙은 기존 축의 확장이다 (총괄 승인 2026-08)
+
+**판정: 축 L은 축이 아니다.** A~K는 *엔진이 모델링하는 대상*(공간·기물·행동·정보…)으로 직교 분할하지만, L은 *"규칙이 얼마나 예외적으로 느껴지는가"*로 분할한다 — 대상의 축이 아니라 규칙의 성질이라 직교할 수 없고, 실제로 16셀 전수 심사에서 전부 기존 축에 착지했다. 문서 스스로 적어둔 "축 L = 축 F의 완전 실현이지 새 마법이 아니다"의 논리적 귀결이다.
+
+**판정의 실측 근거 둘:**
+- **에피데믹(§2.14 감사):** 축 L 후보("트리거+효과")로 분류돼 있었으나 효과 어휘가 생기자 `{op:"deckInsert"}` 하나였다.
+- **포(cannon):** "특수 규칙"으로 분류돼 있었으나 실체는 `range`와 같은 급의 슬라이드 파라미터다 — 예외조차 아니다. §6.4가 진단한 계통 오류(통념 어휘를 셀로 수입)와 같은 병이고, 이번 수입원은 "체스 특수 규칙"이라는 통념이었다.
+
+**재등재 매핑 (16 → 8셀, 전부 축 E에 deferred):**
+
+| 새 셀 | 흡수한 L 셀 | 실체 | 근거 게임 |
+|---|---|---|---|
+| `moveEffects` | trigger-reach-zone · trigger-on-capture · trigger-on-move-complete · effect-transform-kind · effect-compound-move · effect-extra-capture (6) | 기물 이동에 조건부 효과(`moves[].effects` + `when`). **op 성장은 셀이 아니다** — cardDriven 범위 판정(§2.9) 그대로 | 프로모션(첫 픽스처) → 캐슬링·앙파상이 op 추가 |
+| `unmovedOnly` | state-flags · guard-history (2) | 움직인 적 없는 기물에만 열리는 규칙. moved 플래그는 셀이 아니라 **능력에 딸린 상태** — `dicePool`이 `actionDice`에 딸리듯 | 캐슬링, 폰 2칸 전진 |
+| `lastMoveGuard` | state-history (1) | 직전 수를 조건으로 읽는 가드 | 앙파상, 바둑 패(ko) |
+| `zoneRestricted` | guard-zone (1) | 보드 영역에 갇힌 규칙 | 장기·샹치 궁성 |
+| `screenSlide` | guard-screen-count (1) | 사잇 기물을 정확히 N개 넘어야 하는 슬라이드(`StepParams.screens`) | 포(장기·샹치) |
+| `throughSafety` | guard-through-safety (1) | 다칸 royal 이동의 경유 칸 안전 — 기존 check 필터(F)의 확장 | 캐슬링 |
+| `mandatoryCapture` | constraint-mandatory-capture (1) | "포획수가 있으면 포획만 합법" — royal 필터와 동형의 합법수 정책 | 체커 |
+| `chainCapture` | constraint-must-continue · effect-continue-turn (2) | 포획 후 같은 기물이 포획을 계속 — 조건부 턴 유지(피그의 press-luck은 무조건부 선례) | 체커 |
+| *(제거)* | guard-path-clear (1) | **이미 지원** — 슬라이딩(range>1)은 첫 장애물에서 멈추므로 이동 기물의 경로 비움은 내재돼 있다(`checkmate-mini`의 룩). 캐슬링 퀸사이드의 룩 경로(b1) 잔여분은 캐슬링 규칙의 가드 설정으로 처리 | — |
+
+**상태는 셀이 아니다.** L의 State 차원(state-flags·state-history)이 별도 셀이었던 것 자체가 오류였다 — 확립된 패턴은 상태가 능력에 딸려 오는 것이다(`dicePool`↔`actionDice`, `passStreak`↔`pass`, `initiative`↔`orderBy`). moved 플래그와 lastMove도 같은 방식으로 그것을 쓰는 셀과 함께 들어온다.
+
+**남는 것:** 5분해(State/Guard/Trigger/Effect/Constraint)는 §2.L의 **설계 어휘**로 존치 — 분해표는 여전히 각 특수 규칙이 어느 셀 조합인지 보여준다. 어휘는 107 → 99셀. **Phase 3a DoD의 체스·장기 완전판은 "새 축 정의 대기"에서 평범한 셀 채우기 순서 문제로 바뀌었다.**

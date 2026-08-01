@@ -128,9 +128,41 @@
         {
           "id": "pass",
           "coverage": "supported"
+        },
+        {
+          "id": "moveEffects",
+          "coverage": "deferred"
+        },
+        {
+          "id": "unmovedOnly",
+          "coverage": "deferred"
+        },
+        {
+          "id": "lastMoveGuard",
+          "coverage": "deferred"
+        },
+        {
+          "id": "zoneRestricted",
+          "coverage": "deferred"
+        },
+        {
+          "id": "screenSlide",
+          "coverage": "deferred"
+        },
+        {
+          "id": "throughSafety",
+          "coverage": "deferred"
+        },
+        {
+          "id": "mandatoryCapture",
+          "coverage": "deferred"
+        },
+        {
+          "id": "chainCapture",
+          "coverage": "deferred"
         }
       ],
-      "note": "`move`/`capture` are not options: movement is `slide-adjacent-empty`/`step`/`jump-capture`, and capture is what those rules do (§6.5). `discard` is `play` of a card that scores nothing, `spend` is `moves[].cost`, and `convert` is that cost with a `gain` effect on the same action."
+      "note": "`move`/`capture` are not options: movement is `slide-adjacent-empty`/`step`/`jump-capture`, and capture is what those rules do (§6.5). `discard` is `play` of a card that scores nothing, `spend` is `moves[].cost`, and `convert` is that cost with a `gain` effect on the same action. Axis L (Exceptions/Special Rules) was dissolved into this axis (matrix doc §6.7): a 'special' rule is a guard, an effect or a policy on an ordinary move, so its cells live here. moveEffects = piece moves carry conditional effects (op vocabulary grows per the cardDriven scope ruling); unmovedOnly/lastMoveGuard/zoneRestricted/screenSlide/throughSafety = guards; mandatoryCapture/chainCapture = legality policies. State a capability needs (moved flags, last move) ships with it, as dicePool ships with actionDice — state is never a cell."
     },
     "winPrimitive": {
       "title": "Scoring / Victory",
@@ -433,77 +465,6 @@
         {
           "id": "oneVsMany",
           "coverage": "supported"
-        }
-      ]
-    },
-    "specialRules": {
-      "title": "Exceptions / Special Rules",
-      "slot": null,
-      "note": "\"Special\" rules decompose into general sub-mechanisms across five dimensions (State, Guard, Trigger, Effect, Constraint) — the Trigger->Condition->Action rule engine plus per-piece state. Options below are those sub-mechanisms, not named game rules (B2). See docs/boardgame-element-matrix-v1.0.md axis L. All deferred; the fill order is transform-kind -> history/flags -> compound/extra-capture -> screen/zone -> mandatory/continue.",
-      "options": [
-        {
-          "id": "state-flags",
-          "coverage": "deferred"
-        },
-        {
-          "id": "state-history",
-          "coverage": "deferred"
-        },
-        {
-          "id": "guard-history",
-          "coverage": "deferred"
-        },
-        {
-          "id": "guard-path-clear",
-          "coverage": "deferred"
-        },
-        {
-          "id": "guard-screen-count",
-          "coverage": "deferred"
-        },
-        {
-          "id": "guard-zone",
-          "coverage": "deferred"
-        },
-        {
-          "id": "guard-through-safety",
-          "coverage": "deferred"
-        },
-        {
-          "id": "trigger-reach-zone",
-          "coverage": "deferred"
-        },
-        {
-          "id": "trigger-on-capture",
-          "coverage": "deferred"
-        },
-        {
-          "id": "trigger-on-move-complete",
-          "coverage": "deferred"
-        },
-        {
-          "id": "effect-transform-kind",
-          "coverage": "deferred"
-        },
-        {
-          "id": "effect-compound-move",
-          "coverage": "deferred"
-        },
-        {
-          "id": "effect-extra-capture",
-          "coverage": "deferred"
-        },
-        {
-          "id": "effect-continue-turn",
-          "coverage": "deferred"
-        },
-        {
-          "id": "constraint-mandatory-capture",
-          "coverage": "deferred"
-        },
-        {
-          "id": "constraint-must-continue",
-          "coverage": "deferred"
         }
       ]
     }
