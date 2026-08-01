@@ -1,0 +1,76 @@
+{
+  "game": "chess-en-passant-mini",
+  "note": "Golden Replay. Command 2 is the black pawn's unmovedOnly double step, a dash that leaves it one square from the far rank — and lastMove records the flight r3c1 to r1c1 over r2c1. That passed-over square is the only thing the enPassant rule may offer, so command 3 is a diagonal step onto an EMPTY square: white lands on r2c1 and the removePiece effect takes the pawn standing on r1c1, a capture whose victim is not on the destination. The suite's companion line has white play anything else: its own move overwrites lastMove, the window is gone for good, and black wins the race the double step started.",
+  "commands": [
+    {
+      "type": "move",
+      "piece": "pawnA",
+      "to": "r1c0"
+    },
+    {
+      "type": "move",
+      "piece": "pawnB",
+      "to": "r1c1"
+    },
+    {
+      "type": "move",
+      "piece": "pawnA",
+      "to": "r2c1"
+    }
+  ],
+  "snapshots": [
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "pawnA": "r1c0",
+        "pawnB": "r3c1"
+      },
+      "moved": {
+        "pawnA": true
+      },
+      "lastMove": {
+        "piece": "pawnA",
+        "from": "r0c0",
+        "to": "r1c0"
+      }
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "pawnA": "r1c0",
+        "pawnB": "r1c1"
+      },
+      "moved": {
+        "pawnA": true,
+        "pawnB": true
+      },
+      "lastMove": {
+        "piece": "pawnB",
+        "from": "r3c1",
+        "to": "r1c1"
+      }
+    },
+    {
+      "status": "ended",
+      "winner": "A",
+      "turnIndex": 1,
+      "pieces": {
+        "pawnA": "r2c1",
+        "pawnB": null
+      },
+      "moved": {
+        "pawnA": true,
+        "pawnB": true
+      },
+      "lastMove": {
+        "piece": "pawnA",
+        "from": "r1c0",
+        "to": "r2c1"
+      }
+    }
+  ]
+}

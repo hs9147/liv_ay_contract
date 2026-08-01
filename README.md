@@ -22,7 +22,7 @@ migrations/  # Definition migrations across major versions   — added when a v2
 ## Filled matrix cells
 
 Each cell is executable, and each is justified by a real reference game reduced to
-the smallest form that exercises it (38 fixtures, all Golden-Replay verified):
+the smallest form that exercises it (39 fixtures, all Golden-Replay verified):
 
 | Axis | Cell | Reference game (fixture) |
 |------|------|--------------------------|
@@ -49,7 +49,7 @@ the smallest form that exercises it (38 fixtures, all Golden-Replay verified):
 
 ### Next cells
 
-Tier 1–3 ability cells are covered (87 of 99 classified cells). Which cell to fill next
+Tier 1–3 ability cells are covered (88 of 99 classified cells). Which cell to fill next
 is **derived, not asserted**: [`docs/game-survey.json`](./docs/game-survey.json) decomposes
 top-ranked published games into matrix cells, and `npm run coverage` reports which
 unimplemented cell blocks the most of them. The first audit named `flow:round`
@@ -198,6 +198,10 @@ forward takes the king backward two moves later. Castling and en passant are now
 op-and-guard vocabulary growth, not new machinery — and the first guard is in:
 `unmovedOnly` closes a rule to a piece the first time it moves, demonstrated by
 the pawn's double step in a race a side loses by exactly the tempo it declines.
+En passant then composes straight out of those parts: `lastMoveThrough` offers
+only the square the previous move flew over, `removePiece: lastMoved` takes a
+piece that is not on the destination, and the window needs no timer because the
+next move — anyone's — overwrites lastMove.
 
 ## Develop
 

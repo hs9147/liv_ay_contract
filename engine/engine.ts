@@ -152,6 +152,7 @@ export function createInitialState(def: GameDefinition): GameState {
   if (def.turn.orderBy === "initiative") state.initiative = {};
   if (def.moves.some((m) => m.rule === "pass")) state.passStreak = 0;
   if (def.moves.some((m) => m.unmovedOnly)) state.moved = {};
+  if (def.moves.some((m) => m.lastMoveThrough)) state.lastMove = null;
   if (def.questTeamSize !== undefined) {
     state.leaderIndex = 0;
     state.rejectionStreak = 0;
@@ -298,6 +299,8 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
       }
     } else if (mv.rule === "step" && mv.params && board) {
       const { vectors, forward, target, capture, range, screens } = mv.params;
+      // lastMoveGuard: only squares the previous move flew over are on offer.
+      const through = mv.lastMoveThrough ? passedThrough(def, state) : null;
       const f = forward ? facing(def, player) : 1;
       const reach = range ?? 1;
       for (const p of pieces) {
@@ -319,12 +322,17 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
             const occupantId = nodeToPiece.get(dest);
             const mayLand = screens === undefined || jumped === screens;
             if (occupantId == null) {
-              if (mayLand && (target === "empty" || target === "move-or-capture")) {
+              if (mayLand && (target === "empty" || target === "move-or-capture") && (!through || through.has(dest))) {
                 out.push({ rule: "step", piece: p.id, to: dest });
               }
               continue; // slide through empties (range > 1)
             }
-            if (mayLand && owner[occupantId] !== player && (target === "enemy" || target === "move-or-capture")) {
+            if (
+              mayLand &&
+              owner[occupantId] !== player &&
+              (target === "enemy" || target === "move-or-capture") &&
+              (!through || through.has(dest))
+            ) {
               const lm: LegalMove = { rule: "step", piece: p.id, to: dest };
               if (capture === "replace") lm.captures = occupantId;
               out.push(lm);
@@ -443,6 +451,27 @@ function spendDie(state: GameState, die?: string): Partial<GameState> {
  * Apply a played card's effects to one player. The engine dispatches on `op` and never
  * reads a card id, so what a card does lives entirely in the definition (B2).
  */
+/** Squares the last-moved piece passed over: strictly between its from and to, on its line. */
+function passedThrough(def: GameDefinition, state: GameState): Set<string> {
+  const out = new Set<string>();
+  const lm = state.lastMove;
+  if (!lm || !def.board) return out;
+  const board = buildBoard(def, state);
+  const a = board.coordOf(lm.from);
+  const b = board.coordOf(lm.to);
+  if (!a || !b) return out;
+  const spanX = b[0] - a[0];
+  const spanY = b[1] - a[1];
+  // Only a straight or diagonal line has a well-defined path.
+  if (spanX !== 0 && spanY !== 0 && Math.abs(spanX) !== Math.abs(spanY)) return out;
+  const steps = Math.max(Math.abs(spanX), Math.abs(spanY));
+  for (let k = 1; k < steps; k++) {
+    const node = board.nodeAt(a[0] + Math.sign(spanX) * k, a[1] + Math.sign(spanY) * k);
+    if (node) out.add(node);
+  }
+  return out;
+}
+
 /** Does a finished move satisfy its rule's `when` gate? Absent gate = always; present fields AND. */
 function moveWhenHolds(def: GameDefinition, state: GameState, player: string, move: LegalMove): boolean {
   const when = move.when;
@@ -462,7 +491,7 @@ function applyEffects(
   state: GameState,
   player: string,
   effects: EffectDef[],
-  ctx: { piece?: string } = {},
+  ctx: { piece?: string; lastMoved?: string } = {},
 ): Partial<GameState> {
   // Only the ledgers the effects actually touch appear in the patch: a game that
   // scores but holds no resources must not grow an empty resource ledger.
@@ -479,6 +508,12 @@ function applyEffects(
       if (ctx.piece) {
         const kinds = (patch.kinds ??= { ...(state.kinds ?? {}) });
         kinds[ctx.piece] = e.kind;
+      }
+    } else if (e.op === "removePiece") {
+      // En passant: the removed piece is not the one on the destination but the one that just moved.
+      if (e.target === "lastMoved" && ctx.lastMoved) {
+        const pieces = (patch.pieces ??= { ...state.pieces });
+        pieces[ctx.lastMoved] = null;
       }
     } else if (e.op === "addModule") {
       // Modular board: the map grows by the module this effect names.
@@ -796,12 +831,16 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
     if (state.pieces[cmd.piece] == null) throw new EngineError("PIECE_IN_RESERVE");
     const chosen = legalMovesFor(def, state, mover).find((m) => m.piece === cmd.piece && m.to === cmd.to);
     if (!chosen) throw new EngineError("ILLEGAL_MOVE");
+    const fromNode = state.pieces[cmd.piece]!;
     const pieces = { ...state.pieces, [cmd.piece]: cmd.to };
     if (chosen.captures) pieces[chosen.captures] = null;
     const paid = payCost(state, mover, chosen.cost);
     const fired =
       chosen.effects && moveWhenHolds(def, state, mover, chosen)
-        ? applyEffects(def, { ...state, ...paid, pieces }, mover, chosen.effects, { piece: cmd.piece })
+        ? applyEffects(def, { ...state, ...paid, pieces }, mover, chosen.effects, {
+            piece: cmd.piece,
+            lastMoved: state.lastMove?.piece,
+          })
         : {};
     return advance({
       pieces,
@@ -810,6 +849,8 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
       ...fired,
       // The moved ledger exists only when a rule cares; first-move-only rules close here.
       ...(state.moved !== undefined ? { moved: { ...state.moved, [cmd.piece]: true } } : {}),
+      // Overwriting lastMove is what closes the en-passant window after one turn.
+      ...(state.lastMove !== undefined ? { lastMove: { piece: cmd.piece, from: fromNode, to: cmd.to } } : {}),
     });
   }
 

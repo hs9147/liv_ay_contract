@@ -250,6 +250,7 @@ Surveyed games    : 1/9 expressible today   (Splendor — 대조군)
 | 2026-08-01 | **`E.screenSlide` 구현**(`StepParams.screens`, 픽스처 `janggi-cannon-mini`) | **85/99** | 축 L 해체 후 첫 채움 — 판정대로 **파라미터 하나**였다. 장기·샹치의 포가 데이터로 성립 |
 | 2026-08-01 | **`E.moveEffects` 구현**(`moves[].effects`+`when`, op `transformKind`, 픽스처 `chess-promotion-mini`) | **86/99** | §6.7의 관문 셀 — 효과가 `state.kinds`로 규칙 필터링에 되먹임. 캐슬링·앙파상은 이제 op·가드 어휘 성장 |
 | 2026-08-01 | **`E.unmovedOnly` 구현**(`moves[].unmovedOnly` + moved 원장, 픽스처 `chess-double-step-mini`) | **87/99** | 첫 수 전용 규칙 — 더블스텝을 포기하면 경주에서 지는 템포까지 테스트로 실증. 캐슬링의 절반 확보 |
+| 2026-08-01 | **`E.lastMoveGuard` 구현**(`lastMoveThrough` + `removePiece:lastMoved`, 픽스처 `chess-en-passant-mini`) | **88/99** | 앙파상 = 직전 두 셀(더블스텝)의 처벌 규칙으로 합성. 창은 lastMove 덮어쓰기로 저절로 닫힘. 축 E 잔여는 `zoneRestricted`·`throughSafety`·`mandatoryCapture`·`chainCapture`·`bid` |
 이 이력이 체계가 의도대로 닫혔음을 보여준다 — **감사가 셀을 지목하고, 구현이 그 셀을 채우고, 재측정이 효과를 수치로 확인했다.** 다음 증분도 같은 경로를 따른다.
 
 ---

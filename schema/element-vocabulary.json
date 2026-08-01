@@ -139,7 +139,7 @@
         },
         {
           "id": "lastMoveGuard",
-          "coverage": "deferred"
+          "coverage": "supported"
         },
         {
           "id": "zoneRestricted",

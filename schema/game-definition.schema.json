@@ -113,6 +113,7 @@
           },
           "give": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "integer", "minimum": 1 }, "description": "Trade rule: what the mover hands over." },
           "get": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "integer", "minimum": 1 }, "description": "Trade rule: what the partner hands back. The deal is on offer with any partner who can cover it." },
+          "lastMoveThrough": { "type": "boolean", "description": "Element axis E (lastMoveGuard). The rule offers only destinations the last-moved piece passed over; the window closes when the next move overwrites lastMove. En passant." },
           "unmovedOnly": { "type": "boolean", "description": "Element axis E. The rule is open only to pieces that have never moved (pawn double step, castling). The engine keeps the moved ledger." },
           "stack": { "type": "boolean", "description": "Element axis B. Let this placement share a node with pieces already there (disease cubes pile up). Omit for placements that claim the node." },
           "kind": { "type": "string", "description": "Restrict this rule to pieces of one kind (typed movement). Omit to apply to all of the mover's pieces." },
@@ -132,7 +133,8 @@
               "additionalProperties": false,
               "required": ["op"],
               "properties": {
-                "op": { "enum": ["gain", "score", "deckInsert", "addModule", "transformKind"] },
+                "op": { "enum": ["gain", "score", "deckInsert", "addModule", "transformKind", "removePiece"] },
+                "target": { "enum": ["lastMoved"], "description": "Required by op `removePiece`: which piece it removes." },
                 "resource": { "type": "string", "description": "Required by op `gain`." },
                 "amount": { "type": "integer", "minimum": 1 },
                 "module": { "type": "string", "description": "Required by op `addModule`." },

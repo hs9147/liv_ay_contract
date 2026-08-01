@@ -115,6 +115,12 @@ export interface MoveDef {
   effects?: EffectDef[];
   when?: MoveWhen;
   /**
+   * The rule offers only destinations the last-moved piece passed over — the squares
+   * strictly between its from and to (axis E — lastMoveGuard). The window closes by
+   * itself: the next move overwrites lastMove. En passant, interception.
+   */
+  lastMoveThrough?: boolean;
+  /**
    * The rule is open only to pieces that have never moved (axis E — unmovedOnly).
    * The engine keeps a moved ledger the way it keeps dicePool for actionDice:
    * state that ships with the capability. Pawn double step, castling.
@@ -144,7 +150,9 @@ export type EffectDef =
   /** Add a declared module's nodes and edges to the board (modular maps built during play). */
   | { op: "addModule"; module: string }
   /** Change the moved piece's kind (promotion). Meaningful only where a piece is in context (moves[].effects). */
-  | { op: "transformKind"; kind: string };
+  | { op: "transformKind"; kind: string }
+  /** Remove a piece other than the one on the destination — en passant takes the piece that just rushed past. */
+  | { op: "removePiece"; target: "lastMoved" };
 
 export interface CardDef {
   /** Purchase cost (market cards). Omit for deck cards played from hand. */
@@ -394,6 +402,8 @@ export interface GameState {
   kinds?: Record<string, string>;
   /** Pieces that have moved at least once (present only when a rule declares unmovedOnly). */
   moved?: Record<string, boolean>;
+  /** The previous move command (present only when a rule declares lastMoveThrough). */
+  lastMove?: { piece: string; from: string; to: string } | null;
   /** Board nodes/edges added by modules during play (axis C — modular). */
   addedNodes?: string[];
   addedEdges?: [string, string][];
