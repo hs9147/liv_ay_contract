@@ -110,6 +110,7 @@
 | `jump-capture`(점프) | 인접 적을 뛰어넘어 제거(체커형) | Capture | ✅ |
 | **`screenSlide`(포)** | 사잇 기물을 **정확히 N개** 넘어야 착지하는 슬라이드(`StepParams.screens`). 스크린 없는 일직선 적은 안전하고, 스크린 뒤는 치명적 | Movement/Capture | ✅ |
 | **`moveEffects`(이동 효과)** | 기물 이동이 **조건부 효과**를 싣는다(`moves[].effects` + `when`). 프로모션 = `transformKind` when `farRank`; 변신은 `state.kinds`가 인쇄된 kind를 덮어써 **모든 kind 필터 규칙이 새 kind를 따른다** | Special Rules | ✅ |
+| **`unmovedOnly`(첫 수 전용)** | **움직인 적 없는 기물에만 열리는 규칙**(`moves[].unmovedOnly`). moved 원장은 능력에 딸린 상태. 폰 더블스텝; 캐슬링의 절반 | Special Rules | ✅ |
 | `gain` | 공급처에서 자원 토큰 획득 | Economy | ✅ |
 | `buy` | 시장 카드 구매(비용−보너스 지불) | Economy | ✅ |
 | `roll` / `hold` | 시드 주사위 굴림(프레스-럭) / 뱅킹 | Dice/Press-luck | ✅ |
@@ -237,7 +238,7 @@
 
 > **관찰:** 열의 재사용 패턴이 곧 §8 심사(2게임 이상 범용) 통과 여부다. `transform-kind`=프로모션+킹승격(2+), `history-guard`=캐슬링+앙파상(2+), `screen-count`는 포 계열(장기·샹치) — 모두 **범용 프리미티브로 성립**. 게임 전용은 없다.
 
-**로드맵은 재등재된 셀 기준(§6.7):** ~~① `screenSlide`~~(**완료** — `janggi-cannon-mini`) → ~~② `moveEffects`~~(**완료** — `chess-promotion-mini`; 이후 op·`when` 어휘 성장) → ③ `unmovedOnly`·`lastMoveGuard`(캐슬링·앙파상 가드) → ④ `throughSafety`·`zoneRestricted` → ⑤ `mandatoryCapture`·`chainCapture`(체커 정식). **원칙 유지: "캐슬링을 구현한다"가 아니라 "가드·효과 셀을 채우면 캐슬링은 데이터로 성립".**
+**로드맵은 재등재된 셀 기준(§6.7):** ~~① `screenSlide`~~(**완료** — `janggi-cannon-mini`) → ~~② `moveEffects`~~(**완료** — `chess-promotion-mini`) → ~~③-a `unmovedOnly`~~(**완료** — `chess-double-step-mini`) → ③-b `lastMoveGuard`(앙파상) → ④ `throughSafety`·`zoneRestricted` → ⑤ `mandatoryCapture`·`chainCapture`(체커 정식). **원칙 유지: "캐슬링을 구현한다"가 아니라 "가드·효과 셀을 채우면 캐슬링은 데이터로 성립".**
 
 ---
 
@@ -371,6 +372,7 @@ Game = ⟨ A:board, B:pieces, C:setup, D:flow, E:actionSet,
   - `E.screenSlide`(포) = **장기 — 포(미니)**. 축 L 해체(§6.7) 후 첫 채움이며, 판정을 실증한다 — "특수 규칙"이라던 것이 `StepParams.screens` **파라미터 하나**였다. 포는 사잇 기물을 정확히 1개 넘어야만 이동·포획한다: **거리가 아니라 스크린이 위협을 만든다.** 픽스처의 가운데 장면이 그 역전이다 — 장군이 포의 일직선상(스크린 없음)에 서면 안전하고, 스크린 뒤로 한 칸 다가오는 순간 잡힌다. 샹치의 포(이동은 일반 슬라이드·포획만 스크린)는 두 규칙의 조합으로 성립함을 노트에 기록. 축소: 실제 장기판·군대·궁성, 그리고 포가 포를 넘거나 잡지 못하는 실제 제약 제외.
   - `E.moveEffects`(이동 효과) = **체스 — 프로모션(미니)**. §6.7이 6셀을 압축해 넣은 관문 셀이다. 폰의 전진 규칙이 `when: {farRank}` 게이트가 달린 `transformKind` 효과를 싣고, 끝행에 닿는 순간 `state.kinds`가 인쇄된 kind를 덮어쓴다. **핵심은 효과가 규칙 필터링으로 되먹임되는 것** — 같은 기물 id가 한 수 전에는 한 칸 전진밖에 못 했는데, 다음 수에는 후진·측면·대각으로 미끄러지며 킹을 잡는다. 기물이 추가·제거되지 않았고 상태의 kind 덮어쓰기 하나가 모든 kind 필터 규칙을 방향 전환시켰다. royal 판정도 유효 kind를 읽으므로 "폰이 승격해 장군을 부르는" 고전 조합이 성립할 준비가 됐다. 축소: 전체 군대·언더프로모션(효과의 kind가 고정)·폰 더블스텝·대각 포획·체크 규칙.
     - **다음 op·when은 게임과 함께**: 캐슬링(`movePiece` op + `unmovedOnly`·`throughSafety` 가드), 앙파상(`removePiece` op + `lastMoveGuard`)이 §2.9 범위 판정대로 **어휘 성장**으로 들어온다.
+  - `E.unmovedOnly`(첫 수 전용) = **체스 — 폰 더블스텝(미니)**. 2칸 전진을 `unmovedOnly: true` 규칙으로 분리하고, 엔진은 moved 원장을 유지한다 — 기물이 처음 움직이는 순간 그 규칙은 그 기물에게 영원히 닫힌다. 픽스처는 반대편 끝행으로의 경주다: 더블스텝이면 3수, 없으면 4수 거리라 **첫 수에서 더블스텝을 포기하면 정확히 그 템포 차로 진다**(대안 라인이 테스트로 실증). 캐슬링의 절반이 이 플래그이고, 나머지 절반(`movePiece` op·`throughSafety`)이 남았다. 축소: 군대·포획·앙파상(더블스텝의 반대편 시점 — `lastMoveGuard`와 함께 온다)·프로모션.
 - **잔여(감사 기준):** 5게임 차단 셀이 모두 소진되어 **최대 차단 수가 3으로 하락** — 롱테일 구간 진입. `economy:production`·`move:cardDriven`·`move:build`(=`moves[].cost`)·`winPrimitive:adjacencyScoring`까지 채운 뒤 **조사 대상 4/9가 표현 가능**하다(브래스 #1·아크 노바 #3·반지전쟁 #8·스플렌더). 이어서 듄 2셀(`workerPlace`·`deckBuild`)과 테라포밍 마스 2셀(`flow:phase`·`move:draft`)까지 채워 **조사 대상 6/9가 표현 가능**하다(브래스 #1·아크 노바 #3·듄 #6·반지전쟁 #8·테라포밍 마스 #9·스플렌더). 이어서 팬데믹의 네 셀까지 채워 **7/9**가 되었고, 마지막으로 TI4 2셀까지 채워 **조사 대상 9/9가 전부 표현 가능**해졌다. 감사가 지목한 차단 셀은 모두 소진됐다.
 
 ### 6.1 롱테일 확장 보류 (총괄 결정 2026-07)

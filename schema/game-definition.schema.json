@@ -113,6 +113,7 @@
           },
           "give": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "integer", "minimum": 1 }, "description": "Trade rule: what the mover hands over." },
           "get": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "integer", "minimum": 1 }, "description": "Trade rule: what the partner hands back. The deal is on offer with any partner who can cover it." },
+          "unmovedOnly": { "type": "boolean", "description": "Element axis E. The rule is open only to pieces that have never moved (pawn double step, castling). The engine keeps the moved ledger." },
           "stack": { "type": "boolean", "description": "Element axis B. Let this placement share a node with pieces already there (disease cubes pile up). Omit for placements that claim the node." },
           "kind": { "type": "string", "description": "Restrict this rule to pieces of one kind (typed movement). Omit to apply to all of the mover's pieces." },
           "requiresDie": { "type": "string", "description": "Element axis H. Require and consume a die of this face from the rolled action pool (dice allocation)." },

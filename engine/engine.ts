@@ -151,6 +151,7 @@ export function createInitialState(def: GameDefinition): GameState {
   if (def.actionPoints !== undefined) state.apLeft = def.actionPoints;
   if (def.turn.orderBy === "initiative") state.initiative = {};
   if (def.moves.some((m) => m.rule === "pass")) state.passStreak = 0;
+  if (def.moves.some((m) => m.unmovedOnly)) state.moved = {};
   if (def.questTeamSize !== undefined) {
     state.leaderIndex = 0;
     state.rejectionStreak = 0;
@@ -302,6 +303,7 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
       for (const p of pieces) {
         if (p.owner !== player) continue;
         if (mv.kind && kindOf(p) !== mv.kind) continue;
+        if (mv.unmovedOnly && state.moved?.[p.id]) continue;
         const from = state.pieces[p.id];
         if (from == null) continue;
         const c = board.coordOf(from);
@@ -339,6 +341,7 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
       for (const p of pieces) {
         if (p.owner !== player) continue;
         if (mv.kind && kindOf(p) !== mv.kind) continue;
+        if (mv.unmovedOnly && state.moved?.[p.id]) continue;
         const from = state.pieces[p.id];
         if (from == null) continue;
         const c = board.coordOf(from);
@@ -800,7 +803,14 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
       chosen.effects && moveWhenHolds(def, state, mover, chosen)
         ? applyEffects(def, { ...state, ...paid, pieces }, mover, chosen.effects, { piece: cmd.piece })
         : {};
-    return advance({ pieces, ...spendDie(state, chosen.die), ...paid, ...fired });
+    return advance({
+      pieces,
+      ...spendDie(state, chosen.die),
+      ...paid,
+      ...fired,
+      // The moved ledger exists only when a rule cares; first-move-only rules close here.
+      ...(state.moved !== undefined ? { moved: { ...state.moved, [cmd.piece]: true } } : {}),
+    });
   }
 
   if (cmd.type === "place") {

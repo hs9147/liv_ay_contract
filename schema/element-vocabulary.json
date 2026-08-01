@@ -135,7 +135,7 @@
         },
         {
           "id": "unmovedOnly",
-          "coverage": "deferred"
+          "coverage": "supported"
         },
         {
           "id": "lastMoveGuard",

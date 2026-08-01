@@ -114,6 +114,12 @@ export interface MoveDef {
    */
   effects?: EffectDef[];
   when?: MoveWhen;
+  /**
+   * The rule is open only to pieces that have never moved (axis E — unmovedOnly).
+   * The engine keeps a moved ledger the way it keeps dicePool for actionDice:
+   * state that ships with the capability. Pawn double step, castling.
+   */
+  unmovedOnly?: boolean;
   /** Restrict this rule to pieces of one kind (typed movement: fox vs hound, pawn vs rook). Absent = all of the mover's pieces. */
   kind?: string;
   /**
@@ -386,6 +392,8 @@ export interface GameState {
   initiative?: Record<string, number>;
   /** Kind overrides for transformed pieces (promotion): effective kind = kinds[id] ?? pieces[].kind. */
   kinds?: Record<string, string>;
+  /** Pieces that have moved at least once (present only when a rule declares unmovedOnly). */
+  moved?: Record<string, boolean>;
   /** Board nodes/edges added by modules during play (axis C — modular). */
   addedNodes?: string[];
   addedEdges?: [string, string][];

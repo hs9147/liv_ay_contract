@@ -1,0 +1,97 @@
+{
+  "game": "chess-double-step-mini",
+  "note": "Golden Replay. Both sides open with the two-square advance and the moved ledger records each pawn the moment it goes; from then on the doubleStep rule is closed to it and every later move is a single push. A reaches the far rank on the fifth command — three moves for a four-square journey, which is only possible because the first one counted double. The companion line in the test suite has A decline the double step and lose the same race by exactly that tempo.",
+  "commands": [
+    {
+      "type": "move",
+      "piece": "pawnA",
+      "to": "r2c0"
+    },
+    {
+      "type": "move",
+      "piece": "pawnB",
+      "to": "r2c1"
+    },
+    {
+      "type": "move",
+      "piece": "pawnA",
+      "to": "r3c0"
+    },
+    {
+      "type": "move",
+      "piece": "pawnB",
+      "to": "r1c1"
+    },
+    {
+      "type": "move",
+      "piece": "pawnA",
+      "to": "r4c0"
+    }
+  ],
+  "snapshots": [
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "pawnA": "r2c0",
+        "pawnB": "r4c1"
+      },
+      "moved": {
+        "pawnA": true
+      }
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "pawnA": "r2c0",
+        "pawnB": "r2c1"
+      },
+      "moved": {
+        "pawnA": true,
+        "pawnB": true
+      }
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "pawnA": "r3c0",
+        "pawnB": "r2c1"
+      },
+      "moved": {
+        "pawnA": true,
+        "pawnB": true
+      }
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "pawnA": "r3c0",
+        "pawnB": "r1c1"
+      },
+      "moved": {
+        "pawnA": true,
+        "pawnB": true
+      }
+    },
+    {
+      "status": "ended",
+      "winner": "A",
+      "turnIndex": 1,
+      "pieces": {
+        "pawnA": "r4c0",
+        "pawnB": "r1c1"
+      },
+      "moved": {
+        "pawnA": true,
+        "pawnB": true
+      }
+    }
+  ]
+}

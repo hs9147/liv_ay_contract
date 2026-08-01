@@ -249,6 +249,7 @@ Surveyed games    : 1/9 expressible today   (Splendor — 대조군)
 | 2026-08-01 | **축 L 해체 판정**(총괄 승인) — 16셀을 축 E에 8셀로 재등재, 1셀은 이미 지원으로 판정. **코드 변경 없음** | 84/**99** | 판정 근거는 실측 둘: 에피데믹=`op` 하나(§2.14), 포=슬라이드 파라미터. 매핑표는 [매트릭스 §6.7](./boardgame-element-matrix-v1.0.md). 체스·장기 완전판이 "축 정의 대기"에서 셀 채우기 문제로 전환 |
 | 2026-08-01 | **`E.screenSlide` 구현**(`StepParams.screens`, 픽스처 `janggi-cannon-mini`) | **85/99** | 축 L 해체 후 첫 채움 — 판정대로 **파라미터 하나**였다. 장기·샹치의 포가 데이터로 성립 |
 | 2026-08-01 | **`E.moveEffects` 구현**(`moves[].effects`+`when`, op `transformKind`, 픽스처 `chess-promotion-mini`) | **86/99** | §6.7의 관문 셀 — 효과가 `state.kinds`로 규칙 필터링에 되먹임. 캐슬링·앙파상은 이제 op·가드 어휘 성장 |
+| 2026-08-01 | **`E.unmovedOnly` 구현**(`moves[].unmovedOnly` + moved 원장, 픽스처 `chess-double-step-mini`) | **87/99** | 첫 수 전용 규칙 — 더블스텝을 포기하면 경주에서 지는 템포까지 테스트로 실증. 캐슬링의 절반 확보 |
 이 이력이 체계가 의도대로 닫혔음을 보여준다 — **감사가 셀을 지목하고, 구현이 그 셀을 채우고, 재측정이 효과를 수치로 확인했다.** 다음 증분도 같은 경로를 따른다.
 
 ---
