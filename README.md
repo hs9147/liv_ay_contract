@@ -22,7 +22,7 @@ migrations/  # Definition migrations across major versions   — added when a v2
 ## Filled matrix cells
 
 Each cell is executable, and each is justified by a real reference game reduced to
-the smallest form that exercises it (44 fixtures, all Golden-Replay verified):
+the smallest form that exercises it (45 fixtures, all Golden-Replay verified):
 
 | Axis | Cell | Reference game (fixture) |
 |------|------|--------------------------|
@@ -250,6 +250,19 @@ mate whose punchline the royal filter proves: neither advisor may capture
 the mating soldier, because the capturer would become the cannon's new
 screen. With both full games on the board, the Phase 3a DoD's
 chess-and-janggi condition is closed in data as well as in capability.
+
+`fixtures/checkers` completes the trio — full English draughts — and its
+Golden Replay raises the bar on what "verified" means: it is not a
+hand-scripted line but **engine self-play**. A deterministic greedy policy
+(forced captures first, then furthest advance, then a deterministic
+scatter) played both sides until the game actually ended: 78 plies, 21
+capture plies, two crownings, black wins by elimination. Mandatory capture
+drives the middlegame, the turn is kept and pinned twice by chain
+captures the policy found on its own, and the first crowned man moves
+backward by nothing more than its new kind matching the king rules. That
+an unattended loop over `legalMoves` and `applyCommand` produces a
+complete legal game is the fixture's whole claim: the definition is the
+game.
 
 ## Develop
 
