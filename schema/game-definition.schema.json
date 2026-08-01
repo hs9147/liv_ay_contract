@@ -173,7 +173,14 @@
               "target": { "enum": ["empty", "enemy", "move-or-capture"] },
               "capture": { "enum": ["replace"] },
               "range": { "type": "integer", "minimum": 1 },
-              "screens": { "type": "integer", "minimum": 1, "description": "Screen slide (the cannon): the piece must fly over exactly this many intervening pieces before landing." }
+              "screens": { "type": "integer", "minimum": 1, "description": "Screen slide (the cannon): the piece must fly over exactly this many intervening pieces before landing." },
+              "through": {
+                "type": "array",
+                "items": { "type": "array", "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer" } } },
+                "description": "Element axis E (legBlock). Per-vector leg squares, parallel to `vectors`: offsets that must all be empty for that vector to fire. The blockable leaper — janggi/xiangqi horse (one leg) and elephant (two)."
+              },
+              "screenNotKinds": { "type": "array", "minItems": 1, "items": { "type": "string" }, "description": "Guard config: kinds that cannot serve as this rule's screen (janggi: a cannon may not jump a cannon)." },
+              "captureNotKinds": { "type": "array", "minItems": 1, "items": { "type": "string" }, "description": "Guard config: kinds this rule may not capture (janggi: a cannon may not take a cannon)." }
             }
           }
         }

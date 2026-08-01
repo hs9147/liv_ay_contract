@@ -78,6 +78,17 @@ export interface StepParams {
    * at a blocker instead of counting it.
    */
   screens?: number;
+  /**
+   * Per-vector leg squares, parallel to `vectors`: offsets (piece-relative,
+   * `forward`-mirrored like the vectors) that must all be empty for that vector to
+   * fire (axis E — legBlock). The blockable leaper: janggi/xiangqi horse (one leg)
+   * and elephant (two). Meaningful for range-1 leapers.
+   */
+  through?: [number, number][][];
+  /** Kinds that cannot serve as this rule's screen (janggi: a cannon may not jump a cannon). Guard config on screenSlide, not a cell. */
+  screenNotKinds?: string[];
+  /** Kinds this rule may not capture (janggi: a cannon may not take a cannon). Guard config, not a cell. */
+  captureNotKinds?: string[];
 }
 export interface MoveDef {
   id: string;

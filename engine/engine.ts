@@ -313,9 +313,14 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
         out.push({ rule: "approve", voter: player, to: "reject" });
       }
     } else if (mv.rule === "step" && mv.params && board) {
-      const { vectors, forward, target, capture, range, screens } = mv.params;
+      const { vectors, forward, target, capture, range, screens, through, screenNotKinds, captureNotKinds } = mv.params;
+      // Effective kind of whatever occupies a node (cannon-vs-cannon restrictions).
+      const kindAt = (id: string) => {
+        const pc = pieces.find((p) => p.id === id);
+        return pc ? kindOf(pc) : undefined;
+      };
       // lastMoveGuard: only squares the previous move flew over are on offer.
-      const through = mv.lastMoveThrough ? passedThrough(def, state) : null;
+      const throughSet = mv.lastMoveThrough ? passedThrough(def, state) : null;
       // zoneRestricted: this rule's destinations are walled into a fixed node set (the palace).
       const zone = mv.withinNodes ? new Set(mv.withinNodes) : null;
       // throughSafety: the enemy's capturing reach, computed once for this rule.
@@ -335,7 +340,17 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
         if (unsafe?.has(from)) continue;
         const c = board.coordOf(from);
         if (!c) continue;
-        for (const [dx, dy] of vectors) {
+        for (const [vi, [dx, dy]] of vectors.entries()) {
+          // legBlock: a blockable leaper's legs must all be empty (janggi horse/elephant).
+          const legs = through?.[vi];
+          if (
+            legs &&
+            legs.some(([lx, ly]) => {
+              const leg = board.nodeAt(c[0] + lx, c[1] + ly * f);
+              return !leg || occupied(leg);
+            })
+          )
+            continue;
           // Screen slide: the piece flies over pieces and may land only once it has
           // crossed exactly `screens` of them, so an enemy in line with no screen
           // between is safe from a cannon while a screened one is not.
@@ -352,7 +367,7 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
               if (
                 mayLand &&
                 (target === "empty" || target === "move-or-capture") &&
-                (!through || through.has(dest)) &&
+                (!throughSet || throughSet.has(dest)) &&
                 (!zone || zone.has(dest))
               ) {
                 out.push({ rule: "step", piece: p.id, to: dest });
@@ -363,14 +378,16 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
               mayLand &&
               owner[occupantId] !== player &&
               (target === "enemy" || target === "move-or-capture") &&
-              (!through || through.has(dest)) &&
-              (!zone || zone.has(dest))
+              (!throughSet || throughSet.has(dest)) &&
+              (!zone || zone.has(dest)) &&
+              !captureNotKinds?.includes(kindAt(occupantId) ?? "")
             ) {
               const lm: LegalMove = { rule: "step", piece: p.id, to: dest };
               if (capture === "replace") lm.captures = occupantId;
               out.push(lm);
             }
             if (screens === undefined) break; // any piece blocks an ordinary slide
+            if (screenNotKinds?.includes(kindAt(occupantId) ?? "")) break; // a forbidden screen kills the line
             jumped++;
             if (jumped > screens) break; // nothing further along this line can qualify
           }

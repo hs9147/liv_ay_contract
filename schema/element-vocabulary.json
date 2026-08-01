@@ -160,9 +160,13 @@
         {
           "id": "chainCapture",
           "coverage": "supported"
+        },
+        {
+          "id": "legBlock",
+          "coverage": "supported"
         }
       ],
-      "note": "`move`/`capture` are not options: movement is `slide-adjacent-empty`/`step`/`jump-capture`, and capture is what those rules do (§6.5). `discard` is `play` of a card that scores nothing, `spend` is `moves[].cost`, and `convert` is that cost with a `gain` effect on the same action. Axis L (Exceptions/Special Rules) was dissolved into this axis (matrix doc §6.7): a 'special' rule is a guard, an effect or a policy on an ordinary move, so its cells live here. moveEffects = piece moves carry conditional effects (op vocabulary grows per the cardDriven scope ruling); unmovedOnly/lastMoveGuard/zoneRestricted/screenSlide/throughSafety = guards; mandatoryCapture/chainCapture = legality policies. State a capability needs (moved flags, last move) ships with it, as dicePool ships with actionDice — state is never a cell."
+      "note": "`move`/`capture` are not options: movement is `slide-adjacent-empty`/`step`/`jump-capture`, and capture is what those rules do (§6.5). `discard` is `play` of a card that scores nothing, `spend` is `moves[].cost`, and `convert` is that cost with a `gain` effect on the same action. Axis L (Exceptions/Special Rules) was dissolved into this axis (matrix doc §6.7): a 'special' rule is a guard, an effect or a policy on an ordinary move, so its cells live here. moveEffects = piece moves carry conditional effects (op vocabulary grows per the cardDriven scope ruling); unmovedOnly/lastMoveGuard/zoneRestricted/screenSlide/throughSafety/legBlock = guards; mandatoryCapture/chainCapture = legality policies. legBlock (`params.through`) is the blockable leaper — janggi/xiangqi horse and elephant, registered when full janggi demanded it (2+ games, 2+ piece kinds). The cannon's same-kind restrictions (screenNotKinds/captureNotKinds) and requiresEmpty are guard config, not cells. State a capability needs (moved flags, last move) ships with it, as dicePool ships with actionDice — state is never a cell."
     },
     "winPrimitive": {
       "title": "Scoring / Victory",

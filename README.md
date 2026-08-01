@@ -22,7 +22,7 @@ migrations/  # Definition migrations across major versions   — added when a v2
 ## Filled matrix cells
 
 Each cell is executable, and each is justified by a real reference game reduced to
-the smallest form that exercises it (43 fixtures, all Golden-Replay verified):
+the smallest form that exercises it (44 fixtures, all Golden-Replay verified):
 
 | Axis | Cell | Reference game (fixture) |
 |------|------|--------------------------|
@@ -49,7 +49,7 @@ the smallest form that exercises it (43 fixtures, all Golden-Replay verified):
 
 ### Next cells
 
-Tier 1–3 ability cells are covered (92 of 99 classified cells). Which cell to fill next
+Tier 1–3 ability cells are covered (93 of 100 classified cells). Which cell to fill next
 is **derived, not asserted**: [`docs/game-survey.json`](./docs/game-survey.json) decomposes
 top-ranked published games into matrix cells, and `npm run coverage` reports which
 unimplemented cell blocks the most of them. The first audit named `flow:round`
@@ -235,6 +235,21 @@ rook's path but not the king's — is a `requiresEmpty` guard config, the
 last remainder the axis-L dissolution had anticipated. The one honest
 reduction: promotion is auto-queen, since choosing the piece is a
 command-shape question rather than a rule capability.
+
+`fixtures/janggi` did the same for janggi — 9x10, all thirty-two pieces.
+The palace's diagonal lines fall out of zoneRestricted applied twice: the
+diagonal rules' `withinNodes` is the FIVE points the lines actually touch,
+and every one-step diagonal inside that set is a real line. The horse's and
+elephant's blocked legs became the one genuinely new cell, `legBlock`
+(`params.through` — per-vector leg squares; janggi and xiangqi, two piece
+kinds, so it passes the two-game bar), and the cannon's same-kind taboo
+(it may neither jump nor take a cannon) is two guard configs. The initial
+position measures as real janggi from data alone: the cannons and
+elephants open with zero legal moves. The replay is a 25-ply constructed
+mate whose punchline the royal filter proves: neither advisor may capture
+the mating soldier, because the capturer would become the cannon's new
+screen. With both full games on the board, the Phase 3a DoD's
+chess-and-janggi condition is closed in data as well as in capability.
 
 ## Develop
 
