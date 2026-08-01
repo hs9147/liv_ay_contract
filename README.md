@@ -11,7 +11,7 @@ docs/        # Element taxonomy & composition matrix — the design centre
              # + coverage audit: popular games surveyed against the matrix
 tools/       # coverage.ts — which unimplemented cell blocks the most real games
 schema/      # game-definition.schema.json (executable subset) + element-vocabulary.json (the matrix as data)
-engine/      # TypeScript reference engine + Loader capability gate — authoritative semantics (B3)
+engine/      # TypeScript reference engine + Loader (schema, references, capability gate) — authoritative semantics (B3)
 fixtures/    # Golden Replay: command sequences + expected state snapshots (§4.1)
 codegen/     # TS/C#/Python type + validator generation      — Phase 3b+
 migrations/  # Definition migrations across major versions   — added when a v2 major lands
@@ -39,6 +39,7 @@ the smallest form that exercises it (45 fixtures, all Golden-Replay verified):
 | K Interaction | competitive; one-vs-many (hidden traitor); cooperative (shared outcome); **variable player powers** (`moves[].players`) | 마피아 / 하나비 / **스코틀랜드 야드(미니)** |
 
 - **Deterministic reference engine** (`engine/`): move rules dispatch per axis-E option; victory per axis-J primitive or an `all(...)` combination. With a declared `royal`, moves that leave the king in check are filtered out (`pseudoMovesFor` vs `legalMovesFor`). Same command sequence ⇒ same state (B4).
+- **Three-stage Loader** (boardgame-runtime-final §3.2): JSON Schema, then **referential integrity** (`checkReferences` — a card id in a deck, a move id in a phase, a node in `withinNodes`, a piece in a `movePiece` effect, a die face no pool can roll, a transform to a kind no rule is written for), then the capability gate. Faults come back as one addressed line per fault — `moves[9].withinNodes[0]: "r9c9" does not name a board node` — because these strings are what an author reads. The schema says a field holds a string; only this pass says the string names something, and the faults it catches otherwise surface at run time as a rule that silently never fires.
 - **Primitive library** (`engine/primitives.ts`) — 13 primitives, each general and reused across ≥2 games (§8), never a named per-game rule (§3.1).
 
 ### The thesis, in three proofs
