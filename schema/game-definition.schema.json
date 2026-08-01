@@ -123,6 +123,32 @@
             "description": "Element axis I. Resources the mover pays to take this action; the rule is unavailable while they cannot pay, and the cost returns to supply. The exchange `buy` makes for a market card, generalised to any action. Charged on place, piece moves and play."
           },
           "into": { "enum": ["discard", "hand"], "description": "Element axis E. Where a bought card goes: `discard` shuffles it into the buyer's deck and back to hand (deck building); `hand` puts it straight in hand to be played later (a research step). Deck building is `buy` with a destination." },
+          "effects": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["op"],
+              "properties": {
+                "op": { "enum": ["gain", "score", "deckInsert", "addModule", "transformKind"] },
+                "resource": { "type": "string", "description": "Required by op `gain`." },
+                "amount": { "type": "integer", "minimum": 1 },
+                "module": { "type": "string", "description": "Required by op `addModule`." },
+                "kind": { "type": "string", "description": "Required by op `transformKind`: the moved piece's new kind." }
+              }
+            },
+            "description": "Element axis E (moveEffects). Fired when this move executes, applied to the mover with the moved piece in context. Gated by `when`; absent gate = every execution. Promotion = transformKind when.farRank."
+          },
+          "when": {
+            "type": "object",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "properties": {
+              "farRank": { "type": "boolean", "description": "The destination is the mover's far rank (raceToGoal geometry, squareGrid only)." }
+            },
+            "description": "Condition gating this move's effects. Every present field must hold."
+          },
           "players": { "type": "array", "items": { "type": "string" }, "description": "Element axis K. Restrict this rule to specific players (variable player powers / asymmetric factions). Omit to make it available to whoever is acting." },
           "params": {
             "type": "object",

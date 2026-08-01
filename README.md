@@ -22,7 +22,7 @@ migrations/  # Definition migrations across major versions   — added when a v2
 ## Filled matrix cells
 
 Each cell is executable, and each is justified by a real reference game reduced to
-the smallest form that exercises it (36 fixtures, all Golden-Replay verified):
+the smallest form that exercises it (37 fixtures, all Golden-Replay verified):
 
 | Axis | Cell | Reference game (fixture) |
 |------|------|--------------------------|
@@ -30,7 +30,7 @@ the smallest form that exercises it (36 fixtures, all Golden-Replay verified):
 | B Pieces | per-kind movement (typed pieces); card zones (deck/hand/discard) | 여우와 사냥개 / 덱 게임 |
 | C Setup | fixed placement; deal (`initialHandSize`); **campaign** (`initialState` — a session seeded from what the last one left) | 대부분 / 하나비(미니) / **팬데믹 캠페인(미니)** |
 | D Flow | sequential (+turn continuation), simultaneous (+multi-round, leader rotation), fixed-length rounds (`def.rounds`), **turn phases** (`phases[]` — a wrap ends a phase, the round ends when the phases run out) | 피그 / 아발론(리더) / 스시고(미니) / **테라포밍 마스 연구(미니)** |
-| E Actions | …`vote` (open), `questVote` (secret), `propose`, `approve`, `playSequence` (by hand position), card effects (`cards[].effects`, dispatched by `op`), worker placement (`nodeEffects` + `recall`), deck building (`into:"discard"`), **screen slide** (`screens` — the cannon lands only beyond exactly N pieces) | …아크 노바(미니) / 듄: 임페리움(미니) / **장기 포(미니)** |
+| E Actions | …`vote` (open), `questVote` (secret), `propose`, `approve`, `playSequence` (by hand position), card effects (`cards[].effects`, dispatched by `op`), worker placement (`nodeEffects` + `recall`), deck building (`into:"discard"`), screen slide (`screens`), **move effects** (`moves[].effects` + `when` — promotion transforms the piece's kind, and every kind-filtered rule follows it) | …듄: 임페리움(미니) / 장기 포(미니) / **체스 프로모션(미니)** |
 | F Rules | `all` combinator (AND/NOT), royal check, `isThreatened` | 미니 체크메이트 |
 | G Information | perfect info; hidden hand; hidden roles; secret ballot; **inverted hand** (`handVisibility:"others"` — you see every hand but your own) | 덱 게임 / 마피아 / 아발론 / **하나비(미니)** |
 | H Randomness | seeded PRNG (dice + deck shuffle + reshuffle), press-your-luck turn continuation, **action dice** (the rolled faces gate which moves exist) | 피그 / 스플렌더(셔플) / **반지전쟁(미니)** |
@@ -49,7 +49,7 @@ the smallest form that exercises it (36 fixtures, all Golden-Replay verified):
 
 ### Next cells
 
-Tier 1–3 ability cells are covered (85 of 99 classified cells). Which cell to fill next
+Tier 1–3 ability cells are covered (86 of 99 classified cells). Which cell to fill next
 is **derived, not asserted**: [`docs/game-survey.json`](./docs/game-survey.json) decomposes
 top-ranked published games into matrix cells, and `npm run coverage` reports which
 unimplemented cell blocks the most of them. The first audit named `flow:round`
@@ -189,7 +189,13 @@ an exception at all but a slide parameter. Full chess and janggi are now an
 ordinary cell-filling sequence, not a waiting room. The first of those cells is
 already filled: `screenSlide` is one `StepParams` field, and the fixture's middle
 is the cannon's whole inverted logic — a general standing in its line with
-nothing between is safe, and one step behind a screen is fatal.
+nothing between is safe, and one step behind a screen is fatal. The second,
+`moveEffects`, is the gateway the dissolution compressed six cells into: a move
+carries effects behind a `when` gate, and promotion demonstrates the loop —
+reaching the far rank overrides the piece's kind in state, and every
+kind-filtered rule follows the new kind, so the piece that could only creep
+forward takes the king backward two moves later. Castling and en passant are now
+op-and-guard vocabulary growth, not new machinery.
 
 ## Develop
 

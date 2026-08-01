@@ -131,7 +131,7 @@
         },
         {
           "id": "moveEffects",
-          "coverage": "deferred"
+          "coverage": "supported"
         },
         {
           "id": "unmovedOnly",

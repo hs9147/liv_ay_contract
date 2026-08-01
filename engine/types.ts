@@ -55,6 +55,12 @@ export type MoveRule =
   | "playSequence"
   | "trade"
   | "pass";
+/** Condition gating a move rule's effects. Every present field must hold (AND). */
+export interface MoveWhen {
+  /** The destination is the mover's far rank (the same geometry raceToGoal reads). squareGrid only. */
+  farRank?: boolean;
+}
+
 /** Config for the `step` rule: move along owner-relative direction vectors. */
 export interface StepParams {
   /** [dx, dy] offsets from the piece's cell; dy is multiplied by facing when `forward`. */
@@ -101,6 +107,13 @@ export interface MoveDef {
   /** Trade rule: what the mover hands over, and what the partner hands back. */
   give?: Record<string, number>;
   get?: Record<string, number>;
+  /**
+   * Effects fired when this move executes, applied to the mover with the moved piece
+   * in context (axis E — moveEffects). `when` gates them: absent = every execution.
+   * Promotion = a step whose effects transform the piece's kind `when.farRank`.
+   */
+  effects?: EffectDef[];
+  when?: MoveWhen;
   /** Restrict this rule to pieces of one kind (typed movement: fox vs hound, pawn vs rook). Absent = all of the mover's pieces. */
   kind?: string;
   /**
@@ -123,7 +136,9 @@ export type EffectDef =
   /** Shuffle the player's discard pile and put it back on top of their deck (Pandemic's epidemic). */
   | { op: "deckInsert" }
   /** Add a declared module's nodes and edges to the board (modular maps built during play). */
-  | { op: "addModule"; module: string };
+  | { op: "addModule"; module: string }
+  /** Change the moved piece's kind (promotion). Meaningful only where a piece is in context (moves[].effects). */
+  | { op: "transformKind"; kind: string };
 
 export interface CardDef {
   /** Purchase cost (market cards). Omit for deck cards played from hand. */
@@ -369,6 +384,8 @@ export interface GameState {
   order?: string[];
   /** Initiative values declared this round, by player (axis D — variable order). */
   initiative?: Record<string, number>;
+  /** Kind overrides for transformed pieces (promotion): effective kind = kinds[id] ?? pieces[].kind. */
+  kinds?: Record<string, string>;
   /** Board nodes/edges added by modules during play (axis C — modular). */
   addedNodes?: string[];
   addedEdges?: [string, string][];
@@ -473,6 +490,9 @@ export interface LegalMove {
   die?: string;
   /** Resources this move will cost its player (moves[].cost). */
   cost?: Record<string, number>;
+  /** Effects this move fires on execution, and their gate (moves[].effects / moves[].when). */
+  effects?: EffectDef[];
+  when?: MoveWhen;
   /** Destination for a bought card (moves[].into). */
   into?: "discard" | "hand";
   /** Present for gain moves (resource taken). */

@@ -1,0 +1,115 @@
+{
+  "game": "chess-promotion-mini",
+  "note": "Golden Replay. Watch the kinds field: absent for four snapshots while the pawn creeps forward one square at a time, then {'pawn': 'queen'} the instant command 5 lands on the far rank — the when.farRank gate fired the transform, and mid-board pushes never did. The next A move is the payoff: the same piece id that had exactly one legal move per turn now slides backward down its file, sideways, and diagonally onto the king. No piece was added or removed; a kind override in state redirected every kind-filtered rule, which is what this cell is.",
+  "commands": [
+    {
+      "type": "move",
+      "piece": "pawn",
+      "to": "r1c0"
+    },
+    {
+      "type": "move",
+      "piece": "king",
+      "to": "r2c1"
+    },
+    {
+      "type": "move",
+      "piece": "pawn",
+      "to": "r2c0"
+    },
+    {
+      "type": "move",
+      "piece": "king",
+      "to": "r3c1"
+    },
+    {
+      "type": "move",
+      "piece": "pawn",
+      "to": "r3c0"
+    },
+    {
+      "type": "move",
+      "piece": "king",
+      "to": "r2c1"
+    },
+    {
+      "type": "move",
+      "piece": "pawn",
+      "to": "r2c1"
+    }
+  ],
+  "snapshots": [
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "pawn": "r1c0",
+        "king": "r3c1"
+      }
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "pawn": "r1c0",
+        "king": "r2c1"
+      }
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "pawn": "r2c0",
+        "king": "r2c1"
+      }
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "pawn": "r2c0",
+        "king": "r3c1"
+      }
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "pawn": "r3c0",
+        "king": "r3c1"
+      },
+      "kinds": {
+        "pawn": "queen"
+      }
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "pawn": "r3c0",
+        "king": "r2c1"
+      },
+      "kinds": {
+        "pawn": "queen"
+      }
+    },
+    {
+      "status": "ended",
+      "winner": "A",
+      "turnIndex": 1,
+      "pieces": {
+        "pawn": "r2c1",
+        "king": null
+      },
+      "kinds": {
+        "pawn": "queen"
+      }
+    }
+  ]
+}

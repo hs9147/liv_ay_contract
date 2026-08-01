@@ -94,7 +94,9 @@ export function elimination(def: GameDefinition, state: GameState, player: strin
 export function isThreatened(def: GameDefinition, state: GameState, player: string): boolean {
   if (!def.royal) return false;
   const royalIds = new Set(
-    (def.pieces ?? []).filter((p) => p.owner === player && p.kind === def.royal!.kind).map((p) => p.id),
+    (def.pieces ?? [])
+      .filter((p) => p.owner === player && (state.kinds?.[p.id] ?? p.kind) === def.royal!.kind)
+      .map((p) => p.id),
   );
   if (royalIds.size === 0) return false;
   for (const enemy of def.turn.order) {

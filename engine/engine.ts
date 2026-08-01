@@ -194,6 +194,8 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
   const nodeToPiece = new Map<string, string>();
   for (const [id, node] of Object.entries(state.pieces)) if (node != null) nodeToPiece.set(node, id);
   const occupied = (node: string) => nodeToPiece.has(node);
+  // Effective kind: a transformed piece (promotion) moves by its new kind, not its printed one.
+  const kindOf = (p: { id: string; kind?: string }) => state.kinds?.[p.id] ?? p.kind;
   const out: LegalMove[] = [];
 
   const phase = def.phases?.[state.phaseIndex ?? 0];
@@ -215,8 +217,9 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
       ...(spendsDie ? { die: spendsDie } : {}),
       ...(mv.cost ? { cost: mv.cost } : {}),
       ...(mv.into ? { into: mv.into } : {}),
+      ...(mv.effects ? { effects: mv.effects, ...(mv.when ? { when: mv.when } : {}) } : {}),
     });
-    const tag = spendsDie !== undefined || mv.cost !== undefined || mv.into !== undefined;
+    const tag = spendsDie !== undefined || mv.cost !== undefined || mv.into !== undefined || mv.effects !== undefined;
     const before = out.length;
     if (mv.rule === "slide-adjacent-empty" && board) {
       for (const p of pieces) {
@@ -298,7 +301,7 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
       const reach = range ?? 1;
       for (const p of pieces) {
         if (p.owner !== player) continue;
-        if (mv.kind && p.kind !== mv.kind) continue;
+        if (mv.kind && kindOf(p) !== mv.kind) continue;
         const from = state.pieces[p.id];
         if (from == null) continue;
         const c = board.coordOf(from);
@@ -335,7 +338,7 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
       const f = forward ? facing(def, player) : 1;
       for (const p of pieces) {
         if (p.owner !== player) continue;
-        if (mv.kind && p.kind !== mv.kind) continue;
+        if (mv.kind && kindOf(p) !== mv.kind) continue;
         const from = state.pieces[p.id];
         if (from == null) continue;
         const c = board.coordOf(from);
@@ -437,7 +440,27 @@ function spendDie(state: GameState, die?: string): Partial<GameState> {
  * Apply a played card's effects to one player. The engine dispatches on `op` and never
  * reads a card id, so what a card does lives entirely in the definition (B2).
  */
-function applyEffects(def: GameDefinition, state: GameState, player: string, effects: EffectDef[]): Partial<GameState> {
+/** Does a finished move satisfy its rule's `when` gate? Absent gate = always; present fields AND. */
+function moveWhenHolds(def: GameDefinition, state: GameState, player: string, move: LegalMove): boolean {
+  const when = move.when;
+  if (!when) return true;
+  if (when.farRank) {
+    // The mover's far rank — the same geometry raceToGoal reads (squareGrid only).
+    if (!def.board || def.board.type !== "squareGrid" || !move.to) return false;
+    const goalY = facing(def, player) > 0 ? def.board.height - 1 : 0;
+    const c = buildBoard(def, state).coordOf(move.to);
+    if (!c || c[1] !== goalY) return false;
+  }
+  return true;
+}
+
+function applyEffects(
+  def: GameDefinition,
+  state: GameState,
+  player: string,
+  effects: EffectDef[],
+  ctx: { piece?: string } = {},
+): Partial<GameState> {
   // Only the ledgers the effects actually touch appear in the patch: a game that
   // scores but holds no resources must not grow an empty resource ledger.
   const patch: Partial<GameState> = {};
@@ -448,6 +471,12 @@ function applyEffects(def: GameDefinition, state: GameState, player: string, eff
     } else if (e.op === "score") {
       const points = (patch.points ??= { ...state.points });
       points[player] = (points[player] ?? 0) + e.amount;
+    } else if (e.op === "transformKind") {
+      // Promotion: the moved piece's kind changes, and every kind-filtered rule follows it.
+      if (ctx.piece) {
+        const kinds = (patch.kinds ??= { ...(state.kinds ?? {}) });
+        kinds[ctx.piece] = e.kind;
+      }
     } else if (e.op === "addModule") {
       // Modular board: the map grows by the module this effect names.
       const module = def.modules?.[e.module];
@@ -766,7 +795,12 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
     if (!chosen) throw new EngineError("ILLEGAL_MOVE");
     const pieces = { ...state.pieces, [cmd.piece]: cmd.to };
     if (chosen.captures) pieces[chosen.captures] = null;
-    return advance({ pieces, ...spendDie(state, chosen.die), ...payCost(state, mover, chosen.cost) });
+    const paid = payCost(state, mover, chosen.cost);
+    const fired =
+      chosen.effects && moveWhenHolds(def, state, mover, chosen)
+        ? applyEffects(def, { ...state, ...paid, pieces }, mover, chosen.effects, { piece: cmd.piece })
+        : {};
+    return advance({ pieces, ...spendDie(state, chosen.die), ...paid, ...fired });
   }
 
   if (cmd.type === "place") {
