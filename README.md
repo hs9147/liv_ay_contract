@@ -22,7 +22,7 @@ migrations/  # Definition migrations across major versions   — added when a v2
 ## Filled matrix cells
 
 Each cell is executable, and each is justified by a real reference game reduced to
-the smallest form that exercises it (39 fixtures, all Golden-Replay verified):
+the smallest form that exercises it (40 fixtures, all Golden-Replay verified):
 
 | Axis | Cell | Reference game (fixture) |
 |------|------|--------------------------|
@@ -30,7 +30,7 @@ the smallest form that exercises it (39 fixtures, all Golden-Replay verified):
 | B Pieces | per-kind movement (typed pieces); card zones (deck/hand/discard) | 여우와 사냥개 / 덱 게임 |
 | C Setup | fixed placement; deal (`initialHandSize`); **campaign** (`initialState` — a session seeded from what the last one left) | 대부분 / 하나비(미니) / **팬데믹 캠페인(미니)** |
 | D Flow | sequential (+turn continuation), simultaneous (+multi-round, leader rotation), fixed-length rounds (`def.rounds`), **turn phases** (`phases[]` — a wrap ends a phase, the round ends when the phases run out) | 피그 / 아발론(리더) / 스시고(미니) / **테라포밍 마스 연구(미니)** |
-| E Actions | …`vote` (open), `questVote` (secret), `propose`, `approve`, `playSequence` (by hand position), card effects (`cards[].effects`, dispatched by `op`), worker placement (`nodeEffects` + `recall`), deck building (`into:"discard"`), screen slide (`screens`), **move effects** (`moves[].effects` + `when` — promotion transforms the piece's kind, and every kind-filtered rule follows it) | …듄: 임페리움(미니) / 장기 포(미니) / **체스 프로모션(미니)** |
+| E Actions | …`vote` (open), `questVote` (secret), `propose`, `approve`, `playSequence` (by hand position), card effects (`cards[].effects`, dispatched by `op`), worker placement (`nodeEffects` + `recall`), deck building (`into:"discard"`), screen slide (`screens`), move effects (`moves[].effects` + `when` — promotion transforms the piece's kind, and every kind-filtered rule follows it), **zone restriction** (`withinNodes` — one rule walled into a fixed node set while the board stays whole) | …듄: 임페리움(미니) / 장기 포(미니) / 체스 프로모션(미니) / **장기 궁성(미니)** |
 | F Rules | `all` combinator (AND/NOT), royal check, `isThreatened` | 미니 체크메이트 |
 | G Information | perfect info; hidden hand; hidden roles; secret ballot; **inverted hand** (`handVisibility:"others"` — you see every hand but your own) | 덱 게임 / 마피아 / 아발론 / **하나비(미니)** |
 | H Randomness | seeded PRNG (dice + deck shuffle + reshuffle), press-your-luck turn continuation, **action dice** (the rolled faces gate which moves exist) | 피그 / 스플렌더(셔플) / **반지전쟁(미니)** |
@@ -49,7 +49,7 @@ the smallest form that exercises it (39 fixtures, all Golden-Replay verified):
 
 ### Next cells
 
-Tier 1–3 ability cells are covered (88 of 99 classified cells). Which cell to fill next
+Tier 1–3 ability cells are covered (89 of 99 classified cells). Which cell to fill next
 is **derived, not asserted**: [`docs/game-survey.json`](./docs/game-survey.json) decomposes
 top-ranked published games into matrix cells, and `npm run coverage` reports which
 unimplemented cell blocks the most of them. The first audit named `flow:round`
@@ -168,12 +168,12 @@ a hidden-runner Scotland Yard for a dealt opening position and a piece the table
 cannot see but the rules still resolve on, and a set-collection Sushi Go where a
 card is worth nothing until it has two siblings.
 
-**Every remaining cell now carries a reason** (matrix doc §6.6): real-time play
-is excluded outright because a wall clock breaks determinism; continuous space
-is outside v1; fog of war is the next one up; auctions, dice-as-pieces, semi-co-op
-and solo need either more examples or a ruling; and axis L stays deferred by
-decision — with one measurement in hand, since Pandemic's epidemic had been filed
-there and turned out to be a single effect op.
+**Every remaining cell now carries a reason** (matrix doc §6.8, superseding §6.6):
+real-time play is excluded outright because a wall clock breaks determinism —
+if it is ever needed, time must enter as a command, not as state; continuous space
+is outside v1; fog of war waits for a real tabletop example (Stratego-likes hide
+a piece's kind, not its position — a different capability); and auctions,
+dice-as-pieces, semi-co-op and solo each carry an updated ruling or trigger.
 See
 [docs/coverage-audit-v1.0.md](./docs/coverage-audit-v1.0.md) for the findings, the
 procedure, and its data-provenance limits. Also remaining: multi-objective cooperative victory and Hanabi's hint action.
@@ -201,7 +201,12 @@ the pawn's double step in a race a side loses by exactly the tempo it declines.
 En passant then composes straight out of those parts: `lastMoveThrough` offers
 only the square the previous move flew over, `removePiece: lastMoved` takes a
 piece that is not on the destination, and the window needs no timer because the
-next move — anyone's — overwrites lastMove.
+next move — anyone's — overwrites lastMove. The janggi palace closes the guard
+trio: `withinNodes` confines one rule's destinations to a fixed node set while
+the board stays whole, and the fixture's replay measures what the wall costs —
+a lone chariot can never run down a general on an open board, but inside the
+six-node palace its row-plus-column net eventually covers every square the
+general is allowed to want.
 
 ## Develop
 

@@ -115,6 +115,7 @@
           "get": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "integer", "minimum": 1 }, "description": "Trade rule: what the partner hands back. The deal is on offer with any partner who can cover it." },
           "lastMoveThrough": { "type": "boolean", "description": "Element axis E (lastMoveGuard). The rule offers only destinations the last-moved piece passed over; the window closes when the next move overwrites lastMove. En passant." },
           "unmovedOnly": { "type": "boolean", "description": "Element axis E. The rule is open only to pieces that have never moved (pawn double step, castling). The engine keeps the moved ledger." },
+          "withinNodes": { "type": "array", "minItems": 1, "items": { "type": "string" }, "description": "Element axis E (zoneRestricted). Confine this rule's destinations to a fixed node set. The board does not shrink — other rules roam it freely; this rule alone is walled in. Janggi/xiangqi palace." },
           "stack": { "type": "boolean", "description": "Element axis B. Let this placement share a node with pieces already there (disease cubes pile up). Omit for placements that claim the node." },
           "kind": { "type": "string", "description": "Restrict this rule to pieces of one kind (typed movement). Omit to apply to all of the mover's pieces." },
           "requiresDie": { "type": "string", "description": "Element axis H. Require and consume a die of this face from the rolled action pool (dice allocation)." },

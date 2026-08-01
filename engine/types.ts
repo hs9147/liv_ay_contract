@@ -126,6 +126,12 @@ export interface MoveDef {
    * state that ships with the capability. Pawn double step, castling.
    */
   unmovedOnly?: boolean;
+  /**
+   * Confine this rule's destinations to a fixed set of nodes (axis E — zoneRestricted).
+   * The board does not shrink — other rules roam it freely; this rule alone is walled
+   * in. Janggi/xiangqi palace: the general never leaves its nine points.
+   */
+  withinNodes?: string[];
   /** Restrict this rule to pieces of one kind (typed movement: fox vs hound, pawn vs rook). Absent = all of the mover's pieces. */
   kind?: string;
   /**

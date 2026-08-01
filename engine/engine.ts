@@ -301,6 +301,8 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
       const { vectors, forward, target, capture, range, screens } = mv.params;
       // lastMoveGuard: only squares the previous move flew over are on offer.
       const through = mv.lastMoveThrough ? passedThrough(def, state) : null;
+      // zoneRestricted: this rule's destinations are walled into a fixed node set (the palace).
+      const zone = mv.withinNodes ? new Set(mv.withinNodes) : null;
       const f = forward ? facing(def, player) : 1;
       const reach = range ?? 1;
       for (const p of pieces) {
@@ -322,7 +324,12 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
             const occupantId = nodeToPiece.get(dest);
             const mayLand = screens === undefined || jumped === screens;
             if (occupantId == null) {
-              if (mayLand && (target === "empty" || target === "move-or-capture") && (!through || through.has(dest))) {
+              if (
+                mayLand &&
+                (target === "empty" || target === "move-or-capture") &&
+                (!through || through.has(dest)) &&
+                (!zone || zone.has(dest))
+              ) {
                 out.push({ rule: "step", piece: p.id, to: dest });
               }
               continue; // slide through empties (range > 1)
@@ -331,7 +338,8 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
               mayLand &&
               owner[occupantId] !== player &&
               (target === "enemy" || target === "move-or-capture") &&
-              (!through || through.has(dest))
+              (!through || through.has(dest)) &&
+              (!zone || zone.has(dest))
             ) {
               const lm: LegalMove = { rule: "step", piece: p.id, to: dest };
               if (capture === "replace") lm.captures = occupantId;
@@ -345,6 +353,7 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
       }
     } else if (mv.rule === "jump-capture" && mv.params && board) {
       const { vectors, forward, capture } = mv.params;
+      const zone = mv.withinNodes ? new Set(mv.withinNodes) : null;
       const f = forward ? facing(def, player) : 1;
       for (const p of pieces) {
         if (p.owner !== player) continue;
@@ -361,6 +370,7 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
           if (jumped == null || owner[jumped] === player) continue; // must leap an enemy
           const land = board.nodeAt(c[0] + 2 * dx, c[1] + 2 * dy * f);
           if (!land || nodeToPiece.has(land)) continue; // landing must be empty
+          if (zone && !zone.has(land)) continue;
           const lm: LegalMove = { rule: "jump-capture", piece: p.id, to: land };
           if (capture === "replace") lm.captures = jumped;
           out.push(lm);

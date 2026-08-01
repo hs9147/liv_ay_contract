@@ -1,0 +1,85 @@
+{
+  "game": "janggi-palace-mini",
+  "note": "Golden Replay. A lone chariot hunts the general. On an open board this hunt never ends — the general always has a flank to slip around — and the middle of the replay shows exactly that flank being refused: after command 5 the chariot stands inside the palace at r3c1, r2c0 is empty one step ahead of the general and attacked by nothing, and the general's only legal move is r4c0, into the corner. The chariot then loses a tempo (r3c1 to r1c1 and back down to r4c1), and from r4c1 its row-plus-column net covers both squares the general is still allowed to reach; the general steps onto one of them and is taken. The palace, not the chariot, cut off the road out.",
+  "commands": [
+    { "type": "move", "piece": "chariot", "to": "r2c0" },
+    { "type": "move", "piece": "general", "to": "r3c1" },
+    { "type": "move", "piece": "chariot", "to": "r2c1" },
+    { "type": "move", "piece": "general", "to": "r3c0" },
+    { "type": "move", "piece": "chariot", "to": "r3c1" },
+    { "type": "move", "piece": "general", "to": "r4c0" },
+    { "type": "move", "piece": "chariot", "to": "r1c1" },
+    { "type": "move", "piece": "general", "to": "r3c0" },
+    { "type": "move", "piece": "chariot", "to": "r4c1" },
+    { "type": "move", "piece": "general", "to": "r4c0" },
+    { "type": "move", "piece": "chariot", "to": "r4c0" }
+  ],
+  "snapshots": [
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": { "chariot": "r2c0", "general": "r4c1" }
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": { "chariot": "r2c0", "general": "r3c1" }
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": { "chariot": "r2c1", "general": "r3c1" }
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": { "chariot": "r2c1", "general": "r3c0" }
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": { "chariot": "r3c1", "general": "r3c0" }
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": { "chariot": "r3c1", "general": "r4c0" }
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": { "chariot": "r1c1", "general": "r4c0" }
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": { "chariot": "r1c1", "general": "r3c0" }
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": { "chariot": "r4c1", "general": "r3c0" }
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": { "chariot": "r4c1", "general": "r4c0" }
+    },
+    {
+      "status": "ended",
+      "winner": "A",
+      "turnIndex": 1,
+      "pieces": { "chariot": "r4c0", "general": null }
+    }
+  ]
+}

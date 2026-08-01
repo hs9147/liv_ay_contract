@@ -239,7 +239,7 @@
 
 > **관찰:** 열의 재사용 패턴이 곧 §8 심사(2게임 이상 범용) 통과 여부다. `transform-kind`=프로모션+킹승격(2+), `history-guard`=캐슬링+앙파상(2+), `screen-count`는 포 계열(장기·샹치) — 모두 **범용 프리미티브로 성립**. 게임 전용은 없다.
 
-**로드맵은 재등재된 셀 기준(§6.7):** ~~① `screenSlide`~~(**완료** — `janggi-cannon-mini`) → ~~② `moveEffects`~~(**완료** — `chess-promotion-mini`) → ~~③ `unmovedOnly`·`lastMoveGuard`~~(**완료** — `chess-double-step-mini`·`chess-en-passant-mini`) → ④ `throughSafety`·`zoneRestricted` → ⑤ `mandatoryCapture`·`chainCapture`(체커 정식). **원칙 유지: "캐슬링을 구현한다"가 아니라 "가드·효과 셀을 채우면 캐슬링은 데이터로 성립".**
+**로드맵은 재등재된 셀 기준(§6.7):** ~~① `screenSlide`~~(**완료** — `janggi-cannon-mini`) → ~~② `moveEffects`~~(**완료** — `chess-promotion-mini`) → ~~③ `unmovedOnly`·`lastMoveGuard`~~(**완료** — `chess-double-step-mini`·`chess-en-passant-mini`) → ~~④ `zoneRestricted`~~(**완료** — `janggi-palace-mini`) → ⑤ `throughSafety`(캐슬링 증분) → ⑥ `mandatoryCapture`·`chainCapture`(체커 정식). **원칙 유지: "캐슬링을 구현한다"가 아니라 "가드·효과 셀을 채우면 캐슬링은 데이터로 성립".**
 
 ---
 
@@ -542,7 +542,7 @@ Game = ⟨ A:board, B:pieces, C:setup, D:flow, E:actionSet,
 
 | 순서 | 셀 | 결여된 능력 | 견적 | 근거 게임 |
 |:---:|---|---|---|---|
-| ④ | `move:zoneRestricted` | 규칙의 목적지를 보드 영역에 가둠 | **필드 1**(`withinNodes` 목적지 필터) | 장기·샹치 궁성(2+) |
+| ~~④~~ | ~~`move:zoneRestricted`~~ | **완료(2026-08-01)** — 견적 그대로 필드 1(`withinNodes`), 픽스처 `janggi-palace-mini`. 리플레이의 실증: 열린 보드에서 차 하나는 장(將)을 못 잡지만, 여섯 칸 궁성 안에서는 잡는다 — 벽이 패인이다 | **필드 1**(`withinNodes` 목적지 필터) | 장기·샹치 궁성(2+) |
 | ⑤ | `move:throughSafety` | 다칸 royal 이동의 **경유 칸** 안전 — 착지 칸은 기존 royal 필터가 이미 본다 | 중간 — 경로 기하는 `passedThrough`로 확보됨, 위협 검사는 `isThreatened` 재사용 | **캐슬링 단독** |
 | ⑤ | (`movePiece` op) | 셀 아님 — moveEffects의 op 성장(§2.9 판정). 캐슬링의 룩 이동 | op 1 | 캐슬링 |
 | ⑥ | `move:mandatoryCapture` | "포획수가 있으면 포획만 합법" — royal 필터와 동형의 정책 | 낮음(합법수 필터 1) | 체커 전 변형·파노로나(2+) |
