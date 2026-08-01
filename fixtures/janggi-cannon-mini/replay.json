@@ -1,0 +1,83 @@
+{
+  "game": "janggi-cannon-mini",
+  "note": "Golden Replay. Every cannon move in it jumps the screen at r2c0 — there is no other legal way for it to move. The middle is the demonstration: after command 2 the general stands at r5c0, dead in the cannon's file, and the cannon's legal moves are only the two squares back over its screen — an enemy in line with nothing between is safe. The general then walks to r4c0, which puts the screen between them, and the same alignment that was harmless becomes the capture that ends the game. Distance did not change the threat; the screen did.",
+  "commands": [
+    {
+      "type": "move",
+      "piece": "cannon",
+      "to": "r3c0"
+    },
+    {
+      "type": "move",
+      "piece": "general",
+      "to": "r5c0"
+    },
+    {
+      "type": "move",
+      "piece": "cannon",
+      "to": "r0c0"
+    },
+    {
+      "type": "move",
+      "piece": "general",
+      "to": "r4c0"
+    },
+    {
+      "type": "move",
+      "piece": "cannon",
+      "to": "r4c0"
+    }
+  ],
+  "snapshots": [
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "cannon": "r3c0",
+        "screen": "r2c0",
+        "general": "r5c1"
+      }
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "cannon": "r3c0",
+        "screen": "r2c0",
+        "general": "r5c0"
+      }
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "cannon": "r0c0",
+        "screen": "r2c0",
+        "general": "r5c0"
+      }
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "cannon": "r0c0",
+        "screen": "r2c0",
+        "general": "r4c0"
+      }
+    },
+    {
+      "status": "ended",
+      "winner": "A",
+      "turnIndex": 1,
+      "pieces": {
+        "cannon": "r4c0",
+        "screen": "r2c0",
+        "general": null
+      }
+    }
+  ]
+}

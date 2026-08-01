@@ -293,7 +293,7 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
         out.push({ rule: "approve", voter: player, to: "reject" });
       }
     } else if (mv.rule === "step" && mv.params && board) {
-      const { vectors, forward, target, capture, range } = mv.params;
+      const { vectors, forward, target, capture, range, screens } = mv.params;
       const f = forward ? facing(def, player) : 1;
       const reach = range ?? 1;
       for (const p of pieces) {
@@ -304,22 +304,29 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
         const c = board.coordOf(from);
         if (!c) continue;
         for (const [dx, dy] of vectors) {
+          // Screen slide: the piece flies over pieces and may land only once it has
+          // crossed exactly `screens` of them, so an enemy in line with no screen
+          // between is safe from a cannon while a screened one is not.
+          let jumped = 0;
           for (let k = 1; k <= reach; k++) {
             const dest = board.nodeAt(c[0] + dx * k, c[1] + dy * f * k);
             if (!dest) break;
             const occupantId = nodeToPiece.get(dest);
+            const mayLand = screens === undefined || jumped === screens;
             if (occupantId == null) {
-              if (target === "empty" || target === "move-or-capture") {
+              if (mayLand && (target === "empty" || target === "move-or-capture")) {
                 out.push({ rule: "step", piece: p.id, to: dest });
               }
               continue; // slide through empties (range > 1)
             }
-            if (owner[occupantId] !== player && (target === "enemy" || target === "move-or-capture")) {
+            if (mayLand && owner[occupantId] !== player && (target === "enemy" || target === "move-or-capture")) {
               const lm: LegalMove = { rule: "step", piece: p.id, to: dest };
               if (capture === "replace") lm.captures = occupantId;
               out.push(lm);
             }
-            break; // any piece (own or enemy) blocks further sliding
+            if (screens === undefined) break; // any piece blocks an ordinary slide
+            jumped++;
+            if (jumped > screens) break; // nothing further along this line can qualify
           }
         }
       }

@@ -147,7 +147,7 @@
         },
         {
           "id": "screenSlide",
-          "coverage": "deferred"
+          "coverage": "supported"
         },
         {
           "id": "throughSafety",

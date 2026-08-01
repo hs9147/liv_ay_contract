@@ -137,7 +137,8 @@
               "forward": { "type": "boolean" },
               "target": { "enum": ["empty", "enemy", "move-or-capture"] },
               "capture": { "enum": ["replace"] },
-              "range": { "type": "integer", "minimum": 1 }
+              "range": { "type": "integer", "minimum": 1 },
+              "screens": { "type": "integer", "minimum": 1, "description": "Screen slide (the cannon): the piece must fly over exactly this many intervening pieces before landing." }
             }
           }
         }

@@ -66,6 +66,12 @@ export interface StepParams {
   capture?: "replace";
   /** Max squares travelled along each vector (default 1). Sliding pieces stop at the first blocker. */
   range?: number;
+  /**
+   * Screen slide (the cannon): the piece must fly over exactly this many intervening
+   * pieces before it may land. An ordinary slide is the zero-screen case that stops
+   * at a blocker instead of counting it.
+   */
+  screens?: number;
 }
 export interface MoveDef {
   id: string;
