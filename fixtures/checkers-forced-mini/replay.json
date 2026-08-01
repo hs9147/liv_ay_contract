@@ -1,0 +1,76 @@
+{
+  "game": "checkers-forced-mini",
+  "note": "Golden Replay: the two-for-one shot. Command 1 offers the bait. At command 2, B has two quiet moves on the board and neither is legal — captures are mandatory — so B's man is dragged onto r1c1, the very square A's hunter jumps. Command 3 is that jump, and the snapshot shows the cell working: the turn does NOT pass (turnIndex stays 0) and the chained ledger pins it to the hunter, whose only legal move is the second jump. Command 4 takes it and ends the game. Note the contrast inside the same replay: B's capture at command 2 did not keep B's turn, because B's man had no further capture — the keep is conditional on the board, not on the rule firing. B lost both men by playing the only legal moves available; obedience to the rules was the sacrifice's engine.",
+  "commands": [
+    {
+      "type": "move",
+      "piece": "bait",
+      "to": "r2c2"
+    },
+    {
+      "type": "move",
+      "piece": "b1",
+      "to": "r1c1"
+    },
+    {
+      "type": "move",
+      "piece": "hunter",
+      "to": "r2c2"
+    },
+    {
+      "type": "move",
+      "piece": "hunter",
+      "to": "r4c0"
+    }
+  ],
+  "snapshots": [
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "hunter": "r0c0",
+        "bait": "r2c2",
+        "b1": "r3c3",
+        "b2": "r3c1"
+      },
+      "chained": null
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "hunter": "r0c0",
+        "bait": null,
+        "b1": "r1c1",
+        "b2": "r3c1"
+      },
+      "chained": null
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "hunter": "r2c2",
+        "bait": null,
+        "b1": null,
+        "b2": "r3c1"
+      },
+      "chained": "hunter"
+    },
+    {
+      "status": "ended",
+      "winner": "A",
+      "turnIndex": 1,
+      "pieces": {
+        "hunter": "r4c0",
+        "bait": null,
+        "b1": null,
+        "b2": null
+      },
+      "chained": null
+    }
+  ]
+}

@@ -153,6 +153,7 @@ export function createInitialState(def: GameDefinition): GameState {
   if (def.moves.some((m) => m.rule === "pass")) state.passStreak = 0;
   if (def.moves.some((m) => m.unmovedOnly)) state.moved = {};
   if (def.moves.some((m) => m.lastMoveThrough)) state.lastMove = null;
+  if (def.moves.some((m) => m.chainCapture)) state.chained = null;
   if (def.questTeamSize !== undefined) {
     state.leaderIndex = 0;
     state.rejectionStreak = 0;
@@ -226,8 +227,14 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
       ...(mv.cost ? { cost: mv.cost } : {}),
       ...(mv.into ? { into: mv.into } : {}),
       ...(mv.effects ? { effects: mv.effects, ...(mv.when ? { when: mv.when } : {}) } : {}),
+      ...(mv.chainCapture ? { chain: true } : {}),
     });
-    const tag = spendsDie !== undefined || mv.cost !== undefined || mv.into !== undefined || mv.effects !== undefined;
+    const tag =
+      spendsDie !== undefined ||
+      mv.cost !== undefined ||
+      mv.into !== undefined ||
+      mv.effects !== undefined ||
+      mv.chainCapture !== undefined;
     const before = out.length;
     if (mv.rule === "slide-adjacent-empty" && board) {
       for (const p of pieces) {
@@ -397,7 +404,12 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
     // resources — so applyCommand charges for it without re-deriving which rule it came from.
     if (tag) for (let i = before; i < out.length; i++) out[i] = mark(out[i]);
   }
-  out.sort(
+  // Mid-capture-chain, the mover is pinned: only the chained piece's captures exist.
+  const result =
+    state.chained && owner[state.chained] === player
+      ? out.filter((m) => m.piece === state.chained && m.captures)
+      : out;
+  result.sort(
     (a, b) =>
       cmp(a.rule, b.rule) ||
       cmp(a.piece ?? "", b.piece ?? "") ||
@@ -405,7 +417,7 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
       cmp(a.resource ?? "", b.resource ?? "") ||
       cmp(a.card ?? "", b.card ?? ""),
   );
-  return out;
+  return result;
 }
 
 /** Every card the player has acquired, wherever it sits (deck, hand or the researched pile). */
@@ -433,13 +445,20 @@ function canAfford(def: GameDefinition, state: GameState, player: string, cardId
 /** Moves a player may actually make. If a `royal` piece is declared, moves that leave it in check are removed. */
 export function legalMovesFor(def: GameDefinition, state: GameState, player: string): LegalMove[] {
   const moves = pseudoMovesFor(def, state, player);
-  if (!def.royal) return moves;
-  return moves.filter((m) => {
-    if (!m.piece || m.to == null) return true;
-    const pieces = { ...state.pieces, [m.piece]: m.to };
-    if (m.captures) pieces[m.captures] = null;
-    return !isThreatened(def, { ...state, pieces }, player);
-  });
+  const safe = !def.royal
+    ? moves
+    : moves.filter((m) => {
+        if (!m.piece || m.to == null) return true;
+        const pieces = { ...state.pieces, [m.piece]: m.to };
+        if (m.captures) pieces[m.captures] = null;
+        return !isThreatened(def, { ...state, pieces }, player);
+      });
+  // Forced capture (checkers): when any capture is legal, only captures are.
+  if (def.mandatoryCapture) {
+    const captures = safe.filter((m) => m.captures);
+    if (captures.length > 0) return captures;
+  }
+  return safe;
 }
 
 function cmp(a: string, b: string): number {
@@ -904,7 +923,7 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
             lastMoved: state.lastMove?.piece,
           })
         : {};
-    return advance({
+    const patch: Partial<GameState> = {
       pieces,
       ...spendDie(state, chosen.die),
       ...paid,
@@ -914,7 +933,21 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
       ...(state.moved !== undefined ? { moved: { ...state.moved, ...fired.moved, [cmd.piece]: true } } : {}),
       // Overwriting lastMove is what closes the en-passant window after one turn.
       ...(state.lastMove !== undefined ? { lastMove: { piece: cmd.piece, from: fromNode, to: cmd.to } } : {}),
-    });
+    };
+    if (state.chained !== undefined) {
+      // Chain capture: a capture the same piece can continue keeps the turn, pinned to
+      // that piece — the pin is what pseudoMovesFor reads. Like pig's roll, keeping the
+      // turn means not advancing; unlike pig's, the keep is conditional on the board.
+      const continues =
+        chosen.chain === true &&
+        chosen.captures !== undefined &&
+        pseudoMovesFor(def, { ...state, ...patch, chained: cmd.piece }, mover).length > 0;
+      if (continues) {
+        return evaluateWin(def, { ...state, ...patch, chained: cmd.piece, status: "playing", winner: null }, mover);
+      }
+      patch.chained = null;
+    }
+    return advance(patch);
   }
 
   if (cmd.type === "place") {

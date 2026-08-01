@@ -155,11 +155,11 @@
         },
         {
           "id": "mandatoryCapture",
-          "coverage": "deferred"
+          "coverage": "supported"
         },
         {
           "id": "chainCapture",
-          "coverage": "deferred"
+          "coverage": "supported"
         }
       ],
       "note": "`move`/`capture` are not options: movement is `slide-adjacent-empty`/`step`/`jump-capture`, and capture is what those rules do (§6.5). `discard` is `play` of a card that scores nothing, `spend` is `moves[].cost`, and `convert` is that cost with a `gain` effect on the same action. Axis L (Exceptions/Special Rules) was dissolved into this axis (matrix doc §6.7): a 'special' rule is a guard, an effect or a policy on an ordinary move, so its cells live here. moveEffects = piece moves carry conditional effects (op vocabulary grows per the cardDriven scope ruling); unmovedOnly/lastMoveGuard/zoneRestricted/screenSlide/throughSafety = guards; mandatoryCapture/chainCapture = legality policies. State a capability needs (moved flags, last move) ships with it, as dicePool ships with actionDice — state is never a cell."

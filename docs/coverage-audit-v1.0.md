@@ -254,6 +254,7 @@ Surveyed games    : 1/9 expressible today   (Splendor — 대조군)
 | 2026-08-01 | **잔여 11셀 전수 재검토**(셀 변경 없음) | 88/99 | 채움 예정 4(순서·견적: `zoneRestricted`→캐슬링 증분→체커 정식), 지위 정정 2(`fog` 1순위 철회 — 탁상 실례 부재, `die` 재판정 조건 충족), 분해 판정 1(`solo` = 기록 도전형/오토마형 — 전자는 스키마 제약 하나, 후자는 런타임 소관). [매트릭스 §6.8](./boardgame-element-matrix-v1.0.md) |
 | 2026-08-01 | **`E.zoneRestricted` 구현**(`withinNodes` 목적지 필터, 픽스처 `janggi-palace-mini`) | **89/99** | §6.8 견적 그대로 필드 1. 보드는 줄지 않는다 — 이 규칙 하나만 벽에 갇힌다. 리플레이 실증: 열린 보드에서 차 하나는 장을 못 잡지만 여섯 칸 궁성 안에서는 잡는다. 축 E 잔여는 `throughSafety`(캐슬링 증분)·`mandatoryCapture`·`chainCapture`(체커)·`bid` |
 | 2026-08-01 | **`E.throughSafety` + `movePiece` op 구현**(캐슬링 증분, 픽스처 `chess-castling-mini`) | **90/99** | 캐슬링 = 데이터: 건너뛰는 벡터([2,0]) + `unmovedOnly`(movePiece가 지명한 룩의 이력 포함) + `throughSafety`(경유 칸 비움·안전 + 출발 칸 안전; 착지는 royal 필터 소관) + `movePiece` op(한 명령, 두 기물). 위협 투사는 forAttack 모드로 재귀 차단. 리플레이 실증: 경유 칸 엄호가 킹에게 폰 템포 하나를 강요하고, 엄호가 떠나는 순간 캐슬링이 그 템포를 되찾아 룩 경주를 정확히 한 수 차로 이긴다. §4 미달(캐슬링 단독) 정직 기록 유지. 축 E 잔여는 `mandatoryCapture`·`chainCapture`(체커)·`bid` |
+| 2026-08-01 | **`E.mandatoryCapture` + `E.chainCapture` 구현**(체커 정식, 픽스처 `checkers-forced-mini`) | **92/99** | 강제 포획 = 정의 수준 합법수 필터 1(royal 필터와 동형·동거). 연쇄 = chained 원장 + 조건부 턴 유지(피그 roll의 무조건부 선례를 조건부로; 유지 여부는 규칙이 아니라 보드가 정한다). 리플레이 실증 = 투포원 샷: B는 조용한 수 둘을 두고도 미끼를 거절할 합법수가 없고, 강제 점프가 B의 말을 헌터의 점프 칸으로 끌어오며, 연쇄가 한 턴에 두 점을 걷는다. **§6.8 로드맵 소진 — Phase 3a DoD 규칙 능력 조건 닫힘.** 잔여 7셀 전부 트리거 대기 |
 이 이력이 체계가 의도대로 닫혔음을 보여준다 — **감사가 셀을 지목하고, 구현이 그 셀을 채우고, 재측정이 효과를 수치로 확인했다.** 다음 증분도 같은 경로를 따른다.
 
 ---

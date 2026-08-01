@@ -239,7 +239,7 @@
 
 > **관찰:** 열의 재사용 패턴이 곧 §8 심사(2게임 이상 범용) 통과 여부다. `transform-kind`=프로모션+킹승격(2+), `history-guard`=캐슬링+앙파상(2+), `screen-count`는 포 계열(장기·샹치) — 모두 **범용 프리미티브로 성립**. 게임 전용은 없다.
 
-**로드맵은 재등재된 셀 기준(§6.7):** ~~① `screenSlide`~~(**완료** — `janggi-cannon-mini`) → ~~② `moveEffects`~~(**완료** — `chess-promotion-mini`) → ~~③ `unmovedOnly`·`lastMoveGuard`~~(**완료** — `chess-double-step-mini`·`chess-en-passant-mini`) → ~~④ `zoneRestricted`~~(**완료** — `janggi-palace-mini`) → ~~⑤ `throughSafety`+`movePiece` op~~(**완료** — `chess-castling-mini`) → ⑥ `mandatoryCapture`·`chainCapture`(체커 정식). **원칙 유지: "캐슬링을 구현한다"가 아니라 "가드·효과 셀을 채우면 캐슬링은 데이터로 성립".**
+**로드맵은 재등재된 셀 기준(§6.7):** ~~① `screenSlide`~~(**완료** — `janggi-cannon-mini`) → ~~② `moveEffects`~~(**완료** — `chess-promotion-mini`) → ~~③ `unmovedOnly`·`lastMoveGuard`~~(**완료** — `chess-double-step-mini`·`chess-en-passant-mini`) → ~~④ `zoneRestricted`~~(**완료** — `janggi-palace-mini`) → ~~⑤ `throughSafety`+`movePiece` op~~(**완료** — `chess-castling-mini`) → ~~⑥ `mandatoryCapture`·`chainCapture`~~(**완료** — `checkers-forced-mini`). **로드맵 소진(2026-08-01): 재등재 8셀 전부 채워짐.** **원칙 유지: "캐슬링을 구현한다"가 아니라 "가드·효과 셀을 채우면 캐슬링은 데이터로 성립".**
 
 ---
 
@@ -545,10 +545,12 @@ Game = ⟨ A:board, B:pieces, C:setup, D:flow, E:actionSet,
 | ~~④~~ | ~~`move:zoneRestricted`~~ | **완료(2026-08-01)** — 견적 그대로 필드 1(`withinNodes`), 픽스처 `janggi-palace-mini`. 리플레이의 실증: 열린 보드에서 차 하나는 장(將)을 못 잡지만, 여섯 칸 궁성 안에서는 잡는다 — 벽이 패인이다 | **필드 1**(`withinNodes` 목적지 필터) | 장기·샹치 궁성(2+) |
 | ~~⑤~~ | ~~`move:throughSafety`~~ | **완료(2026-08-01)** — 픽스처 `chess-castling-mini`. 경유 칸은 비어 있고 적의 포획 도달권 밖이어야 하며, 출발 칸도 공격받으면 안 된다(착지 칸은 royal 필터 소관 유지). 위협 투사는 `pseudoMovesFor`의 forAttack 모드 — 포획 가능한 step 규칙만 투사하고 throughSafety 규칙 자체는 제외(캐슬링은 포획 불가)해서 재귀가 원천 차단된다 | 중간 견적 그대로 | **캐슬링 단독**(§4 미달 정직 기록 유지 — 채움 근거는 체스 DoD) |
 | ~~⑤~~ | ~~(`movePiece` op)~~ | **완료** — op 1 그대로. 룩은 킹의 규칙으로 이동하고 moved 원장도 함께 닫힌다. `unmovedOnly`는 movePiece가 지명한 파트너의 이력까지 본다(룩이 움직였으면 캐슬링 사망) | op 1 | 캐슬링 |
-| ⑥ | `move:mandatoryCapture` | "포획수가 있으면 포획만 합법" — royal 필터와 동형의 정책 | 낮음(합법수 필터 1) | 체커 전 변형·파노로나(2+) |
-| ⑥ | `move:chainCapture` | 포획 후 **같은 기물의 연속 포획 강제** — 조건부 턴 유지 + 기물 고정 | 중간(chain 상태 + advance 분기) | 체커 |
+| ~~⑥~~ | ~~`move:mandatoryCapture`~~ | **완료(2026-08-01)** — 견적 그대로 합법수 필터 1(정의 수준 플래그, royal 필터 바로 옆에서 적용). 픽스처 `checkers-forced-mini` | 낮음(합법수 필터 1) | 체커 전 변형·파노로나(2+) |
+| ~~⑥~~ | ~~`move:chainCapture`~~ | **완료(2026-08-01)** — chained 원장(능력에 딸린 상태) + 조건부 턴 유지(피그 roll의 무조건부 선례를 조건부로). 리플레이가 투포원 샷을 실연: 강제 포획이 미끼를 거절할 합법수를 지우고, 연쇄가 한 턴에 두 점을 걷는다 — B의 패인은 규칙 준수 그 자체 | 중간(chain 상태 + advance 분기) | 체커 |
 
 > **정직 기록:** `throughSafety`는 §4 심사 기준(2게임 이상 범용)에 **미달**한다 — 확인된 실례가 캐슬링 하나다. 채움 근거는 범용성이 아니라 **체스 완전판 DoD**(G-CELL ①형)이며, 그래서 movePiece op와 함께 캐슬링 증분 하나로 묶는다. ⑥까지 끝나면 **규칙 능력 기준으로 체스(캐슬링·앙파상·프로모션·더블스텝)와 장기(포·궁성)·체커 정식이 소진**된다 — 남는 것은 전체 군대를 적는 데이터 작업이다.
+>
+> **소진 확인(2026-08-01):** ④·⑤·⑥ 모두 완료. **Phase 3a DoD의 규칙 능력 조건이 닫혔다** — 체스·장기·체커의 어떤 규칙도 더는 엔진 어휘를 기다리지 않는다. 92/99셀, 잔여 7셀은 전부 트리거 대기(§6.8 하단 표). 다음 작업은 셀이 아니라 데이터(전체 군대 정의) 또는 새 조사 대상이다.
 
 #### 지위 정정 2건
 

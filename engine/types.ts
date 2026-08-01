@@ -138,6 +138,13 @@ export interface MoveDef {
    */
   throughSafety?: boolean;
   /**
+   * After this rule captures, if the same piece can capture again the turn stays with
+   * it, pinned to that piece until its captures run out (axis E — chainCapture).
+   * Checkers' multi-jump: a conditional turn keep — pig's roll is the unconditional
+   * precedent. The chained ledger ships with the capability.
+   */
+  chainCapture?: boolean;
+  /**
    * Confine this rule's destinations to a fixed set of nodes (axis E — zoneRestricted).
    * The board does not shrink — other rules roam it freely; this rule alone is walled
    * in. Janggi/xiangqi palace: the general never leaves its nine points.
@@ -280,6 +287,13 @@ export interface GameDefinition {
   winConditions: WinConditionDef[];
   /** Declares a royal piece kind whose safety constrains movement (chess/janggi check). Omit for games without check. */
   royal?: { kind: string };
+  /**
+   * When any capturing move is legal, only capturing moves are legal (axis E —
+   * mandatoryCapture). Checkers' forced capture: a legality policy of the royal
+   * filter's shape, which is what makes the sacrifice a weapon — the opponent
+   * has no legal way to decline the bait.
+   */
+  mandatoryCapture?: boolean;
   // Axis I — economy (Tier 2). Present together for card-market games.
   resourceTypes?: string[];
   supply?: Record<string, number>;
@@ -423,6 +437,8 @@ export interface GameState {
   moved?: Record<string, boolean>;
   /** The previous move command (present only when a rule declares lastMoveThrough). */
   lastMove?: { piece: string; from: string; to: string } | null;
+  /** The piece mid-capture-chain, or null (present only when a rule declares chainCapture). */
+  chained?: string | null;
   /** Board nodes/edges added by modules during play (axis C — modular). */
   addedNodes?: string[];
   addedEdges?: [string, string][];
@@ -523,6 +539,8 @@ export interface LegalMove {
   index?: number;
   /** Piece id removed as a result (capture); absent for non-capturing moves. */
   captures?: string;
+  /** This move's rule declares chainCapture: a continuable capture keeps the turn. */
+  chain?: boolean;
   /** Action-die face this move will consume from the pool. */
   die?: string;
   /** Resources this move will cost its player (moves[].cost). */
