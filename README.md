@@ -373,3 +373,11 @@ npm run conformance # replay every fixture; report drift (--write regenerates th
 ## Versioning
 
 Consumers depend on a version coordinate (`contract vX.Y.Z`), never on source or git submodules (repo-operations-final §3.4). Each repo declares its supported range (e.g. `>=1.0 <2.0`).
+
+**v1.1.0** adds, all additively — any v1.0.0 definition is still valid: `diceSetup`,
+`auction` + the `bid` rule, `ranks` + `capture: "byRank"`, `kindVisibility`,
+`objectives[].player`, `place` honouring `kind`/`withinNodes`, referential-integrity
+validation, and a single-player minimum. The coordinate is what consumers pin, so
+changing the contract's contents without moving it is the one failure this scheme
+cannot survive: a vendored copy stamped with a version that no longer describes it
+lints definitions the contract itself accepts.
