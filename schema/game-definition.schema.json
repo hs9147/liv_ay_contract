@@ -230,10 +230,11 @@
               "propose",
               "approve",
               "playSequence",
+              "bid",
               "trade",
               "pass"
             ],
-            "description": "Element axis E. Board: slide-adjacent-empty, place, step, jump-capture. Economy: gain, buy. Press-luck: roll, hold. Deck: draw, play. Social (Tier 3): vote (open plurality-target ballot). questVote (secret succeed/fail ballot; any fail present -> the round fails, contributing to a running team score; who may vote fail is governed by questFailTeams). propose (the current leader picks questTeamSize players). approve (open majority vote on the proposed team; rejection rotates leadership and grows the rejection streak). Cooperative: playSequence (play a hand card, addressed by position, onto the shared ascending stack; a wrong rank is a strike)."
+            "description": "Element axis E. Board: slide-adjacent-empty, place, step, jump-capture. Economy: gain, buy. Press-luck: roll, hold. Deck: draw, play. Social (Tier 3): vote (open plurality-target ballot). questVote (secret succeed/fail ballot; any fail present -> the round fails, contributing to a running team score; who may vote fail is governed by questFailTeams). propose (the current leader picks questTeamSize players). approve (open majority vote on the proposed team; rejection rotates leadership and grows the rejection streak). Cooperative: playSequence (play a hand card, addressed by position, onto the shared ascending stack; a wrong rank is a strike). Auction: bid (commit an amount of the auction currency for the market's front lot; the amount is the one payload a player names rather than selects, so the legal set is the ladder from the standing bid up to the bidder's purse)."
           },
           "give": {
             "type": "object",
@@ -1070,6 +1071,19 @@
           "items": {
             "type": "string"
           }
+        }
+      }
+    },
+    "auction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "resource"
+      ],
+      "description": "Element axis E (auction). The market's front card is the lot; `bid` commits an amount of `resource` and the lot is charged and awarded when the turn order wraps (once-around). Only the winner pays — that is what separates an auction from a cost.",
+      "properties": {
+        "resource": {
+          "type": "string"
         }
       }
     }

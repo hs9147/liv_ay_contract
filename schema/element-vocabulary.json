@@ -95,7 +95,7 @@
         },
         {
           "id": "bid",
-          "coverage": "deferred"
+          "coverage": "supported"
         },
         {
           "id": "trade",

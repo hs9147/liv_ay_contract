@@ -54,6 +54,7 @@ export type MoveRule =
   | "approve"
   | "playSequence"
   | "trade"
+  | "bid"
   | "pass";
 /** Condition gating a move rule's effects. Every present field must hold (AND). */
 export interface MoveWhen {
@@ -388,6 +389,13 @@ export interface GameDefinition {
    * what a die is. Requires `rngSeed` (B4).
    */
   diceSetup?: { pieces: string[]; faces: string[] };
+  /**
+   * Axis E — auction. The market's front card is the lot, and `bid` commits an amount
+   * of `resource` to win it; the standing high bid is beaten or declined, and the lot
+   * is charged and awarded when the turn order wraps (once-around). The player pays
+   * only on winning, which is what makes an auction different from a cost.
+   */
+  auction?: { resource: string };
   /** Axis C — modular boards: named node/edge groups a module effect can add during play. */
   modules?: Record<string, { nodes: string[]; edges: [string, string][] }>;
   /**
@@ -462,6 +470,10 @@ export interface GameState {
   moved?: Record<string, boolean>;
   /** The previous move command (present only when a rule declares lastMoveThrough). */
   lastMove?: { piece: string; from: string; to: string } | null;
+  /** Standing high bid on the current lot (present only when a definition declares an auction). */
+  highBid?: number;
+  /** Who holds the standing high bid, or null when nobody has bid on this lot yet. */
+  highBidder?: string | null;
   /** The piece mid-capture-chain, or null (present only when a rule declares chainCapture). */
   chained?: string | null;
   /** Board nodes/edges added by modules during play (axis C — modular). */
@@ -520,6 +532,15 @@ export interface ApproveCommand {
   voter: string;
   choice: "approve" | "reject";
 }
+/**
+ * Commit `amount` to win the current lot (axis E — bid). Unlike every other command,
+ * whose payload is a selection from a set the rule fixes, this one carries a number
+ * the player chooses — bounded by the standing bid below and their purse above.
+ */
+export interface BidCommand {
+  type: "bid";
+  amount: number;
+}
 /** Decline to act (axis E — pass). */
 export interface PassCommand {
   type: "pass";
@@ -549,6 +570,7 @@ export type Command =
   | ApproveCommand
   | PlaySequenceCommand
   | TradeCommand
+  | BidCommand
   | PassCommand;
 
 export interface LegalMove {
@@ -568,6 +590,8 @@ export interface LegalMove {
   chain?: boolean;
   /** Present for placements restricted to one piece kind: which kind leaves the reserve. */
   kind?: string;
+  /** Present for bids: the quantity this move commits. The one payload a player names. */
+  amount?: number;
   /** Action-die face this move will consume from the pool. */
   die?: string;
   /** Resources this move will cost its player (moves[].cost). */

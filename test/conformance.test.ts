@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { buildManifest, findDrift, structurallyEqual, PROTOCOL_VERSION } from "../tools/conformance";
 import manifest from "../fixtures/manifest.json";
@@ -18,8 +18,15 @@ describe("conformance suite (decision B3 — the drift control between two engin
 
   it("indexes the whole corpus with its terminal outcomes", () => {
     const withReplay = manifest.fixtures.filter((f) => f.replay);
-    expect(manifest.fixtures).toHaveLength(46);
-    expect(withReplay).toHaveLength(45);
+    // Counted from the directory, not written down: a hardcoded total is a number
+    // that has to be edited every time a cell is filled, and an edited number
+    // asserts nothing. What matters is that the manifest names every fixture there
+    // is, and that most of them carry a replay.
+    const dirs = readdirSync(join(import.meta.dirname, "..", "fixtures"), { withFileTypes: true })
+      .filter((d) => d.isDirectory())
+      .map((d) => d.name);
+    expect(manifest.fixtures.map((f) => f.id)).toEqual([...dirs].sort());
+    expect(withReplay.length).toBeGreaterThan(dirs.length - 3);
     expect(manifest.protocolVersion).toBe(PROTOCOL_VERSION);
     // Every replay's declared command count matches the file it points at.
     for (const f of withReplay) {

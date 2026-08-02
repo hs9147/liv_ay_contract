@@ -154,6 +154,10 @@ export function createInitialState(def: GameDefinition): GameState {
   if (def.moves.some((m) => m.unmovedOnly)) state.moved = {};
   if (def.moves.some((m) => m.lastMoveThrough)) state.lastMove = null;
   if (def.moves.some((m) => m.chainCapture)) state.chained = null;
+  if (def.auction) {
+    state.highBid = 0;
+    state.highBidder = null;
+  }
   if (def.questTeamSize !== undefined) {
     state.leaderIndex = 0;
     state.rejectionStreak = 0;
@@ -288,6 +292,18 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
         if (partner === player) continue;
         if (mv.get && !canPay(state, partner, mv.get)) continue;
         out.push({ rule: "trade", with: partner, ...(mv.give ? { give: mv.give } : {}), ...(mv.get ? { get: mv.get } : {}) });
+      }
+    } else if (mv.rule === "bid") {
+      // The legal bids are a finite ladder: above the standing bid, up to what the
+      // player actually holds. Enumerating them keeps legalMoves a list — the same
+      // reason `propose` enumerates teams rather than accepting an arbitrary one.
+      const lot = state.market?.[0];
+      const currency = def.auction?.resource;
+      if (lot !== undefined && currency !== undefined) {
+        const purse = state.resources?.[player]?.[currency] ?? 0;
+        for (let amount = (state.highBid ?? 0) + 1; amount <= purse; amount++) {
+          out.push({ rule: "bid", amount });
+        }
       }
     } else if (mv.rule === "pass") {
       out.push({ rule: "pass" });
@@ -455,7 +471,8 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
       cmp(a.piece ?? "", b.piece ?? "") ||
       cmp(a.to ?? "", b.to ?? "") ||
       cmp(a.resource ?? "", b.resource ?? "") ||
-      cmp(a.card ?? "", b.card ?? ""),
+      cmp(a.card ?? "", b.card ?? "") ||
+      (a.amount ?? 0) - (b.amount ?? 0),
   );
   return result;
 }
@@ -907,6 +924,33 @@ function evaluateWin(def: GameDefinition, state: GameState, lastMoved: string): 
   return state;
 }
 
+/**
+ * Award the lot when the bidding wraps: the high bidder pays what they said and takes
+ * the card, and the next lot comes up. Nobody pays for losing — that, not the amount,
+ * is what separates an auction from a cost.
+ */
+function resolveAuction(def: GameDefinition, state: GameState): Partial<GameState> {
+  const winner = state.highBidder;
+  const lot = state.market?.[0];
+  if (!winner || lot === undefined) return { highBid: 0, highBidder: null };
+  const currency = def.auction!.resource;
+  const price = state.highBid ?? 0;
+  const resources = cloneCounts(state.resources);
+  const supply = { ...state.supply };
+  resources[winner][currency] = (resources[winner][currency] ?? 0) - price;
+  supply[currency] = (supply[currency] ?? 0) + price;
+  const points = { ...state.points };
+  points[winner] = (points[winner] ?? 0) + (def.cards?.[lot]?.points ?? 0);
+  const market = (state.market ?? []).filter((c) => c !== lot);
+  let deckPos = state.deckPos ?? 0;
+  const deck = state.deck ?? def.market?.deck ?? [];
+  if (deckPos < deck.length) {
+    market.push(deck[deckPos]);
+    deckPos++;
+  }
+  return { resources, supply, points, market, deckPos, highBid: 0, highBidder: null };
+}
+
 export function applyCommand(def: GameDefinition, state: GameState, cmd: Command): GameState {
   if (state.status !== "playing") throw new EngineError("GAME_ENDED");
   const mover = activePlayer(def, state);
@@ -938,6 +982,8 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
     };
     // Production pays out before the round's win check, so the round it completes can end the game.
     if (roundEnded && def.production) next = { ...next, resources: produce(def, next) };
+    // The auction closes when everyone has had their one say (once-around).
+    if (roundEnded && def.auction) next = { ...next, ...resolveAuction(def, next) };
     // Workers come home: the spaces they held are free again next round.
     if (roundEnded && def.recall) next = { ...next, pieces: recallPieces(def, next) };
     // Drafting: hands move on, so the cards you passed over are someone else's choice.
@@ -1064,6 +1110,13 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
       deckPos,
       ...(bought && zone ? { [zone]: bought } : {}),
     });
+  }
+
+  if (cmd.type === "bid") {
+    const chosen = legalMovesFor(def, state, mover).find((m) => m.rule === "bid" && m.amount === cmd.amount);
+    if (!chosen) throw new EngineError("ILLEGAL_MOVE");
+    // Nothing is charged here: a bid is a promise, and only the winner keeps it.
+    return advance({ highBid: cmd.amount, highBidder: mover });
   }
 
   if (cmd.type === "pass") {

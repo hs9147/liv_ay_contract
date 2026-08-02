@@ -23,7 +23,7 @@ migrations/  # Definition migrations across major versions   — added when a v2
 ## Filled matrix cells
 
 Each cell is executable, and each is justified by a real reference game reduced to
-the smallest form that exercises it (46 fixtures, all Golden-Replay verified):
+the smallest form that exercises it (47 fixtures, all Golden-Replay verified):
 
 | Axis | Cell | Reference game (fixture) |
 |------|------|--------------------------|
@@ -31,7 +31,7 @@ the smallest form that exercises it (46 fixtures, all Golden-Replay verified):
 | B Pieces | per-kind movement (typed pieces); card zones (deck/hand/discard); **dice as pieces** (`diceSetup` — a piece whose kind is rolled at setup, after which the ordinary kind filter does everything) | 여우와 사냥개 / 덱 게임 / **사그라다(미니)** |
 | C Setup | fixed placement; deal (`initialHandSize`); **campaign** (`initialState` — a session seeded from what the last one left) | 대부분 / 하나비(미니) / **팬데믹 캠페인(미니)** |
 | D Flow | sequential (+turn continuation), simultaneous (+multi-round, leader rotation), fixed-length rounds (`def.rounds`), **turn phases** (`phases[]` — a wrap ends a phase, the round ends when the phases run out) | 피그 / 아발론(리더) / 스시고(미니) / **테라포밍 마스 연구(미니)** |
-| E Actions | …`vote` (open), `questVote` (secret), `propose`, `approve`, `playSequence` (by hand position), card effects (`cards[].effects`, dispatched by `op`), worker placement (`nodeEffects` + `recall`), deck building (`into:"discard"`), screen slide (`screens`), move effects (`moves[].effects` + `when` — promotion transforms the piece's kind, and every kind-filtered rule follows it), **zone restriction** (`withinNodes` — one rule walled into a fixed node set while the board stays whole), castling (`throughSafety` + a `movePiece` effect — one command, two pieces), **forced & chain capture** (`mandatoryCapture` legality policy + the `chained` turn pin) | …듄: 임페리움(미니) / 장기 포(미니) / 체스 프로모션(미니) / 장기 궁성(미니) / 체스 캐슬링(미니) / **체커 강제 포획(미니)** |
+| E Actions | **`bid`** (an auction: the amount is named, not selected — the ladder runs from the standing bid to the bidder's purse, and only the winner pays), …`vote` (open), `questVote` (secret), `propose`, `approve`, `playSequence` (by hand position), card effects (`cards[].effects`, dispatched by `op`), worker placement (`nodeEffects` + `recall`), deck building (`into:"discard"`), screen slide (`screens`), move effects (`moves[].effects` + `when` — promotion transforms the piece's kind, and every kind-filtered rule follows it), **zone restriction** (`withinNodes` — one rule walled into a fixed node set while the board stays whole), castling (`throughSafety` + a `movePiece` effect — one command, two pieces), **forced & chain capture** (`mandatoryCapture` legality policy + the `chained` turn pin) | **모던 아트(미니)** / …듄: 임페리움(미니) / 장기 포(미니) / 체스 프로모션(미니) / 장기 궁성(미니) / 체스 캐슬링(미니) / **체커 강제 포획(미니)** |
 | F Rules | `all` combinator (AND/NOT), royal check, `isThreatened` | 미니 체크메이트 |
 | G Information | perfect info; hidden hand; hidden roles; secret ballot; **inverted hand** (`handVisibility:"others"` — you see every hand but your own) | 덱 게임 / 마피아 / 아발론 / **하나비(미니)** |
 | H Randomness | seeded PRNG (dice + deck shuffle + reshuffle), press-your-luck turn continuation, **action dice** (the rolled faces gate which moves exist) | 피그 / 스플렌더(셔플) / **반지전쟁(미니)** |
@@ -52,7 +52,7 @@ the smallest form that exercises it (46 fixtures, all Golden-Replay verified):
 
 ### Next cells
 
-Tier 1–3 ability cells are covered (94 of 100 classified cells). Which cell to fill next
+Tier 1–3 ability cells are covered (95 of 100 classified cells). Which cell to fill next
 is **derived, not asserted**: [`docs/game-survey.json`](./docs/game-survey.json) decomposes
 top-ranked published games into matrix cells, and `npm run coverage` reports which
 unimplemented cell blocks the most of them. The first audit named `flow:round`
@@ -201,8 +201,23 @@ built. That is why Sagrada's pattern rule needed no new mechanism: a window cell
 demanding a six is `place` carrying `kind` and `withinNodes`. `sagrada-mini`
 measures the tension the game is built on — A rolls no six, so the top row is
 never *offered*, and when the open cells run out A loses holding a die. Sagrada
-and Marco Polo both flipped to covered; `move:bid` now leads the blockers alone,
-and it is waiting on a ruling rather than a build.
+and Marco Polo both flipped to covered.
+
+`move:bid` was the ruling, and the ruling was that **there is one cell.** Running
+the four auction formats (open ascending, sealed simultaneous, once-around,
+withdrawal) through the same duplicate test found their differences all living on
+axes that already exist — sealed versus open is axis G, one lap versus bidding
+until everyone drops is axis D. What all four share, and nothing else in the
+engine has, is a payload the player *names*: every other command selects from a
+set its rule fixes (a node, a card, a partner, a hand position) while a bid
+carries a number. It stays enumerable — the legal bids are the ladder from the
+standing bid up to the bidder's purse, exactly as `propose` enumerates teams — so
+legal moves remain a list and B4 holds. The other half of an auction is that
+losing costs nothing, which is precisely what separates it from `moves[].cost`.
+`modern-art-mini` prices the winner's curse: C wins the cheap painting with its
+whole purse, and when the valuable one comes up C's ladder is *empty* — the
+engine offers a broke player no bid at all — so B takes it for two coins and the
+game. Blockers left: fog and semi-co-op, one game each.
 Special rules — castling, en passant, promotion, cannon, forced capture — were
 held as a provisional axis L until enough real examples accumulated; they have.
 **Axis L is dissolved** (§6.7): a "special" rule is a guard, an effect or a

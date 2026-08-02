@@ -1,0 +1,295 @@
+{
+  "game": "modern-art-mini",
+  "note": "Golden Replay: the winner's curse, in six commands. Lite-metal (3 points) comes up; A opens at 3, B raises to 4 — its entire purse — and C takes it at 5, also its entire purse. The turn order has come around once, so the lot is charged and awarded: C holds a painting and nothing else. Yoko (5 points) comes up next, and now C's legal moves contain NO BID AT ALL — the ladder runs from the standing bid up to the bidder's purse, and C's purse is zero, so the engine offers C only the pass it is forced to take. A opens at 1, B raises to 2 and wins the better painting for less than half what C paid for the worse one. Final: B 5 points for 2 coins, C 3 points for 5, A nothing at all while still holding its whole six. C lost the game by winning the first auction. Note also what is NOT charged: A and B bid repeatedly and paid only when they won — a bid is a promise, which is the whole difference between this and moves[].cost.",
+  "commands": [
+    {
+      "type": "bid",
+      "amount": 3
+    },
+    {
+      "type": "bid",
+      "amount": 4
+    },
+    {
+      "type": "bid",
+      "amount": 5
+    },
+    {
+      "type": "bid",
+      "amount": 1
+    },
+    {
+      "type": "bid",
+      "amount": 2
+    },
+    {
+      "type": "pass"
+    }
+  ],
+  "snapshots": [
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {},
+      "points": {
+        "A": 0,
+        "B": 0,
+        "C": 0
+      },
+      "resources": {
+        "A": {
+          "coin": 6
+        },
+        "B": {
+          "coin": 4
+        },
+        "C": {
+          "coin": 5
+        }
+      },
+      "bonuses": {
+        "A": {
+          "coin": 0
+        },
+        "B": {
+          "coin": 0
+        },
+        "C": {
+          "coin": 0
+        }
+      },
+      "supply": {
+        "coin": 0
+      },
+      "market": [
+        "lite-metal"
+      ],
+      "deckPos": 1,
+      "round": 0,
+      "passStreak": 0,
+      "highBid": 3,
+      "highBidder": "A"
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 2,
+      "pieces": {},
+      "points": {
+        "A": 0,
+        "B": 0,
+        "C": 0
+      },
+      "resources": {
+        "A": {
+          "coin": 6
+        },
+        "B": {
+          "coin": 4
+        },
+        "C": {
+          "coin": 5
+        }
+      },
+      "bonuses": {
+        "A": {
+          "coin": 0
+        },
+        "B": {
+          "coin": 0
+        },
+        "C": {
+          "coin": 0
+        }
+      },
+      "supply": {
+        "coin": 0
+      },
+      "market": [
+        "lite-metal"
+      ],
+      "deckPos": 1,
+      "round": 0,
+      "passStreak": 0,
+      "highBid": 4,
+      "highBidder": "B"
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {},
+      "points": {
+        "A": 0,
+        "B": 0,
+        "C": 3
+      },
+      "resources": {
+        "A": {
+          "coin": 6
+        },
+        "B": {
+          "coin": 4
+        },
+        "C": {
+          "coin": 0
+        }
+      },
+      "bonuses": {
+        "A": {
+          "coin": 0
+        },
+        "B": {
+          "coin": 0
+        },
+        "C": {
+          "coin": 0
+        }
+      },
+      "supply": {
+        "coin": 5
+      },
+      "market": [
+        "yoko"
+      ],
+      "deckPos": 2,
+      "round": 1,
+      "passStreak": 0,
+      "highBid": 0,
+      "highBidder": null
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {},
+      "points": {
+        "A": 0,
+        "B": 0,
+        "C": 3
+      },
+      "resources": {
+        "A": {
+          "coin": 6
+        },
+        "B": {
+          "coin": 4
+        },
+        "C": {
+          "coin": 0
+        }
+      },
+      "bonuses": {
+        "A": {
+          "coin": 0
+        },
+        "B": {
+          "coin": 0
+        },
+        "C": {
+          "coin": 0
+        }
+      },
+      "supply": {
+        "coin": 5
+      },
+      "market": [
+        "yoko"
+      ],
+      "deckPos": 2,
+      "round": 1,
+      "passStreak": 0,
+      "highBid": 1,
+      "highBidder": "A"
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 2,
+      "pieces": {},
+      "points": {
+        "A": 0,
+        "B": 0,
+        "C": 3
+      },
+      "resources": {
+        "A": {
+          "coin": 6
+        },
+        "B": {
+          "coin": 4
+        },
+        "C": {
+          "coin": 0
+        }
+      },
+      "bonuses": {
+        "A": {
+          "coin": 0
+        },
+        "B": {
+          "coin": 0
+        },
+        "C": {
+          "coin": 0
+        }
+      },
+      "supply": {
+        "coin": 5
+      },
+      "market": [
+        "yoko"
+      ],
+      "deckPos": 2,
+      "round": 1,
+      "passStreak": 0,
+      "highBid": 2,
+      "highBidder": "B"
+    },
+    {
+      "status": "ended",
+      "winner": "B",
+      "turnIndex": 0,
+      "pieces": {},
+      "points": {
+        "A": 0,
+        "B": 5,
+        "C": 3
+      },
+      "resources": {
+        "A": {
+          "coin": 6
+        },
+        "B": {
+          "coin": 2
+        },
+        "C": {
+          "coin": 0
+        }
+      },
+      "bonuses": {
+        "A": {
+          "coin": 0
+        },
+        "B": {
+          "coin": 0
+        },
+        "C": {
+          "coin": 0
+        }
+      },
+      "supply": {
+        "coin": 7
+      },
+      "market": [
+        "krypto"
+      ],
+      "deckPos": 3,
+      "round": 2,
+      "passStreak": 1,
+      "highBid": 0,
+      "highBidder": null
+    }
+  ]
+}

@@ -314,6 +314,17 @@
       }
     },
     {
+      "id": "modern-art-mini",
+      "definition": "modern-art-mini/definition.json",
+      "replay": "modern-art-mini/replay.json",
+      "commands": 6,
+      "snapshots": 6,
+      "outcome": {
+        "status": "ended",
+        "winner": "B"
+      }
+    },
+    {
       "id": "pandemic-campaign-mini",
       "definition": "pandemic-campaign-mini/definition.json",
       "replay": "pandemic-campaign-mini/replay.json",
