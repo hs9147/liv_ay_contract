@@ -31,6 +31,32 @@ describe("game survey ↔ element vocabulary integrity", () => {
     }
   });
 
+  it("keeps every ranked game covered — probes are the only entries allowed to block", () => {
+    // Two populations live in this file. The ranked games measure whether the matrix
+    // can express what people actually play, and all of them are covered; the probe
+    // entries were registered precisely BECAUSE they block, to turn a deferred cell's
+    // priority into a number. Mixing them up would let a real regression hide.
+    const probes = new Set(
+      survey.games.filter((g) => "probeFor" in g).map((g) => g.name),
+    );
+    expect(probes.size).toBeGreaterThan(0);
+    for (const game of report.games) {
+      if (probes.has(game.name)) continue;
+      expect(game.missing, `${game.name} regressed: it no longer maps onto supported cells`).toEqual([]);
+    }
+  });
+
+  it("has every probe blocked by exactly the one cell it was registered for", () => {
+    // A probe that blocks on more than its own cell is a mapping error, not evidence:
+    // the game would then be arguing for a cell it never isolated.
+    for (const game of survey.games) {
+      if (!("probeFor" in game)) continue;
+      const measured = report.games.find((g) => g.name === game.name)!;
+      expect(measured.missing.length, `${game.name} must isolate one cell`).toBe(1);
+      expect(game.probeFor, `${game.name}'s probeFor must name what it blocks on`).toContain(measured.missing[0]);
+    }
+  });
+
   it("ranks blockers by how many surveyed games they block", () => {
     const counts = report.blockers.map((b) => b.blocks);
     expect(counts).toEqual([...counts].sort((a, b) => b - a));

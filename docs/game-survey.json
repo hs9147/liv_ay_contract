@@ -1,7 +1,7 @@
 {
   "surveyVersion": "1.0.0",
   "surveyedAt": "2026-07-27",
-  "description": "Popular published board games surveyed against the element matrix. Each game lists the matrix cells (axis:option) it requires. Joined against schema/element-vocabulary.json by tools/coverage.ts, this turns the roadmap into data: an unsupported cell's priority is how many surveyed games it blocks. Re-run per docs/coverage-audit-v1.0.md when rankings shift or new cells land.",
+  "description": "Popular published board games surveyed against the element matrix. Each game lists the matrix cells (axis:option) it requires. Joined against schema/element-vocabulary.json by tools/coverage.ts, this turns the roadmap into data: an unsupported cell's priority is how many surveyed games it blocks. Re-run per docs/coverage-audit-v1.0.md when rankings shift or new cells land. Entries carrying `probeFor` are not ranked-list games: they are the specific real examples matrix doc §6.8 named as the trigger for a deferred cell, registered so the cell's priority becomes measured rather than asserted.",
   "provenance": {
     "intendedSource": "BoardGameGeek ranked list (https://boardgamegeek.com/browse/boardgame)",
     "actualSource": "Web search result snippets — boardgamegeek.com and en.wikipedia.org were denied by this environment's network policy (HTTP 403 at the agent proxy), so ranks could not be read from BGG directly.",
@@ -205,6 +205,115 @@
         "interaction:competitive",
         "winPrimitive:threshold",
         "setup:fixed"
+      ]
+    },
+    {
+      "name": "Sagrada",
+      "year": 2017,
+      "probeFor": "pieceKind:die",
+      "note": "Dice are drafted from a shared pool and PLACED on a personal window grid, where each die's colour and pip value must satisfy the pattern and its neighbours. The dice are the pieces: rolled once per round, then positional for the rest of the game. Named in matrix doc §6.8 as the awaited example for pieceKind:die.",
+      "requires": [
+        "board:squareGrid",
+        "pieceKind:die",
+        "move:draft",
+        "move:place",
+        "randomness:seededDice",
+        "flow:round",
+        "winPrimitive:objectivePoints",
+        "winPrimitive:mostAtEnd",
+        "interaction:competitive"
+      ]
+    },
+    {
+      "name": "The Voyages of Marco Polo",
+      "year": 2015,
+      "probeFor": "pieceKind:die",
+      "note": "Each player rolls their own five dice every round and places them as workers; a die's pip value sets how strong that placement is, and weak dice must be paid for. Worker placement where the workers have values. Named in matrix doc §6.8 alongside Sagrada.",
+      "requires": [
+        "board:nodeGraph",
+        "pieceKind:die",
+        "move:workerPlace",
+        "randomness:seededDice",
+        "economy:resourceTracks",
+        "economy:currency",
+        "flow:round",
+        "winPrimitive:objectivePoints",
+        "winPrimitive:mostAtEnd",
+        "interaction:competitive",
+        "interaction:variablePlayerPowers"
+      ]
+    },
+    {
+      "name": "Modern Art",
+      "year": 1992,
+      "probeFor": "move:bid",
+      "note": "Five auction formats (open, once-around, sealed, fixed-price, double) over paintings whose end-of-round value depends on how many of each artist were sold. The purest auction reference: the game is nothing but bidding. Named in matrix doc §6.8 as a bid example to register.",
+      "requires": [
+        "board:none",
+        "move:bid",
+        "move:play",
+        "pieceKind:card",
+        "economy:currency",
+        "flow:round",
+        "winPrimitive:mostAtEnd",
+        "interaction:competitive",
+        "information:hiddenHand"
+      ]
+    },
+    {
+      "name": "Power Grid",
+      "year": 2004,
+      "probeFor": "move:bid",
+      "note": "An open ascending auction for power plants opens every round, followed by resource buying on a market whose prices rise with demand and network building on a region map. Turn order is recomputed each round from standings. Named in matrix doc §6.8.",
+      "requires": [
+        "board:nodeGraph",
+        "move:bid",
+        "move:build",
+        "move:buy",
+        "economy:currency",
+        "economy:market",
+        "economy:production",
+        "flow:round",
+        "flow:variableOrder",
+        "winPrimitive:threshold",
+        "winPrimitive:mostAtEnd",
+        "interaction:competitive"
+      ]
+    },
+    {
+      "name": "Dead of Winter: A Crossroads Game",
+      "year": 2014,
+      "probeFor": "interaction:semiCoop",
+      "note": "A cooperative colony-survival game in which every player also holds a SECRET PERSONAL objective that must be met for them to win, and one may be a betrayer. The shared goal can succeed while a player still loses. Named in matrix doc §6.8, where the review's suspicion is recorded: this may be per-player (hidden) objectives rather than an interaction mode.",
+      "requires": [
+        "board:nodeGraph",
+        "move:place",
+        "move:cardDriven",
+        "pieceKind:card",
+        "randomness:seededDice",
+        "setup:deal",
+        "flow:round",
+        "information:hiddenRoles",
+        "information:hiddenHand",
+        "winPrimitive:objectivePoints",
+        "interaction:semiCoop",
+        "interaction:cooperative"
+      ]
+    },
+    {
+      "name": "Stratego",
+      "year": 1947,
+      "probeFor": "information:fog (hiddenKind candidate)",
+      "note": "Every piece's POSITION is public and its RANK is hidden until two pieces meet, when the lower rank is removed. Matrix doc §6.8 records the ruling this game forced: this is not fog of war (nothing about the board is unseen) but hidden kind, a distinct capability that would ride state.kinds through view(). Registered under information:fog because no hiddenKind cell exists yet — this entry is the evidence for creating one.",
+      "requires": [
+        "board:squareGrid",
+        "move:step",
+        "pieceKind:token",
+        "setup:fixed",
+        "information:fog",
+        "winPrimitive:elimination",
+        "winPrimitive:raceToGoal",
+        "interaction:competitive"
       ]
     }
   ]

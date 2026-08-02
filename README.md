@@ -180,6 +180,18 @@ dice-as-pieces, semi-co-op and solo each carry an updated ruling or trigger.
 See
 [docs/coverage-audit-v1.0.md](./docs/coverage-audit-v1.0.md) for the findings, the
 procedure, and its data-provenance limits. Also remaining: multi-objective cooperative victory and Hanabi's hint action.
+
+Those triggers have since been pulled. The survey now carries a second
+population — **probe entries**, marked `probeFor`, which are not ranked games but
+the specific real examples §6.8 named as each deferred cell's precondition:
+Sagrada and Marco Polo for dice-as-pieces, Modern Art and Power Grid for
+auctions, Dead of Winter for semi-co-op, Stratego as the evidence that what gets
+called fog of war is really hidden *kind*. Registering them turns "someday" into
+a measurement, and the measurement is sharp: **each probe blocks on exactly one
+cell**, every other cell it needs being already supported — which is both a check
+on the mapping's honesty and proof that the one cell is a real gap. The ranked
+games all stay covered, and the suite keeps the two populations apart: only
+probes may block, and a probe that blocks on more than its own cell fails.
 Special rules — castling, en passant, promotion, cannon, forced capture — were
 held as a provisional axis L until enough real examples accumulated; they have.
 **Axis L is dissolved** (§6.7): a "special" rule is a guard, an effect or a
