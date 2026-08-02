@@ -1,0 +1,74 @@
+{
+  "game": "stratego-mini",
+  "note": "Golden Replay. Both sides start with a scout and a bomb standing side by side, and from across the table they are the same piece: view() shows an opponent every position and every kind as \"hidden\". A's scout runs three squares, which is the moment A's own hand is shown — a bomb could not have done that — and B answers with its own scout. A's third move reaches the far rank and wins. The snapshots carry the TRUE kinds, because the state is the truth and redaction happens at view(): the engine never resolves a rule against a masked value. What this replay does not contain is contact. Real Stratego decides a meeting by comparing ranks, and that is a capability this engine does not have — registered as move:captureByRank, not quietly assumed.",
+  "commands": [
+    {
+      "type": "move",
+      "piece": "aScout",
+      "to": "r3c0"
+    },
+    {
+      "type": "move",
+      "piece": "bScout",
+      "to": "r1c2"
+    },
+    {
+      "type": "move",
+      "piece": "aScout",
+      "to": "r4c0"
+    }
+  ],
+  "snapshots": [
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "aScout": "r3c0",
+        "aBomb": "r0c1",
+        "bScout": "r4c2",
+        "bBomb": "r4c1"
+      },
+      "kinds": {
+        "aScout": "scout",
+        "aBomb": "bomb",
+        "bScout": "scout",
+        "bBomb": "bomb"
+      }
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "aScout": "r3c0",
+        "aBomb": "r0c1",
+        "bScout": "r1c2",
+        "bBomb": "r4c1"
+      },
+      "kinds": {
+        "aScout": "scout",
+        "aBomb": "bomb",
+        "bScout": "scout",
+        "bBomb": "bomb"
+      }
+    },
+    {
+      "status": "ended",
+      "winner": "A",
+      "turnIndex": 1,
+      "pieces": {
+        "aScout": "r4c0",
+        "aBomb": "r0c1",
+        "bScout": "r1c2",
+        "bBomb": "r4c1"
+      },
+      "kinds": {
+        "aScout": "scout",
+        "aBomb": "bomb",
+        "bScout": "scout",
+        "bBomb": "bomb"
+      }
+    }
+  ]
+}

@@ -23,7 +23,7 @@ migrations/  # Definition migrations across major versions   — added when a v2
 ## Filled matrix cells
 
 Each cell is executable, and each is justified by a real reference game reduced to
-the smallest form that exercises it (47 fixtures, all Golden-Replay verified):
+the smallest form that exercises it (49 fixtures, all Golden-Replay verified):
 
 | Axis | Cell | Reference game (fixture) |
 |------|------|--------------------------|
@@ -33,7 +33,7 @@ the smallest form that exercises it (47 fixtures, all Golden-Replay verified):
 | D Flow | sequential (+turn continuation), simultaneous (+multi-round, leader rotation), fixed-length rounds (`def.rounds`), **turn phases** (`phases[]` — a wrap ends a phase, the round ends when the phases run out) | 피그 / 아발론(리더) / 스시고(미니) / **테라포밍 마스 연구(미니)** |
 | E Actions | **`bid`** (an auction: the amount is named, not selected — the ladder runs from the standing bid to the bidder's purse, and only the winner pays), …`vote` (open), `questVote` (secret), `propose`, `approve`, `playSequence` (by hand position), card effects (`cards[].effects`, dispatched by `op`), worker placement (`nodeEffects` + `recall`), deck building (`into:"discard"`), screen slide (`screens`), move effects (`moves[].effects` + `when` — promotion transforms the piece's kind, and every kind-filtered rule follows it), **zone restriction** (`withinNodes` — one rule walled into a fixed node set while the board stays whole), castling (`throughSafety` + a `movePiece` effect — one command, two pieces), **forced & chain capture** (`mandatoryCapture` legality policy + the `chained` turn pin) | **모던 아트(미니)** / …듄: 임페리움(미니) / 장기 포(미니) / 체스 프로모션(미니) / 장기 궁성(미니) / 체스 캐슬링(미니) / **체커 강제 포획(미니)** |
 | F Rules | `all` combinator (AND/NOT), royal check, `isThreatened` | 미니 체크메이트 |
-| G Information | perfect info; hidden hand; hidden roles; secret ballot; **inverted hand** (`handVisibility:"others"` — you see every hand but your own) | 덱 게임 / 마피아 / 아발론 / **하나비(미니)** |
+| G Information | perfect info; hidden hand; hidden roles; secret ballot; **hidden kind** (`kindVisibility` — the board is fully seen and the identities on it are not); **inverted hand** (`handVisibility:"others"` — you see every hand but your own) | 덱 게임 / 마피아 / 아발론 / 하나비(미니) / **스트라테고(미니)** |
 | H Randomness | seeded PRNG (dice + deck shuffle + reshuffle), press-your-luck turn continuation, **action dice** (the rolled faces gate which moves exist) | 피그 / 스플렌더(셔플) / **반지전쟁(미니)** |
 | I Economy | resources, card market (deck refill), engine-building bonuses; **production** (`from` pays `resource` every round, created rather than drawn); **action cost** (`moves[].cost` — an action you cannot pay for is not offered) | 스플렌더(미니) / **테라포밍 마스(미니)** / **브래스(미니)** |
 | J Victory | 14 trigger primitives x 4 resolutions (…`roundLimit`; `mostPointsWins`), plus end-game `objectives[]` that pay points before the final comparison — including **`adjacencyScoring`, which counts pairs rather than holding true** | 23 games / **아크 노바 부지(미니)** |
@@ -52,7 +52,7 @@ the smallest form that exercises it (47 fixtures, all Golden-Replay verified):
 
 ### Next cells
 
-Tier 1–3 ability cells are covered (95 of 100 classified cells). Which cell to fill next
+Tier 1–3 ability cells are covered (96 of 100 classified cells). Which cell to fill next
 is **derived, not asserted**: [`docs/game-survey.json`](./docs/game-survey.json) decomposes
 top-ranked published games into matrix cells, and `npm run coverage` reports which
 unimplemented cell blocks the most of them. The first audit named `flow:round`
@@ -217,7 +217,30 @@ losing costs nothing, which is precisely what separates it from `moves[].cost`.
 `modern-art-mini` prices the winner's curse: C wins the cheap painting with its
 whole purse, and when the valuable one comes up C's ladder is *empty* — the
 engine offers a broke player no bid at all — so B takes it for two coins and the
-game. Blockers left: fog and semi-co-op, one game each.
+game. Those last two blockers were rulings, not builds, and they went opposite ways.
+
+**Fog of war was not a cell.** What Stratego-likes hide is not space — every
+piece's position is public all game — but *which piece is which*. So `fog` was
+removed and `information:hiddenKind` registered in its place and filled:
+`kindVisibility: "own"` puts the deal into state and `view()` masks every kind
+the viewer does not own, while rules keep resolving on the truth. `stratego-mini`
+stands a scout beside a bomb, indistinguishable from across the table until one
+of them runs three squares. Registering the game then sharpened the remaining
+gap rather than closing it: real Stratego decides contact by comparing ranks,
+which no capture here does, so `move:captureByRank` is now the one cell it
+blocks on — a better-named gap than the one it was registered for.
+
+**Semi-cooperative was not a cell either — it is a field.** Dead of Winter's
+interaction is plain cooperation; what makes it semi-co-op is that each player
+also holds a private objective. That is `objectives[].player`, scored for one
+player and nobody else. `dead-of-winter-mini` isolates the field rather than
+merely using it: the shared defence pays each survivor by how tightly they
+barricaded, each collects their own card, and A wins 8–5 — then the companion
+test replays the identical board with the two `player` fields stripped, B claims
+A's card as well, and the score becomes 8–10 the other way. **The field flips the
+winner.** The first attempt at that fixture gave both players the same primitive
+and proved nothing, which is how it became clear the field's job is not
+"different results per player" but *different goals* per player.
 Special rules — castling, en passant, promotion, cannon, forced capture — were
 held as a provisional axis L until enough real examples accumulated; they have.
 **Axis L is dissolved** (§6.7): a "special" rule is a guard, an effect or a

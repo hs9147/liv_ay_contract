@@ -14,25 +14,39 @@ describe("Loader capability gate", () => {
 
   // The example is READ FROM the vocabulary rather than named here. Every cell this
   // test hardcoded got implemented out from under it — hex, then track, then capture,
-  // then bid — and the move axis now has no deferred option at all. Deriving the
-  // example ends that churn: whatever is deferred today is what the gate must reject,
-  // and when nothing is deferred on an axis there is nothing to assert.
+  // then bid. Deriving it ends that churn: whatever each axis defers today is what the
+  // gate must reject, and an axis with nothing deferred simply contributes no case.
   const deferredOf = (axis: keyof typeof vocabulary.axes) =>
     vocabulary.axes[axis].options.find((o) => o.coverage === "deferred")?.id;
 
-  it("rejects whatever the vocabulary currently defers, with a readable reason", () => {
-    const board = deferredOf("board");
-    expect(board, "no deferred board option to test the gate with").toBeDefined();
-    const def = { ...gonu, board: { type: board, nodes: ["a"], edges: [] } } as unknown as GameDefinition;
-    expect(checkCapabilities(def)).toEqual([{ axis: "Space / Board", value: board, reason: "deferred" }]);
-    expect(() => assertSupported(def)).toThrow(/not yet executable/);
-  });
+  const cases: { axis: keyof typeof vocabulary.axes; title: string; withValue: (v: string) => GameDefinition }[] = [
+    {
+      axis: "board",
+      title: "Space / Board",
+      withValue: (v) => ({ ...gonu, board: { type: v, nodes: ["a"], edges: [] } }) as unknown as GameDefinition,
+    },
+    {
+      axis: "move",
+      title: "Actions / Moves",
+      withValue: (v) => ({ ...gonu, moves: [{ id: "x", rule: v }] }) as unknown as GameDefinition,
+    },
+    {
+      axis: "winPrimitive",
+      title: "Scoring / Victory",
+      withValue: (v) =>
+        ({ ...gonu, winConditions: [{ primitive: v, subject: "active", outcome: "activeLoses" }] }) as unknown as GameDefinition,
+    },
+  ];
 
-  it("has no deferred move rule left to reject", () => {
-    // Not a vacuous assertion: it records that every classified action verb is now
-    // executable, and it fails the day a new one is registered — which is exactly
-    // when this gate needs a move-axis case again.
-    expect(deferredOf("move")).toBeUndefined();
+  it("rejects whatever each axis currently defers, with a readable reason", () => {
+    const tested = cases.filter((c) => deferredOf(c.axis) !== undefined);
+    expect(tested.length, "no axis defers anything — the gate has nothing to guard").toBeGreaterThan(0);
+    for (const { axis, title, withValue } of tested) {
+      const value = deferredOf(axis)!;
+      const def = withValue(value);
+      expect(checkCapabilities(def), `${axis}:${value}`).toEqual([{ axis: title, value, reason: "deferred" }]);
+      expect(() => assertSupported(def)).toThrow(/not yet executable/);
+    }
   });
 
   it("flags an unknown option distinctly from a deferred one", () => {

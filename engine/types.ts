@@ -277,6 +277,14 @@ export interface ObjectiveDef {
   primitive: WinPrimitive | "adjacencyScoring";
   params?: { n?: number };
   points: number;
+  /**
+   * Scored for this player alone (axis J). A shared goal every player is measured
+   * against is the ordinary case; naming a player makes the objective personal, which
+   * is what turns a cooperative game semi-cooperative — the table can succeed while
+   * one player still fails. Not an interaction mode: the same `interaction:cooperative`
+   * game plus one private condition (matrix §6.10).
+   */
+  player?: string;
 }
 
 // Axis D — Turn / Flow
@@ -336,6 +344,14 @@ export interface GameDefinition {
   // Axis C/G/J — cooperative sequence-building (Tier 3).
   /** Cards dealt to each player's hand at setup, from their own deck. */
   initialHandSize?: number;
+  /**
+   * Axis G — hidden kind. "own" masks every piece's kind from players who do not own
+   * it: the board is fully visible, the identities on it are not. Stratego-likes are
+   * often called fog of war, but nothing about the SPACE is unseen — what is hidden
+   * is which piece is which, and that is a different capability (matrix §6.8).
+   * The engine still resolves rules on the true kind; only `view()` redacts.
+   */
+  kindVisibility?: "own";
   /**
    * Whose hand cards a viewer can see. "own" (default) hides everyone else's —
    * ordinary card games. "others" inverts it: you see every hand except your own

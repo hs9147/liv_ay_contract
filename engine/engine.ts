@@ -154,6 +154,13 @@ export function createInitialState(def: GameDefinition): GameState {
   if (def.moves.some((m) => m.unmovedOnly)) state.moved = {};
   if (def.moves.some((m) => m.lastMoveThrough)) state.lastMove = null;
   if (def.moves.some((m) => m.chainCapture)) state.chained = null;
+  if (def.kindVisibility) {
+    // Hidden kinds live in state so view() has something to redact — the definition's
+    // printed kinds are the deal, exactly as playerRoles is the deal for mafia.
+    const kinds = { ...(state.kinds ?? {}) };
+    for (const p of def.pieces ?? []) if (p.kind !== undefined) kinds[p.id] = p.kind;
+    state.kinds = kinds;
+  }
   if (def.auction) {
     state.highBid = 0;
     state.highBidder = null;
@@ -757,6 +764,8 @@ function scoreObjectives(def: GameDefinition, state: GameState): GameState {
   const points = { ...state.points };
   for (const player of def.players) {
     for (const obj of def.objectives) {
+      // A personal objective pays nobody else — the private half of a semi-co-op.
+      if (obj.player !== undefined && obj.player !== player) continue;
       // Counting objectives pay per occurrence; every other primitive pays once when it holds.
       if (obj.primitive === "setCollection") {
         points[player] = (points[player] ?? 0) + obj.points * completeSets(state, player, obj.params?.n ?? Infinity);
@@ -829,7 +838,15 @@ function cloneZones(src?: Record<string, string[]>): Record<string, string[]> {
  * Deterministic engine state is complete; visibility is a per-viewer projection.
  */
 export function view(def: GameDefinition, state: GameState, viewer: string): GameState {
-  if (!state.hand && !state.deckZone && !state.roles && !(def.pieces ?? []).some((p) => p.hidden)) return state;
+  if (
+    !state.hand &&
+    !state.deckZone &&
+    !state.roles &&
+    !def.kindVisibility &&
+    !(def.pieces ?? []).some((p) => p.hidden)
+  ) {
+    return state;
+  }
   const hide = (cards: string[]) => cards.map(() => "hidden");
   // "own": you see only your own hand (ordinary card games).
   // "others": you see every hand except your own (Hanabi) — the exact inverse.
@@ -853,6 +870,14 @@ export function view(def: GameDefinition, state: GameState, viewer: string): Gam
     secretBallot && state.votes
       ? Object.fromEntries(Object.entries(state.votes).map(([p, c]) => [p, p === viewer ? c : "hidden"]))
       : undefined;
+  // Hidden kinds: the table sees where every piece stands and not what any of them is.
+  const owner = ownerMap(def);
+  const kinds =
+    def.kindVisibility && state.kinds
+      ? Object.fromEntries(
+          Object.entries(state.kinds).map(([id, k]) => [id, owner[id] === viewer ? k : "hidden"]),
+        )
+      : undefined;
   // Hidden pieces: where they stand is the owner's information, not the table's.
   const hiddenIds = (def.pieces ?? []).filter((p) => p.hidden && p.owner !== viewer).map((p) => p.id);
   const pieces = hiddenIds.length
@@ -865,6 +890,7 @@ export function view(def: GameDefinition, state: GameState, viewer: string): Gam
     ...(deckZone ? { deckZone } : {}),
     ...(roles ? { roles } : {}),
     ...(votes ? { votes } : {}),
+    ...(kinds ? { kinds } : {}),
   };
 }
 

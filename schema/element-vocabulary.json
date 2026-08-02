@@ -164,6 +164,10 @@
         {
           "id": "legBlock",
           "coverage": "supported"
+        },
+        {
+          "id": "captureByRank",
+          "coverage": "deferred"
         }
       ],
       "note": "`move`/`capture` are not options: movement is `slide-adjacent-empty`/`step`/`jump-capture`, and capture is what those rules do (§6.5). `discard` is `play` of a card that scores nothing, `spend` is `moves[].cost`, and `convert` is that cost with a `gain` effect on the same action. Axis L (Exceptions/Special Rules) was dissolved into this axis (matrix doc §6.7): a 'special' rule is a guard, an effect or a policy on an ordinary move, so its cells live here. moveEffects = piece moves carry conditional effects (op vocabulary grows per the cardDriven scope ruling); unmovedOnly/lastMoveGuard/zoneRestricted/screenSlide/throughSafety/legBlock = guards; mandatoryCapture/chainCapture = legality policies. legBlock (`params.through`) is the blockable leaper — janggi/xiangqi horse and elephant, registered when full janggi demanded it (2+ games, 2+ piece kinds). The cannon's same-kind restrictions (screenNotKinds/captureNotKinds) and requiresEmpty are guard config, not cells. State a capability needs (moved flags, last move) ships with it, as dicePool ships with actionDice — state is never a cell."
@@ -349,10 +353,11 @@
           "coverage": "supported"
         },
         {
-          "id": "fog",
-          "coverage": "deferred"
+          "id": "hiddenKind",
+          "coverage": "supported"
         }
-      ]
+      ],
+      "note": "`fog`는 제거됐다(매트릭스 §6.8·§6.9): 흔히 fog로 불리는 스트라테고류는 공간을 감추지 않고 **정체만** 감추므로 별개 능력이며, 그 능력을 `hiddenKind`로 등재해 채웠다(`kindVisibility` — view()가 비소유 기물의 kind를 가린다). 진짜 시야 안개는 탁상 실례가 확보될 때 다시 판정한다."
     },
     "randomness": {
       "title": "Randomness",
@@ -455,10 +460,6 @@
           "coverage": "supported"
         },
         {
-          "id": "semiCoop",
-          "coverage": "deferred"
-        },
-        {
           "id": "variablePlayerPowers",
           "coverage": "supported"
         },
@@ -470,7 +471,8 @@
           "id": "oneVsMany",
           "coverage": "supported"
         }
-      ]
+      ],
+      "note": "`semiCoop`은 제거됐다(매트릭스 §6.10): 반협력은 상호작용 양식이 아니라 **협력 + 플레이어별 목표**다 — `objectives[].player` 필드 하나이며 픽스처 `dead-of-winter-mini`가 합성을 실증한다(공유 목표는 양쪽에 같은 점수를 주고, 개인 목표 하나가 승부를 가른다). 배신자 역할은 이미 있는 `hiddenRoles`다."
     }
   }
 }

@@ -178,6 +178,17 @@
       }
     },
     {
+      "id": "dead-of-winter-mini",
+      "definition": "dead-of-winter-mini/definition.json",
+      "replay": "dead-of-winter-mini/replay.json",
+      "commands": 8,
+      "snapshots": 8,
+      "outcome": {
+        "status": "ended",
+        "winner": "A"
+      }
+    },
+    {
       "id": "deck-mini",
       "definition": "deck-mini/definition.json",
       "replay": "deck-mini/replay.json",
@@ -405,6 +416,17 @@
       "id": "splendor-shuffled",
       "definition": "splendor-shuffled/definition.json",
       "replay": "splendor-shuffled/replay.json",
+      "commands": 3,
+      "snapshots": 3,
+      "outcome": {
+        "status": "ended",
+        "winner": "A"
+      }
+    },
+    {
+      "id": "stratego-mini",
+      "definition": "stratego-mini/definition.json",
+      "replay": "stratego-mini/replay.json",
       "commands": 3,
       "snapshots": 3,
       "outcome": {

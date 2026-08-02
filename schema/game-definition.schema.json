@@ -829,6 +829,10 @@
           },
           "points": {
             "type": "integer"
+          },
+          "player": {
+            "type": "string",
+            "description": "Element axis J. Score this objective for the named player alone. A shared goal is the default; a personal one is what makes a cooperative game semi-cooperative — the table can succeed while one player still fails."
           }
         }
       },
@@ -1086,6 +1090,12 @@
           "type": "string"
         }
       }
+    },
+    "kindVisibility": {
+      "enum": [
+        "own"
+      ],
+      "description": "Element axis G (hidden kind). Masks every piece's kind from players who do not own it: the board stays fully visible, the identities on it do not. Stratego-likes are called fog of war but hide no space — only which piece is which. The engine resolves rules on the true kind; only view() redacts."
     }
   }
 }

@@ -1,0 +1,200 @@
+{
+  "game": "dead-of-winter-mini",
+  "note": "Golden Replay: the colony holds, and the private cards decide who wins. The shared objective pays each player by how tightly they barricaded — A 3, B 2 — and then each collects their own card and only their own: A completes a line for 5, B reaches B's far edge for 3. Final 8 to 5, A wins. The companion test strips the two `player` fields and replays the identical board: now both cards are public goals anyone may claim, B collects A's line as well, and the score becomes 8 to 10 the other way. **The field flips the winner.** That is the whole ruling — semi-cooperative is not a mode of interaction, it is ordinary cooperation plus a goal nobody else can claim, so `interaction:semiCoop` was removed rather than filled.",
+  "commands": [
+    {
+      "type": "place",
+      "to": "r1c0"
+    },
+    {
+      "type": "place",
+      "to": "r3c0"
+    },
+    {
+      "type": "place",
+      "to": "r1c1"
+    },
+    {
+      "type": "place",
+      "to": "r3c1"
+    },
+    {
+      "type": "place",
+      "to": "r1c2"
+    },
+    {
+      "type": "place",
+      "to": "r3c2"
+    },
+    {
+      "type": "place",
+      "to": "r2c0"
+    },
+    {
+      "type": "place",
+      "to": "r0c0"
+    }
+  ],
+  "snapshots": [
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "r1c0",
+        "a2": null,
+        "a3": null,
+        "a4": null,
+        "b1": null,
+        "b2": null,
+        "b3": null,
+        "b4": null
+      },
+      "points": {
+        "A": 0,
+        "B": 0
+      },
+      "round": 0
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "a1": "r1c0",
+        "a2": null,
+        "a3": null,
+        "a4": null,
+        "b1": "r3c0",
+        "b2": null,
+        "b3": null,
+        "b4": null
+      },
+      "points": {
+        "A": 0,
+        "B": 0
+      },
+      "round": 1
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "r1c0",
+        "a2": "r1c1",
+        "a3": null,
+        "a4": null,
+        "b1": "r3c0",
+        "b2": null,
+        "b3": null,
+        "b4": null
+      },
+      "points": {
+        "A": 0,
+        "B": 0
+      },
+      "round": 1
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "a1": "r1c0",
+        "a2": "r1c1",
+        "a3": null,
+        "a4": null,
+        "b1": "r3c0",
+        "b2": "r3c1",
+        "b3": null,
+        "b4": null
+      },
+      "points": {
+        "A": 0,
+        "B": 0
+      },
+      "round": 2
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "r1c0",
+        "a2": "r1c1",
+        "a3": "r1c2",
+        "a4": null,
+        "b1": "r3c0",
+        "b2": "r3c1",
+        "b3": null,
+        "b4": null
+      },
+      "points": {
+        "A": 0,
+        "B": 0
+      },
+      "round": 2
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "a1": "r1c0",
+        "a2": "r1c1",
+        "a3": "r1c2",
+        "a4": null,
+        "b1": "r3c0",
+        "b2": "r3c1",
+        "b3": "r3c2",
+        "b4": null
+      },
+      "points": {
+        "A": 0,
+        "B": 0
+      },
+      "round": 3
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "r1c0",
+        "a2": "r1c1",
+        "a3": "r1c2",
+        "a4": "r2c0",
+        "b1": "r3c0",
+        "b2": "r3c1",
+        "b3": "r3c2",
+        "b4": null
+      },
+      "points": {
+        "A": 0,
+        "B": 0
+      },
+      "round": 3
+    },
+    {
+      "status": "ended",
+      "winner": "A",
+      "turnIndex": 0,
+      "pieces": {
+        "a1": "r1c0",
+        "a2": "r1c1",
+        "a3": "r1c2",
+        "a4": "r2c0",
+        "b1": "r3c0",
+        "b2": "r3c1",
+        "b3": "r3c2",
+        "b4": "r0c0"
+      },
+      "points": {
+        "A": 8,
+        "B": 5
+      },
+      "round": 4
+    }
+  ]
+}

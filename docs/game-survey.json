@@ -283,8 +283,8 @@
     {
       "name": "Dead of Winter: A Crossroads Game",
       "year": 2014,
-      "probeFor": "interaction:semiCoop",
-      "note": "A cooperative colony-survival game in which every player also holds a SECRET PERSONAL objective that must be met for them to win, and one may be a betrayer. The shared goal can succeed while a player still loses. Named in matrix doc §6.8, where the review's suspicion is recorded: this may be per-player (hidden) objectives rather than an interaction mode.",
+      "probeFor": "interaction:semiCoop (dissolved — see matrix §6.10)",
+      "note": "A cooperative colony-survival game in which every player also holds a SECRET PERSONAL objective that must be met for them to win. Registered to test §6.8's suspicion, and the suspicion was right: once every other cell it needs turned out to be supported, the only thing left was that one card — which is `objectives[].player`, a field, not an interaction mode. The cell was removed rather than filled (matrix §6.10, fixture dead-of-winter-mini), and this entry stays as the evidence that the composition reaches the game that motivated it.",
       "requires": [
         "board:nodeGraph",
         "move:place",
@@ -296,24 +296,24 @@
         "information:hiddenRoles",
         "information:hiddenHand",
         "winPrimitive:objectivePoints",
-        "interaction:semiCoop",
         "interaction:cooperative"
       ]
     },
     {
       "name": "Stratego",
       "year": 1947,
-      "probeFor": "information:fog (hiddenKind candidate)",
-      "note": "Every piece's POSITION is public and its RANK is hidden until two pieces meet, when the lower rank is removed. Matrix doc §6.8 records the ruling this game forced: this is not fog of war (nothing about the board is unseen) but hidden kind, a distinct capability that would ride state.kinds through view(). Registered under information:fog because no hiddenKind cell exists yet — this entry is the evidence for creating one.",
+      "probeFor": "move:captureByRank",
+      "note": "Every piece's POSITION is public and its RANK is hidden until two pieces meet, when the lower rank is removed. Matrix §6.8 ruled this is not fog of war but hidden kind, and §6.9 filled that cell (`information:hiddenKind`). Registering the game then isolated what remains: the CONTACT rule. Every capture this engine has is decided by which piece moved, never by comparing the two — so Stratego now blocks on `move:captureByRank` alone, which is a sharper gap than the one it was registered for.",
       "requires": [
         "board:squareGrid",
         "move:step",
         "pieceKind:token",
         "setup:fixed",
-        "information:fog",
+        "information:hiddenKind",
         "winPrimitive:elimination",
         "winPrimitive:raceToGoal",
-        "interaction:competitive"
+        "interaction:competitive",
+        "move:captureByRank"
       ]
     }
   ]
