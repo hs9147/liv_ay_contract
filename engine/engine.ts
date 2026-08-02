@@ -1176,7 +1176,10 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
       next.leaderIndex = ((state.leaderIndex ?? 0) + 1) % def.turn.order.length;
       next.rejectionStreak = 0;
       next.phase = "propose";
-      next.proposedTeam = undefined;
+      // Deleted, not set to undefined: a key holding undefined survives in the state
+      // object but vanishes in JSON, so the in-memory state would stop matching its
+      // own serialization — the one thing a cross-implementation replay compares.
+      delete next.proposedTeam;
     }
     return evaluateWin(def, next, cmd.voter);
   }
@@ -1209,10 +1212,10 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
       ...state,
       votes: {},
       phase: "propose",
-      proposedTeam: undefined,
       leaderIndex: ((state.leaderIndex ?? 0) + 1) % def.turn.order.length,
       rejectionStreak: (state.rejectionStreak ?? 0) + 1,
     };
+    delete next.proposedTeam; // see above: undefined-valued keys break serialization parity
     return evaluateWin(def, next, cmd.voter);
   }
 

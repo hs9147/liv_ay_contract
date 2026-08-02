@@ -1,0 +1,493 @@
+{
+  "protocolVersion": "1.0.0",
+  "fixtures": [
+    {
+      "id": "ark-nova-map-mini",
+      "definition": "ark-nova-map-mini/definition.json",
+      "replay": "ark-nova-map-mini/replay.json",
+      "commands": 12,
+      "snapshots": 12,
+      "outcome": {
+        "status": "ended",
+        "winner": "A"
+      }
+    },
+    {
+      "id": "ark-nova-mini",
+      "definition": "ark-nova-mini/definition.json",
+      "replay": "ark-nova-mini/replay.json",
+      "commands": 5,
+      "snapshots": 5,
+      "outcome": {
+        "status": "ended",
+        "winner": "A"
+      }
+    },
+    {
+      "id": "avalon-leader-mini",
+      "definition": "avalon-leader-mini/definition.json",
+      "replay": "avalon-leader-mini/replay.json",
+      "commands": 12,
+      "snapshots": 12,
+      "outcome": {
+        "status": "ended",
+        "winner": "good"
+      }
+    },
+    {
+      "id": "avalon-mini",
+      "definition": "avalon-mini/definition.json",
+      "replay": "avalon-mini/replay.json",
+      "commands": 6,
+      "snapshots": 6,
+      "outcome": {
+        "status": "ended",
+        "winner": "good"
+      }
+    },
+    {
+      "id": "azul-mini",
+      "definition": "azul-mini/definition.json",
+      "replay": "azul-mini/replay.json",
+      "commands": 8,
+      "snapshots": 8,
+      "outcome": {
+        "status": "ended",
+        "winner": "A"
+      }
+    },
+    {
+      "id": "brass-mini",
+      "definition": "brass-mini/definition.json",
+      "replay": "brass-mini/replay.json",
+      "commands": 12,
+      "snapshots": 12,
+      "outcome": {
+        "status": "ended",
+        "winner": "A"
+      }
+    },
+    {
+      "id": "breakthrough",
+      "definition": "breakthrough/definition.json",
+      "replay": "breakthrough/replay.json",
+      "commands": 3,
+      "snapshots": 3,
+      "outcome": {
+        "status": "ended",
+        "winner": "A"
+      }
+    },
+    {
+      "id": "checkers",
+      "definition": "checkers/definition.json",
+      "replay": "checkers/replay.json",
+      "commands": 78,
+      "snapshots": 78,
+      "outcome": {
+        "status": "ended",
+        "winner": "black"
+      }
+    },
+    {
+      "id": "checkers-forced-mini",
+      "definition": "checkers-forced-mini/definition.json",
+      "replay": "checkers-forced-mini/replay.json",
+      "commands": 4,
+      "snapshots": 4,
+      "outcome": {
+        "status": "ended",
+        "winner": "A"
+      }
+    },
+    {
+      "id": "checkers-mini",
+      "definition": "checkers-mini/definition.json",
+      "replay": "checkers-mini/replay.json",
+      "commands": 1,
+      "snapshots": 1,
+      "outcome": {
+        "status": "ended",
+        "winner": "A"
+      }
+    },
+    {
+      "id": "checkmate-mini",
+      "definition": "checkmate-mini/definition.json",
+      "replay": "checkmate-mini/replay.json",
+      "commands": 1,
+      "snapshots": 1,
+      "outcome": {
+        "status": "ended",
+        "winner": "W"
+      }
+    },
+    {
+      "id": "chess",
+      "definition": "chess/definition.json",
+      "replay": "chess/replay.json",
+      "commands": 21,
+      "snapshots": 21,
+      "outcome": {
+        "status": "ended",
+        "winner": "white"
+      }
+    },
+    {
+      "id": "chess-castling-mini",
+      "definition": "chess-castling-mini/definition.json",
+      "replay": "chess-castling-mini/replay.json",
+      "commands": 5,
+      "snapshots": 5,
+      "outcome": {
+        "status": "ended",
+        "winner": "A"
+      }
+    },
+    {
+      "id": "chess-double-step-mini",
+      "definition": "chess-double-step-mini/definition.json",
+      "replay": "chess-double-step-mini/replay.json",
+      "commands": 5,
+      "snapshots": 5,
+      "outcome": {
+        "status": "ended",
+        "winner": "A"
+      }
+    },
+    {
+      "id": "chess-en-passant-mini",
+      "definition": "chess-en-passant-mini/definition.json",
+      "replay": "chess-en-passant-mini/replay.json",
+      "commands": 3,
+      "snapshots": 3,
+      "outcome": {
+        "status": "ended",
+        "winner": "A"
+      }
+    },
+    {
+      "id": "chess-promotion-mini",
+      "definition": "chess-promotion-mini/definition.json",
+      "replay": "chess-promotion-mini/replay.json",
+      "commands": 7,
+      "snapshots": 7,
+      "outcome": {
+        "status": "ended",
+        "winner": "A"
+      }
+    },
+    {
+      "id": "deck-mini",
+      "definition": "deck-mini/definition.json",
+      "replay": "deck-mini/replay.json",
+      "commands": 3,
+      "snapshots": 3,
+      "outcome": {
+        "status": "ended",
+        "winner": "A"
+      }
+    },
+    {
+      "id": "dune-imperium-deck-mini",
+      "definition": "dune-imperium-deck-mini/definition.json",
+      "replay": "dune-imperium-deck-mini/replay.json",
+      "commands": 11,
+      "snapshots": 11,
+      "outcome": {
+        "status": "ended",
+        "winner": "A"
+      }
+    },
+    {
+      "id": "dune-imperium-mini",
+      "definition": "dune-imperium-mini/definition.json",
+      "replay": "dune-imperium-mini/replay.json",
+      "commands": 8,
+      "snapshots": 8,
+      "outcome": {
+        "status": "ended",
+        "winner": "A"
+      }
+    },
+    {
+      "id": "fox-and-hounds",
+      "definition": "fox-and-hounds/definition.json",
+      "replay": "fox-and-hounds/replay.json",
+      "commands": 3,
+      "snapshots": 3,
+      "outcome": {
+        "status": "ended",
+        "winner": "F"
+      }
+    },
+    {
+      "id": "gloomhaven-mini",
+      "definition": "gloomhaven-mini/definition.json",
+      "replay": "gloomhaven-mini/replay.json",
+      "commands": 8,
+      "snapshots": 8,
+      "outcome": {
+        "status": "ended",
+        "winner": "A"
+      }
+    },
+    {
+      "id": "gloomhaven-scenario-mini",
+      "definition": "gloomhaven-scenario-mini/definition.json",
+      "replay": "gloomhaven-scenario-mini/replay.json",
+      "commands": 8,
+      "snapshots": 8,
+      "outcome": {
+        "status": "ended",
+        "winner": "B"
+      }
+    },
+    {
+      "id": "go-mini",
+      "definition": "go-mini/definition.json",
+      "replay": "go-mini/replay.json",
+      "commands": 7,
+      "snapshots": 7,
+      "outcome": {
+        "status": "ended",
+        "winner": "A"
+      }
+    },
+    {
+      "id": "gomoku",
+      "definition": "gomoku/definition.json"
+    },
+    {
+      "id": "hanabi-mini",
+      "definition": "hanabi-mini/definition.json",
+      "replay": "hanabi-mini/replay.json",
+      "commands": 3,
+      "snapshots": 3,
+      "outcome": {
+        "status": "ended",
+        "winner": "team"
+      }
+    },
+    {
+      "id": "janggi",
+      "definition": "janggi/definition.json",
+      "replay": "janggi/replay.json",
+      "commands": 25,
+      "snapshots": 25,
+      "outcome": {
+        "status": "ended",
+        "winner": "white"
+      }
+    },
+    {
+      "id": "janggi-cannon-mini",
+      "definition": "janggi-cannon-mini/definition.json",
+      "replay": "janggi-cannon-mini/replay.json",
+      "commands": 5,
+      "snapshots": 5,
+      "outcome": {
+        "status": "ended",
+        "winner": "A"
+      }
+    },
+    {
+      "id": "janggi-palace-mini",
+      "definition": "janggi-palace-mini/definition.json",
+      "replay": "janggi-palace-mini/replay.json",
+      "commands": 11,
+      "snapshots": 11,
+      "outcome": {
+        "status": "ended",
+        "winner": "A"
+      }
+    },
+    {
+      "id": "mafia-mini",
+      "definition": "mafia-mini/definition.json",
+      "replay": "mafia-mini/replay.json",
+      "commands": 3,
+      "snapshots": 3,
+      "outcome": {
+        "status": "ended",
+        "winner": "good"
+      }
+    },
+    {
+      "id": "pandemic-campaign-mini",
+      "definition": "pandemic-campaign-mini/definition.json",
+      "replay": "pandemic-campaign-mini/replay.json",
+      "commands": 6,
+      "snapshots": 6,
+      "outcome": {
+        "status": "ended",
+        "winner": "A"
+      }
+    },
+    {
+      "id": "pandemic-mini",
+      "definition": "pandemic-mini/definition.json",
+      "replay": "pandemic-mini/replay.json",
+      "commands": 11,
+      "snapshots": 11,
+      "outcome": {
+        "status": "ended",
+        "winner": null
+      }
+    },
+    {
+      "id": "pig",
+      "definition": "pig/definition.json",
+      "replay": "pig/replay.json",
+      "commands": 4,
+      "snapshots": 4,
+      "outcome": {
+        "status": "ended",
+        "winner": "B"
+      }
+    },
+    {
+      "id": "scotland-yard-hidden-mini",
+      "definition": "scotland-yard-hidden-mini/definition.json",
+      "replay": "scotland-yard-hidden-mini/replay.json",
+      "commands": 5,
+      "snapshots": 5,
+      "outcome": {
+        "status": "ended",
+        "winner": "D"
+      }
+    },
+    {
+      "id": "scotland-yard-mini",
+      "definition": "scotland-yard-mini/definition.json",
+      "replay": "scotland-yard-mini/replay.json",
+      "commands": 5,
+      "snapshots": 5,
+      "outcome": {
+        "status": "ended",
+        "winner": "D"
+      }
+    },
+    {
+      "id": "splendor-mini",
+      "definition": "splendor-mini/definition.json",
+      "replay": "splendor-mini/replay.json",
+      "commands": 3,
+      "snapshots": 3,
+      "outcome": {
+        "status": "ended",
+        "winner": "A"
+      }
+    },
+    {
+      "id": "splendor-shuffled",
+      "definition": "splendor-shuffled/definition.json",
+      "replay": "splendor-shuffled/replay.json",
+      "commands": 3,
+      "snapshots": 3,
+      "outcome": {
+        "status": "ended",
+        "winner": "A"
+      }
+    },
+    {
+      "id": "sushi-go-mini",
+      "definition": "sushi-go-mini/definition.json",
+      "replay": "sushi-go-mini/replay.json",
+      "commands": 6,
+      "snapshots": 6,
+      "outcome": {
+        "status": "ended",
+        "winner": "A"
+      }
+    },
+    {
+      "id": "sushi-go-sets-mini",
+      "definition": "sushi-go-sets-mini/definition.json",
+      "replay": "sushi-go-sets-mini/replay.json",
+      "commands": 8,
+      "snapshots": 8,
+      "outcome": {
+        "status": "ended",
+        "winner": "A"
+      }
+    },
+    {
+      "id": "terraforming-mars-draft-mini",
+      "definition": "terraforming-mars-draft-mini/definition.json",
+      "replay": "terraforming-mars-draft-mini/replay.json",
+      "commands": 4,
+      "snapshots": 4,
+      "outcome": {
+        "status": "ended",
+        "winner": "A"
+      }
+    },
+    {
+      "id": "terraforming-mars-mini",
+      "definition": "terraforming-mars-mini/definition.json",
+      "replay": "terraforming-mars-mini/replay.json",
+      "commands": 11,
+      "snapshots": 11,
+      "outcome": {
+        "status": "ended",
+        "winner": "A"
+      }
+    },
+    {
+      "id": "terraforming-mars-research-mini",
+      "definition": "terraforming-mars-research-mini/definition.json",
+      "replay": "terraforming-mars-research-mini/replay.json",
+      "commands": 7,
+      "snapshots": 7,
+      "outcome": {
+        "status": "ended",
+        "winner": "A"
+      }
+    },
+    {
+      "id": "tic-tac-toe",
+      "definition": "tic-tac-toe/definition.json",
+      "replay": "tic-tac-toe/replay.json",
+      "commands": 5,
+      "snapshots": 5,
+      "outcome": {
+        "status": "ended",
+        "winner": "X"
+      }
+    },
+    {
+      "id": "twilight-imperium-mini",
+      "definition": "twilight-imperium-mini/definition.json",
+      "replay": "twilight-imperium-mini/replay.json",
+      "commands": 3,
+      "snapshots": 3,
+      "outcome": {
+        "status": "ended",
+        "winner": "A"
+      }
+    },
+    {
+      "id": "war-of-the-ring-mini",
+      "definition": "war-of-the-ring-mini/definition.json",
+      "replay": "war-of-the-ring-mini/replay.json",
+      "commands": 9,
+      "snapshots": 9,
+      "outcome": {
+        "status": "ended",
+        "winner": "F"
+      }
+    },
+    {
+      "id": "well-gonu",
+      "definition": "well-gonu/definition.json",
+      "replay": "well-gonu/replay.json",
+      "commands": 2,
+      "snapshots": 2,
+      "outcome": {
+        "status": "ended",
+        "winner": "B"
+      }
+    }
+  ]
+}

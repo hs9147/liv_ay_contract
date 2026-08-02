@@ -10,6 +10,7 @@ This is **not a library of specific game rules**. It is a **sandbox that decompo
 docs/        # Element taxonomy & composition matrix — the design centre
              # + coverage audit: popular games surveyed against the matrix
 tools/       # coverage.ts — which unimplemented cell blocks the most real games
+             # + conformance.ts — the Golden Replay suite as a portable artifact (B3)
 schema/      # game-definition.schema.json (executable subset) + element-vocabulary.json (the matrix as data)
 engine/      # TypeScript reference engine + Loader (schema, references, capability gate) — authoritative semantics (B3)
 fixtures/    # Golden Replay: command sequences + expected state snapshots (§4.1)
@@ -41,6 +42,7 @@ the smallest form that exercises it (45 fixtures, all Golden-Replay verified):
 - **Deterministic reference engine** (`engine/`): move rules dispatch per axis-E option; victory per axis-J primitive or an `all(...)` combination. With a declared `royal`, moves that leave the king in check are filtered out (`pseudoMovesFor` vs `legalMovesFor`). Same command sequence ⇒ same state (B4).
 - **Three-stage Loader** (boardgame-runtime-final §3.2): JSON Schema, then **referential integrity** (`checkReferences` — a card id in a deck, a move id in a phase, a node in `withinNodes`, a piece in a `movePiece` effect, a die face no pool can roll, a transform to a kind no rule is written for), then the capability gate. Faults come back as one addressed line per fault — `moves[9].withinNodes[0]: "r9c9" does not name a board node` — because these strings are what an author reads. The schema says a field holds a string; only this pass says the string names something, and the faults it catches otherwise surface at run time as a rule that silently never fires.
 - **Primitive library** (`engine/primitives.ts`) — 13 primitives, each general and reused across ≥2 games (§8), never a named per-game rule (§3.1).
+- **Portable conformance suite** (decision B3): the fixtures are indexed by [`fixtures/manifest.json`](./fixtures/manifest.json) and the harness contract a second implementation must satisfy is written down in [docs/conformance-suite-v1.0.md](./docs/conformance-suite-v1.0.md) — what to run, what to compare, and what counts as equal. `npm run conformance` sweeps all 45 fixtures (370 commands) and fails on any drift, including fixtures no per-cell test imports.
 
 ### The thesis, in three proofs
 
@@ -272,6 +274,7 @@ npm install
 npm run test        # vitest: schema validation + Golden Replay determinism + survey integrity
 npm run typecheck   # tsc --noEmit
 npm run coverage    # coverage report: cells implemented, and which gaps block popular games
+npm run conformance # replay every fixture; report drift (--write regenerates the manifest)
 ```
 
 ## Versioning
