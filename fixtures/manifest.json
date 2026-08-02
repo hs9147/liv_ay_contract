@@ -424,6 +424,17 @@
       }
     },
     {
+      "id": "stratego-contact-mini",
+      "definition": "stratego-contact-mini/definition.json",
+      "replay": "stratego-contact-mini/replay.json",
+      "commands": 7,
+      "snapshots": 7,
+      "outcome": {
+        "status": "ended",
+        "winner": "A"
+      }
+    },
+    {
       "id": "stratego-mini",
       "definition": "stratego-mini/definition.json",
       "replay": "stratego-mini/replay.json",

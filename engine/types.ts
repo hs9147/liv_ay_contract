@@ -70,7 +70,14 @@ export interface StepParams {
   /** empty: quiet move. enemy: capture only. move-or-capture: slide to empty or take the first enemy (rook/bishop). */
   target: "empty" | "enemy" | "move-or-capture";
   /** "replace": the enemy on the destination is removed (chess/breakthrough capture). */
-  capture?: "replace";
+  /**
+   * "replace": the mover takes the square and the occupant is removed. "byRank"
+   * (axis E — captureByRank): the two pieces are COMPARED — `def.ranks` of their
+   * effective kinds — and the lower is removed; the attacker advances only by
+   * winning, dies in place by losing, and a tie removes both. The one capture in
+   * the engine decided by comparing the pieces rather than by who moved.
+   */
+  capture?: "replace" | "byRank";
   /** Max squares travelled along each vector (default 1). Sliding pieces stop at the first blocker. */
   range?: number;
   /**
@@ -406,6 +413,14 @@ export interface GameDefinition {
    */
   diceSetup?: { pieces: string[]; faces: string[] };
   /**
+   * Axis E — captureByRank: each kind's combat rank. Contact compares the two
+   * pieces' ranks and removes the lower (a tie removes both). A kind with no move
+   * rule but a high rank is a bomb: it never moves and everything that touches it
+   * dies. Cyclic exceptions (Stratego's spy>marshal, miner>bomb) are NOT expressible
+   * by a scalar rank and are recorded as an honest reduction, not smuggled in.
+   */
+  ranks?: Record<string, number>;
+  /**
    * Axis E — auction. The market's front card is the lot, and `bid` commits an amount
    * of `resource` to win it; the standing high bid is beaten or declined, and the lot
    * is charged and awarded when the turn order wraps (once-around). The player pays
@@ -608,6 +623,8 @@ export interface LegalMove {
   kind?: string;
   /** Present for bids: the quantity this move commits. The one payload a player names. */
   amount?: number;
+  /** Present for byRank captures: resolution compares ranks instead of replacing. */
+  resolve?: "byRank";
   /** Action-die face this move will consume from the pool. */
   die?: string;
   /** Resources this move will cost its player (moves[].cost). */

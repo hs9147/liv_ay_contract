@@ -1,0 +1,176 @@
+{
+  "game": "stratego-contact-mini",
+  "note": "Golden Replay: all three contact outcomes, in the order a Stratego game teaches them. Command 1 is the probe — A's scout charges a piece it cannot see, loses 2 to 4, and dies IN PLACE while the sergeant never moves; the scout's death is the one fact A bought, because with kindVisibility on, A had no other way to learn it. Command 3 is the answer: the marshal takes the same square and this time the comparison goes 10 to 4 — the defender is removed and the attacker advances, which is the only outcome that looks like an ordinary capture. Command 6 is the tie: two lieutenants, 5 against 5, and the square is left EMPTY — both removed, something no other capture in this engine can produce. Command 7 ends it by elimination. Throughout, legality never depended on ranks: charging a stronger piece was always a legal move, just a fatal one — byRank changes how contact RESOLVES, never what may be attempted.",
+  "commands": [
+    {
+      "type": "move",
+      "piece": "aScout",
+      "to": "r2c0"
+    },
+    {
+      "type": "move",
+      "piece": "bSergeant",
+      "to": "r1c0"
+    },
+    {
+      "type": "move",
+      "piece": "aMarshal",
+      "to": "r1c0"
+    },
+    {
+      "type": "move",
+      "piece": "bLieut",
+      "to": "r2c1"
+    },
+    {
+      "type": "move",
+      "piece": "aLieut",
+      "to": "r1c1"
+    },
+    {
+      "type": "move",
+      "piece": "bLieut",
+      "to": "r1c1"
+    },
+    {
+      "type": "move",
+      "piece": "aMarshal",
+      "to": "r2c0"
+    }
+  ],
+  "snapshots": [
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "aMarshal": "r0c0",
+        "aLieut": "r0c1",
+        "aScout": null,
+        "bSergeant": "r2c0",
+        "bLieut": "r3c1"
+      },
+      "kinds": {
+        "aMarshal": "marshal",
+        "aLieut": "lieutenant",
+        "aScout": "scout",
+        "bSergeant": "sergeant",
+        "bLieut": "lieutenant"
+      }
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "aMarshal": "r0c0",
+        "aLieut": "r0c1",
+        "aScout": null,
+        "bSergeant": "r1c0",
+        "bLieut": "r3c1"
+      },
+      "kinds": {
+        "aMarshal": "marshal",
+        "aLieut": "lieutenant",
+        "aScout": "scout",
+        "bSergeant": "sergeant",
+        "bLieut": "lieutenant"
+      }
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "aMarshal": "r1c0",
+        "aLieut": "r0c1",
+        "aScout": null,
+        "bSergeant": null,
+        "bLieut": "r3c1"
+      },
+      "kinds": {
+        "aMarshal": "marshal",
+        "aLieut": "lieutenant",
+        "aScout": "scout",
+        "bSergeant": "sergeant",
+        "bLieut": "lieutenant"
+      }
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "aMarshal": "r1c0",
+        "aLieut": "r0c1",
+        "aScout": null,
+        "bSergeant": null,
+        "bLieut": "r2c1"
+      },
+      "kinds": {
+        "aMarshal": "marshal",
+        "aLieut": "lieutenant",
+        "aScout": "scout",
+        "bSergeant": "sergeant",
+        "bLieut": "lieutenant"
+      }
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "aMarshal": "r1c0",
+        "aLieut": "r1c1",
+        "aScout": null,
+        "bSergeant": null,
+        "bLieut": "r2c1"
+      },
+      "kinds": {
+        "aMarshal": "marshal",
+        "aLieut": "lieutenant",
+        "aScout": "scout",
+        "bSergeant": "sergeant",
+        "bLieut": "lieutenant"
+      }
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "aMarshal": "r1c0",
+        "aLieut": null,
+        "aScout": null,
+        "bSergeant": null,
+        "bLieut": null
+      },
+      "kinds": {
+        "aMarshal": "marshal",
+        "aLieut": "lieutenant",
+        "aScout": "scout",
+        "bSergeant": "sergeant",
+        "bLieut": "lieutenant"
+      }
+    },
+    {
+      "status": "ended",
+      "winner": "A",
+      "turnIndex": 1,
+      "pieces": {
+        "aMarshal": "r2c0",
+        "aLieut": null,
+        "aScout": null,
+        "bSergeant": null,
+        "bLieut": null
+      },
+      "kinds": {
+        "aMarshal": "marshal",
+        "aLieut": "lieutenant",
+        "aScout": "scout",
+        "bSergeant": "sergeant",
+        "bLieut": "lieutenant"
+      }
+    }
+  ]
+}

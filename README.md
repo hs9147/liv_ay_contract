@@ -23,7 +23,7 @@ migrations/  # Definition migrations across major versions   — added when a v2
 ## Filled matrix cells
 
 Each cell is executable, and each is justified by a real reference game reduced to
-the smallest form that exercises it (49 fixtures, all Golden-Replay verified):
+the smallest form that exercises it (50 fixtures, all Golden-Replay verified):
 
 | Axis | Cell | Reference game (fixture) |
 |------|------|--------------------------|
@@ -31,7 +31,7 @@ the smallest form that exercises it (49 fixtures, all Golden-Replay verified):
 | B Pieces | per-kind movement (typed pieces); card zones (deck/hand/discard); **dice as pieces** (`diceSetup` — a piece whose kind is rolled at setup, after which the ordinary kind filter does everything) | 여우와 사냥개 / 덱 게임 / **사그라다(미니)** |
 | C Setup | fixed placement; deal (`initialHandSize`); **campaign** (`initialState` — a session seeded from what the last one left) | 대부분 / 하나비(미니) / **팬데믹 캠페인(미니)** |
 | D Flow | sequential (+turn continuation), simultaneous (+multi-round, leader rotation), fixed-length rounds (`def.rounds`), **turn phases** (`phases[]` — a wrap ends a phase, the round ends when the phases run out) | 피그 / 아발론(리더) / 스시고(미니) / **테라포밍 마스 연구(미니)** |
-| E Actions | **`bid`** (an auction: the amount is named, not selected — the ladder runs from the standing bid to the bidder's purse, and only the winner pays), …`vote` (open), `questVote` (secret), `propose`, `approve`, `playSequence` (by hand position), card effects (`cards[].effects`, dispatched by `op`), worker placement (`nodeEffects` + `recall`), deck building (`into:"discard"`), screen slide (`screens`), move effects (`moves[].effects` + `when` — promotion transforms the piece's kind, and every kind-filtered rule follows it), **zone restriction** (`withinNodes` — one rule walled into a fixed node set while the board stays whole), castling (`throughSafety` + a `movePiece` effect — one command, two pieces), **forced & chain capture** (`mandatoryCapture` legality policy + the `chained` turn pin) | **모던 아트(미니)** / …듄: 임페리움(미니) / 장기 포(미니) / 체스 프로모션(미니) / 장기 궁성(미니) / 체스 캐슬링(미니) / **체커 강제 포획(미니)** |
+| E Actions | **`bid`** (an auction: the amount is named, not selected — the ladder runs from the standing bid to the bidder's purse, and only the winner pays), …`vote` (open), `questVote` (secret), `propose`, `approve`, `playSequence` (by hand position), card effects (`cards[].effects`, dispatched by `op`), worker placement (`nodeEffects` + `recall`), deck building (`into:"discard"`), screen slide (`screens`), move effects (`moves[].effects` + `when` — promotion transforms the piece's kind, and every kind-filtered rule follows it), **zone restriction** (`withinNodes` — one rule walled into a fixed node set while the board stays whole), castling (`throughSafety` + a `movePiece` effect — one command, two pieces), **forced & chain capture** (`mandatoryCapture` legality policy + the `chained` turn pin), **capture by rank** (`ranks` + `capture:"byRank"` — the one capture decided by comparing the pieces) | **모던 아트(미니)** / …듄: 임페리움(미니) / 장기 포(미니) / 체스 프로모션(미니) / 장기 궁성(미니) / 체스 캐슬링(미니) / **체커 강제 포획(미니)** |
 | F Rules | `all` combinator (AND/NOT), royal check, `isThreatened` | 미니 체크메이트 |
 | G Information | perfect info; hidden hand; hidden roles; secret ballot; **hidden kind** (`kindVisibility` — the board is fully seen and the identities on it are not); **inverted hand** (`handVisibility:"others"` — you see every hand but your own) | 덱 게임 / 마피아 / 아발론 / 하나비(미니) / **스트라테고(미니)** |
 | H Randomness | seeded PRNG (dice + deck shuffle + reshuffle), press-your-luck turn continuation, **action dice** (the rolled faces gate which moves exist) | 피그 / 스플렌더(셔플) / **반지전쟁(미니)** |
@@ -52,7 +52,7 @@ the smallest form that exercises it (49 fixtures, all Golden-Replay verified):
 
 ### Next cells
 
-Tier 1–3 ability cells are covered (96 of 100 classified cells). Which cell to fill next
+Tier 1–3 ability cells are covered (97 of 100 classified cells). Which cell to fill next
 is **derived, not asserted**: [`docs/game-survey.json`](./docs/game-survey.json) decomposes
 top-ranked published games into matrix cells, and `npm run coverage` reports which
 unimplemented cell blocks the most of them. The first audit named `flow:round`
@@ -241,6 +241,25 @@ A's card as well, and the score becomes 8–10 the other way. **The field flips 
 winner.** The first attempt at that fixture gave both players the same primitive
 and proved nothing, which is how it became clear the field's job is not
 "different results per player" but *different goals* per player.
+
+`move:captureByRank` closed the loop the Stratego probe opened: the first capture
+in the engine decided by COMPARING the two pieces rather than by who moved.
+`capture: "byRank"` reads `def.ranks` of both effective kinds and removes the
+lower — the attacker advances only by winning, dies in place by losing, and a
+tie removes both, leaving the destination empty, which no other capture can do.
+Legality never depends on ranks: charging a piece you cannot beat is legal, and
+composed with `kindVisibility` it is the game — you attack not knowing what you
+attack, and the scout that dies bought its owner exactly one fact. The honest
+reduction is recorded: a scalar rank cannot express the cyclic exceptions (the
+spy beating only the marshal, the miner alone defusing bombs), so no bomb
+appears in the fixture.
+
+**With that, the audit prints an empty blocker list for the first time since it
+was introduced at 51/119 cells and 1 of 9 games: all fifteen surveyed games —
+nine ranked, six probes — are expressible today.** What remains deferred is
+deferred by decision, not by gap: continuous boards (outside v1), real time
+(excluded by determinism), and solo's schema half (waiting on the PreviewPlayer
+product hook).
 Special rules — castling, en passant, promotion, cannon, forced capture — were
 held as a provisional axis L until enough real examples accumulated; they have.
 **Axis L is dissolved** (§6.7): a "special" rule is a guard, an effect or a

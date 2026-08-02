@@ -152,6 +152,8 @@ export function checkReferences(def: GameDefinition): ReferenceIssue[] {
     });
   }
 
+  // A rank for a kind nothing is (or can become) is dead data hiding a typo.
+  for (const kind of Object.keys(def.ranks ?? {})) check(`ranks.${kind}`, kind, kinds, "a kind some piece has");
   def.diceSetup?.pieces.forEach((p, i) => check(`diceSetup.pieces[${i}]`, p, pieceIds, "a declared piece"));
   def.randomSetup?.pieces.forEach((p, i) => check(`randomSetup.pieces[${i}]`, p, pieceIds, "a declared piece"));
   def.randomSetup?.nodes.forEach((n, i) => node(`randomSetup.nodes[${i}]`, n));

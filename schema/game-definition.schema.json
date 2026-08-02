@@ -417,8 +417,10 @@
               },
               "capture": {
                 "enum": [
-                  "replace"
-                ]
+                  "replace",
+                  "byRank"
+                ],
+                "description": "replace: the mover takes the square, the occupant is removed. byRank (element axis E, captureByRank): ranks of the two effective kinds are compared via def.ranks and the lower is removed — the attacker advances only by winning, dies in place by losing, and a tie removes both."
               },
               "range": {
                 "type": "integer",
@@ -1096,6 +1098,14 @@
         "own"
       ],
       "description": "Element axis G (hidden kind). Masks every piece's kind from players who do not own it: the board stays fully visible, the identities on it do not. Stratego-likes are called fog of war but hide no space — only which piece is which. The engine resolves rules on the true kind; only view() redacts."
+    },
+    "ranks": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "description": "Element axis E (captureByRank): each kind's combat rank, consumed by capture byRank. A kind with a high rank and no move rule is a bomb. Cyclic exceptions (spy>marshal, miner>bomb) are not expressible by a scalar rank — an honest reduction."
     }
   }
 }

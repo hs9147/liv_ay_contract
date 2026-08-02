@@ -427,7 +427,10 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
               !captureNotKinds?.includes(kindAt(occupantId) ?? "")
             ) {
               const lm: LegalMove = { rule: "step", piece: p.id, to: dest };
-              if (capture === "replace") lm.captures = occupantId;
+              if (capture === "replace" || capture === "byRank") lm.captures = occupantId;
+              // byRank: the attack is legal whatever the ranks — you may charge a
+              // stronger piece and die learning what it was. Resolution differs, not legality.
+              if (capture === "byRank") lm.resolve = "byRank";
               out.push(lm);
             }
             if (screens === undefined) break; // any piece blocks an ordinary slide
@@ -1035,8 +1038,27 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
     const chosen = legalMovesFor(def, state, mover).find((m) => m.piece === cmd.piece && m.to === cmd.to);
     if (!chosen) throw new EngineError("ILLEGAL_MOVE");
     const fromNode = state.pieces[cmd.piece]!;
-    const pieces = { ...state.pieces, [cmd.piece]: cmd.to };
-    if (chosen.captures) pieces[chosen.captures] = null;
+    const pieces = { ...state.pieces };
+    if (chosen.resolve === "byRank" && chosen.captures) {
+      // Contact: compare effective kinds' ranks. The attacker advances only by
+      // winning, dies in place by losing, and a tie removes both pieces.
+      const rankOf = (id: string) =>
+        def.ranks?.[state.kinds?.[id] ?? (def.pieces ?? []).find((p) => p.id === id)?.kind ?? ""] ?? 0;
+      const attacker = rankOf(cmd.piece);
+      const defender = rankOf(chosen.captures);
+      if (attacker > defender) {
+        pieces[cmd.piece] = cmd.to;
+        pieces[chosen.captures] = null;
+      } else if (attacker < defender) {
+        pieces[cmd.piece] = null;
+      } else {
+        pieces[cmd.piece] = null;
+        pieces[chosen.captures] = null;
+      }
+    } else {
+      pieces[cmd.piece] = cmd.to;
+      if (chosen.captures) pieces[chosen.captures] = null;
+    }
     const paid = payCost(state, mover, chosen.cost);
     const fired =
       chosen.effects && moveWhenHolds(def, state, mover, chosen)

@@ -302,8 +302,8 @@
     {
       "name": "Stratego",
       "year": 1947,
-      "probeFor": "move:captureByRank",
-      "note": "Every piece's POSITION is public and its RANK is hidden until two pieces meet, when the lower rank is removed. Matrix §6.8 ruled this is not fog of war but hidden kind, and §6.9 filled that cell (`information:hiddenKind`). Registering the game then isolated what remains: the CONTACT rule. Every capture this engine has is decided by which piece moved, never by comparing the two — so Stratego now blocks on `move:captureByRank` alone, which is a sharper gap than the one it was registered for.",
+      "probeFor": "move:captureByRank (filled — see matrix §6.11)",
+      "note": "Every piece's POSITION is public and its RANK is hidden until two pieces meet, when the lower rank is removed. This probe worked twice: registering it forced the fog->hiddenKind ruling (§6.9), and the sharpened gap it left — the contact rule — was then filled as capture byRank with def.ranks (§6.11, fixture stratego-contact-mini). The scalar-rank reduction is recorded there: the spy and the miner (cyclic exceptions) remain outside it.",
       "requires": [
         "board:squareGrid",
         "move:step",
