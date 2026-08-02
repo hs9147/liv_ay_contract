@@ -133,11 +133,12 @@
     },
     "players": {
       "type": "array",
-      "minItems": 2,
+      "minItems": 1,
       "uniqueItems": true,
       "items": {
         "type": "string"
-      }
+      },
+      "description": "One entry is a solo game (interaction:solo, beat-the-challenge form): the same triggers, played against the clock and the record instead of an opponent."
     },
     "turn": {
       "type": "object",
@@ -149,7 +150,7 @@
       "properties": {
         "order": {
           "type": "array",
-          "minItems": 2,
+          "minItems": 1,
           "items": {
             "type": "string"
           }

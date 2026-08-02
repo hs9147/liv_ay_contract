@@ -501,6 +501,17 @@
       }
     },
     {
+      "id": "terraforming-mars-solo-mini",
+      "definition": "terraforming-mars-solo-mini/definition.json",
+      "replay": "terraforming-mars-solo-mini/replay.json",
+      "commands": 3,
+      "snapshots": 3,
+      "outcome": {
+        "status": "ended",
+        "winner": "solo"
+      }
+    },
+    {
       "id": "tic-tac-toe",
       "definition": "tic-tac-toe/definition.json",
       "replay": "tic-tac-toe/replay.json",

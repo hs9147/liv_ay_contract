@@ -23,7 +23,7 @@ migrations/  # Definition migrations across major versions   — added when a v2
 ## Filled matrix cells
 
 Each cell is executable, and each is justified by a real reference game reduced to
-the smallest form that exercises it (50 fixtures, all Golden-Replay verified):
+the smallest form that exercises it (51 fixtures, all Golden-Replay verified):
 
 | Axis | Cell | Reference game (fixture) |
 |------|------|--------------------------|
@@ -37,7 +37,7 @@ the smallest form that exercises it (50 fixtures, all Golden-Replay verified):
 | H Randomness | seeded PRNG (dice + deck shuffle + reshuffle), press-your-luck turn continuation, **action dice** (the rolled faces gate which moves exist) | 피그 / 스플렌더(셔플) / **반지전쟁(미니)** |
 | I Economy | resources, card market (deck refill), engine-building bonuses; **production** (`from` pays `resource` every round, created rather than drawn); **action cost** (`moves[].cost` — an action you cannot pay for is not offered) | 스플렌더(미니) / **테라포밍 마스(미니)** / **브래스(미니)** |
 | J Victory | 14 trigger primitives x 4 resolutions (…`roundLimit`; `mostPointsWins`), plus end-game `objectives[]` that pay points before the final comparison — including **`adjacencyScoring`, which counts pairs rather than holding true** | 23 games / **아크 노바 부지(미니)** |
-| K Interaction | competitive; one-vs-many (hidden traitor); cooperative (shared outcome); **variable player powers** (`moves[].players`) | 마피아 / 하나비 / **스코틀랜드 야드(미니)** |
+| K Interaction | competitive; one-vs-many (hidden traitor); cooperative (shared outcome); variable player powers (`moves[].players`); **solo** (one player — the clock is the opponent, and every turn is a round) | 마피아 / 하나비 / 스코틀랜드 야드(미니) / **TM 솔로(미니)** |
 
 - **Deterministic reference engine** (`engine/`): move rules dispatch per axis-E option; victory per axis-J primitive or an `all(...)` combination. With a declared `royal`, moves that leave the king in check are filtered out (`pseudoMovesFor` vs `legalMovesFor`). Same command sequence ⇒ same state (B4).
 - **Three-stage Loader** (boardgame-runtime-final §3.2): JSON Schema, then **referential integrity** (`checkReferences` — a card id in a deck, a move id in a phase, a node in `withinNodes`, a piece in a `movePiece` effect, a die face no pool can roll, a transform to a kind no rule is written for), then the capability gate. Faults come back as one addressed line per fault — `moves[9].withinNodes[0]: "r9c9" does not name a board node` — because these strings are what an author reads. The schema says a field holds a string; only this pass says the string names something, and the faults it catches otherwise surface at run time as a rule that silently never fires.
@@ -52,7 +52,7 @@ the smallest form that exercises it (50 fixtures, all Golden-Replay verified):
 
 ### Next cells
 
-Tier 1–3 ability cells are covered (97 of 100 classified cells). Which cell to fill next
+Tier 1–3 ability cells are covered (98 of 100 classified cells). Which cell to fill next
 is **derived, not asserted**: [`docs/game-survey.json`](./docs/game-survey.json) decomposes
 top-ranked published games into matrix cells, and `npm run coverage` reports which
 unimplemented cell blocks the most of them. The first audit named `flow:round`
@@ -257,9 +257,22 @@ appears in the fixture.
 **With that, the audit prints an empty blocker list for the first time since it
 was introduced at 51/119 cells and 1 of 9 games: all fifteen surveyed games —
 nine ranked, six probes — are expressible today.** What remains deferred is
-deferred by decision, not by gap: continuous boards (outside v1), real time
-(excluded by determinism), and solo's schema half (waiting on the PreviewPlayer
-product hook).
+deferred by decision, not by gap: continuous boards (outside v1) and real time
+(excluded by determinism).
+
+Solo was the last fill, and it proved §6.8's decomposition by containing no
+engine change at all: the beat-the-challenge form's only missing piece was the
+schema's own players-minimum of two, now one — triggered by the PreviewPlayer
+product hook, which the studio's boardgame editor made real. Everything that
+makes a solo game a game was already composition: the clock is `roundLimit`,
+the challenge a `threshold`, with one player every turn IS a round (production
+pays per move, exactly a solo Terraforming Mars generation), and losing to the
+record is an ended state with winner null — there is no opponent to award the
+game to. `terraforming-mars-solo-mini` wins on the buzzer: the move that ends
+the final generation is the move that reaches the threshold, and the threshold
+is evaluated first. The automa form stays out of the definition, a runtime bot
+policy as §6.8 ruled. **The vocabulary's terminal state for v1: 98 of 100, and
+the two still deferred are standing exclusions, not gaps.**
 Special rules — castling, en passant, promotion, cannon, forced capture — were
 held as a provisional axis L until enough real examples accumulated; they have.
 **Axis L is dissolved** (§6.7): a "special" rule is a guard, an effect or a

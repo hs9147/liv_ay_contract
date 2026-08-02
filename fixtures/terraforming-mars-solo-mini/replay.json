@@ -1,0 +1,111 @@
+{
+  "game": "terraforming-mars-solo-mini",
+  "note": "Golden Replay: won on the buzzer. Generation 1 is spent on research (pass) while the income pays out — with one player every turn IS a round, so production fires after each move exactly as a solo generation does. Generations 2 and 3 buy the two projects, and the third move is the whole tension of a record challenge in one state transition: it raises the score to the threshold AND ends the final generation, and the threshold is listed first, so the same move that runs out the clock beats it. The companion test plays the idle line — three passes — and the game ends with winner null: an ended state with no winner is what losing to a record IS, since there is no opponent to award it to.",
+  "commands": [
+    {
+      "type": "pass"
+    },
+    {
+      "type": "buy",
+      "card": "greenery"
+    },
+    {
+      "type": "buy",
+      "card": "city"
+    }
+  ],
+  "snapshots": [
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {},
+      "points": {
+        "solo": 0
+      },
+      "resources": {
+        "solo": {
+          "credit": 2,
+          "income": 2
+        }
+      },
+      "bonuses": {
+        "solo": {
+          "credit": 0,
+          "income": 0
+        }
+      },
+      "supply": {
+        "credit": 99,
+        "income": 0
+      },
+      "market": [
+        "greenery",
+        "city"
+      ],
+      "deckPos": 2,
+      "round": 1,
+      "passStreak": 1
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {},
+      "points": {
+        "solo": 1
+      },
+      "resources": {
+        "solo": {
+          "credit": 2,
+          "income": 2
+        }
+      },
+      "bonuses": {
+        "solo": {
+          "credit": 0,
+          "income": 0
+        }
+      },
+      "supply": {
+        "credit": 101,
+        "income": 0
+      },
+      "market": [
+        "city"
+      ],
+      "deckPos": 2,
+      "round": 2,
+      "passStreak": 0
+    },
+    {
+      "status": "ended",
+      "winner": "solo",
+      "turnIndex": 0,
+      "pieces": {},
+      "points": {
+        "solo": 2
+      },
+      "resources": {
+        "solo": {
+          "credit": 2,
+          "income": 2
+        }
+      },
+      "bonuses": {
+        "solo": {
+          "credit": 0,
+          "income": 0
+        }
+      },
+      "supply": {
+        "credit": 103,
+        "income": 0
+      },
+      "market": [],
+      "deckPos": 2,
+      "round": 3,
+      "passStreak": 0
+    }
+  ]
+}
