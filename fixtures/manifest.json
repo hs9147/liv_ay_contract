@@ -347,6 +347,17 @@
       }
     },
     {
+      "id": "sagrada-mini",
+      "definition": "sagrada-mini/definition.json",
+      "replay": "sagrada-mini/replay.json",
+      "commands": 4,
+      "snapshots": 4,
+      "outcome": {
+        "status": "ended",
+        "winner": "B"
+      }
+    },
+    {
       "id": "scotland-yard-hidden-mini",
       "definition": "scotland-yard-hidden-mini/definition.json",
       "replay": "scotland-yard-hidden-mini/replay.json",

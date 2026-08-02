@@ -23,12 +23,12 @@ migrations/  # Definition migrations across major versions   — added when a v2
 ## Filled matrix cells
 
 Each cell is executable, and each is justified by a real reference game reduced to
-the smallest form that exercises it (45 fixtures, all Golden-Replay verified):
+the smallest form that exercises it (46 fixtures, all Golden-Replay verified):
 
 | Axis | Cell | Reference game (fixture) |
 |------|------|--------------------------|
 | A Space | `nodeGraph`, `squareGrid` (adjacency + coordinates), **`hex`** (axial coordinates — `step` vectors slide along hex directions), **modular growth** (`buildBoard` reads the state) | 우물고누 / 틱택토·오목 / **글룸헤이븐(미니)** |
-| B Pieces | per-kind movement (typed pieces); card zones (deck/hand/discard) | 여우와 사냥개 / 덱 게임 |
+| B Pieces | per-kind movement (typed pieces); card zones (deck/hand/discard); **dice as pieces** (`diceSetup` — a piece whose kind is rolled at setup, after which the ordinary kind filter does everything) | 여우와 사냥개 / 덱 게임 / **사그라다(미니)** |
 | C Setup | fixed placement; deal (`initialHandSize`); **campaign** (`initialState` — a session seeded from what the last one left) | 대부분 / 하나비(미니) / **팬데믹 캠페인(미니)** |
 | D Flow | sequential (+turn continuation), simultaneous (+multi-round, leader rotation), fixed-length rounds (`def.rounds`), **turn phases** (`phases[]` — a wrap ends a phase, the round ends when the phases run out) | 피그 / 아발론(리더) / 스시고(미니) / **테라포밍 마스 연구(미니)** |
 | E Actions | …`vote` (open), `questVote` (secret), `propose`, `approve`, `playSequence` (by hand position), card effects (`cards[].effects`, dispatched by `op`), worker placement (`nodeEffects` + `recall`), deck building (`into:"discard"`), screen slide (`screens`), move effects (`moves[].effects` + `when` — promotion transforms the piece's kind, and every kind-filtered rule follows it), **zone restriction** (`withinNodes` — one rule walled into a fixed node set while the board stays whole), castling (`throughSafety` + a `movePiece` effect — one command, two pieces), **forced & chain capture** (`mandatoryCapture` legality policy + the `chained` turn pin) | …듄: 임페리움(미니) / 장기 포(미니) / 체스 프로모션(미니) / 장기 궁성(미니) / 체스 캐슬링(미니) / **체커 강제 포획(미니)** |
@@ -52,7 +52,7 @@ the smallest form that exercises it (45 fixtures, all Golden-Replay verified):
 
 ### Next cells
 
-Tier 1–3 ability cells are covered (93 of 100 classified cells). Which cell to fill next
+Tier 1–3 ability cells are covered (94 of 100 classified cells). Which cell to fill next
 is **derived, not asserted**: [`docs/game-survey.json`](./docs/game-survey.json) decomposes
 top-ranked published games into matrix cells, and `npm run coverage` reports which
 unimplemented cell blocks the most of them. The first audit named `flow:round`
@@ -192,6 +192,17 @@ cell**, every other cell it needs being already supported — which is both a ch
 on the mapping's honesty and proof that the one cell is a real gap. The ranked
 games all stay covered, and the suite keeps the two populations apart: only
 probes may block, and a probe that blocks on more than its own cell fails.
+
+The first of those cells is filled, and the probes proved their worth by going
+quiet: `pieceKind:die` is one declaration — `diceSetup` rolls each named piece's
+kind from the seeded PRNG at setup — and from there the engine does not know what
+a die is, because the rolled kind rides the kind filter that promotion already
+built. That is why Sagrada's pattern rule needed no new mechanism: a window cell
+demanding a six is `place` carrying `kind` and `withinNodes`. `sagrada-mini`
+measures the tension the game is built on — A rolls no six, so the top row is
+never *offered*, and when the open cells run out A loses holding a die. Sagrada
+and Marco Polo both flipped to covered; `move:bid` now leads the blockers alone,
+and it is waiting on a ruling rather than a build.
 Special rules — castling, en passant, promotion, cannon, forced capture — were
 held as a provisional axis L until enough real examples accumulated; they have.
 **Axis L is dissolved** (§6.7): a "special" rule is a guard, an effect or a

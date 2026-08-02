@@ -168,6 +168,18 @@ export function createInitialState(def: GameDefinition): GameState {
     state.dicePool = pool;
     state.rng = rngAfter;
   }
+  if (def.diceSetup) {
+    // Dice as pieces: the roll lands on each piece's kind, so what a player holds is
+    // dealt, not chosen. Everything downstream is the ordinary kind machinery.
+    const kinds = { ...(state.kinds ?? {}) };
+    let r = state.rng ?? 0;
+    for (const id of def.diceSetup.pieces) {
+      r = nextRng(r);
+      kinds[id] = def.diceSetup.faces[r % def.diceSetup.faces.length];
+    }
+    state.kinds = kinds;
+    state.rng = r;
+  }
   if (def.randomSetup) {
     // Where the game starts is drawn, not written: the same seed always deals the same board.
     const [shuffled, rngAfter] = seededShuffle(def.randomSetup.nodes, state.rng ?? def.rngSeed ?? 0);
@@ -248,10 +260,19 @@ export function pseudoMovesFor(def: GameDefinition, state: GameState, player: st
         }
       }
     } else if (mv.rule === "place" && board) {
-      const hasReserve = pieces.some((p) => p.owner === player && state.pieces[p.id] == null);
+      // A kind-filtered placement draws only from reserves of that kind — with dice
+      // pieces, that is the pattern rule: a cell demanding a six is offered only to
+      // a player still holding one. zoneRestricted walls where the rule may place.
+      const zone = mv.withinNodes ? new Set(mv.withinNodes) : null;
+      const hasReserve = pieces.some(
+        (p) => p.owner === player && state.pieces[p.id] == null && (!mv.kind || kindOf(p) === mv.kind),
+      );
       if (hasReserve) {
         // Stacking placements share a node (cubes pile up); ordinary ones claim it.
-        for (const node of board.nodes) if (mv.stack || !occupied(node)) out.push({ rule: "place", to: node });
+        for (const node of board.nodes) {
+          if (zone && !zone.has(node)) continue;
+          if (mv.stack || !occupied(node)) out.push({ rule: "place", to: node, ...(mv.kind ? { kind: mv.kind } : {}) });
+        }
       }
     } else if (mv.rule === "gain") {
       for (const r of def.resourceTypes ?? []) {
@@ -759,9 +780,19 @@ function combinations<T>(items: T[], k: number): T[][] {
   return [...withHead, ...withoutHead];
 }
 
-function lowestReserve(def: GameDefinition, state: GameState, player: string): string | undefined {
+function lowestReserve(
+  def: GameDefinition,
+  state: GameState,
+  player: string,
+  kind?: string,
+): string | undefined {
   return (def.pieces ?? [])
-    .filter((p) => p.owner === player && state.pieces[p.id] == null)
+    .filter(
+      (p) =>
+        p.owner === player &&
+        state.pieces[p.id] == null &&
+        (kind === undefined || (state.kinds?.[p.id] ?? p.kind) === kind),
+    )
     .map((p) => p.id)
     .sort(cmp)[0];
 }
@@ -972,7 +1003,7 @@ export function applyCommand(def: GameDefinition, state: GameState, cmd: Command
   if (cmd.type === "place") {
     const chosen = legalMovesFor(def, state, mover).find((m) => m.rule === "place" && m.to === cmd.to);
     if (!chosen) throw new EngineError("ILLEGAL_MOVE");
-    const reserve = lowestReserve(def, state, mover);
+    const reserve = lowestReserve(def, state, mover, chosen.kind);
     if (!reserve) throw new EngineError("NO_RESERVE");
     const paid = payCost(state, mover, chosen.cost);
     // Worker placement: the space pays whoever occupies it.

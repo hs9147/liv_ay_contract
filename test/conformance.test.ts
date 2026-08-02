@@ -18,8 +18,8 @@ describe("conformance suite (decision B3 — the drift control between two engin
 
   it("indexes the whole corpus with its terminal outcomes", () => {
     const withReplay = manifest.fixtures.filter((f) => f.replay);
-    expect(manifest.fixtures).toHaveLength(45);
-    expect(withReplay).toHaveLength(44);
+    expect(manifest.fixtures).toHaveLength(46);
+    expect(withReplay).toHaveLength(45);
     expect(manifest.protocolVersion).toBe(PROTOCOL_VERSION);
     // Every replay's declared command count matches the file it points at.
     for (const f of withReplay) {

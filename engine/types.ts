@@ -380,6 +380,14 @@ export interface GameDefinition {
    * to the listed `pieces`, so where a game starts is drawn rather than written.
    */
   randomSetup?: { pieces: string[]; nodes: string[] };
+  /**
+   * Axis B — dice as pieces. At setup each named piece's kind is ROLLED from `faces`
+   * with the seeded PRNG: a piece whose identity is dealt rather than written. The
+   * rolled kind then flows through every kind-filtered rule unchanged, so a pattern
+   * that demands a value is an ordinary kind filter and nothing in the engine knows
+   * what a die is. Requires `rngSeed` (B4).
+   */
+  diceSetup?: { pieces: string[]; faces: string[] };
   /** Axis C — modular boards: named node/edge groups a module effect can add during play. */
   modules?: Record<string, { nodes: string[]; edges: [string, string][] }>;
   /**
@@ -558,6 +566,8 @@ export interface LegalMove {
   captures?: string;
   /** This move's rule declares chainCapture: a continuable capture keeps the turn. */
   chain?: boolean;
+  /** Present for placements restricted to one piece kind: which kind leaves the reserve. */
+  kind?: string;
   /** Action-die face this move will consume from the pool. */
   die?: string;
   /** Resources this move will cost its player (moves[].cost). */

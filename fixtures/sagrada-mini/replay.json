@@ -1,0 +1,112 @@
+{
+  "game": "sagrada-mini",
+  "note": "Golden Replay. The seed rolls A's three dice as 2, 4, 2 and B's as 4, 6, 2 — and that roll, made before either player acts, decides the game. The top row demands a six, so A is never offered those two cells at all: A's opening legal moves are the four open cells, B's are six. Both players spend their turns filling the open row (any other line just delays it), and after command 4 the open cells are gone. A still holds a die and has nowhere the rules will let it go — noLegalMoves fires on the active player and A loses with a piece in hand, while B still holds an unplaced six. Nothing was mis-played: A lost to values A never rolled. Note the composition — the pattern rule is not a new mechanism but `place` carrying a kind filter and withinNodes, meeting a kind that the seeded roll wrote into the piece.",
+  "commands": [
+    {
+      "type": "place",
+      "to": "r0c0"
+    },
+    {
+      "type": "place",
+      "to": "r0c1"
+    },
+    {
+      "type": "place",
+      "to": "r1c0"
+    },
+    {
+      "type": "place",
+      "to": "r1c1"
+    }
+  ],
+  "snapshots": [
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "r0c0",
+        "a2": null,
+        "a3": null,
+        "b1": null,
+        "b2": null,
+        "b3": null
+      },
+      "rng": 234404845,
+      "kinds": {
+        "a1": "2",
+        "a2": "4",
+        "a3": "2",
+        "b1": "4",
+        "b2": "6",
+        "b3": "2"
+      }
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "a1": "r0c0",
+        "a2": null,
+        "a3": null,
+        "b1": "r0c1",
+        "b2": null,
+        "b3": null
+      },
+      "rng": 234404845,
+      "kinds": {
+        "a1": "2",
+        "a2": "4",
+        "a3": "2",
+        "b1": "4",
+        "b2": "6",
+        "b3": "2"
+      }
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "r0c0",
+        "a2": "r1c0",
+        "a3": null,
+        "b1": "r0c1",
+        "b2": null,
+        "b3": null
+      },
+      "rng": 234404845,
+      "kinds": {
+        "a1": "2",
+        "a2": "4",
+        "a3": "2",
+        "b1": "4",
+        "b2": "6",
+        "b3": "2"
+      }
+    },
+    {
+      "status": "ended",
+      "winner": "B",
+      "turnIndex": 0,
+      "pieces": {
+        "a1": "r0c0",
+        "a2": "r1c0",
+        "a3": null,
+        "b1": "r0c1",
+        "b2": "r1c1",
+        "b3": null
+      },
+      "rng": 234404845,
+      "kinds": {
+        "a1": "2",
+        "a2": "4",
+        "a3": "2",
+        "b1": "4",
+        "b2": "6",
+        "b3": "2"
+      }
+    }
+  ]
+}

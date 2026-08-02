@@ -433,7 +433,7 @@
         },
         {
           "id": "die",
-          "coverage": "deferred"
+          "coverage": "supported"
         },
         {
           "id": "resourceCube",

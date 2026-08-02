@@ -46,14 +46,18 @@ describe("game survey ↔ element vocabulary integrity", () => {
     }
   });
 
-  it("has every probe blocked by exactly the one cell it was registered for", () => {
+  it("has every probe blocked by exactly the one cell it was registered for, until that cell lands", () => {
     // A probe that blocks on more than its own cell is a mapping error, not evidence:
-    // the game would then be arguing for a cell it never isolated.
+    // the game would then be arguing for a cell it never isolated. Once the cell it
+    // argued for is implemented the probe goes quiet and stays as an ordinary covered
+    // game — evidence that the fill actually reached the example that motivated it.
     for (const game of survey.games) {
       if (!("probeFor" in game)) continue;
       const measured = report.games.find((g) => g.name === game.name)!;
-      expect(measured.missing.length, `${game.name} must isolate one cell`).toBe(1);
-      expect(game.probeFor, `${game.name}'s probeFor must name what it blocks on`).toContain(measured.missing[0]);
+      expect(measured.missing.length, `${game.name} must isolate one cell (or be covered)`).toBeLessThanOrEqual(1);
+      if (measured.missing.length === 1) {
+        expect(game.probeFor, `${game.name}'s probeFor must name what it blocks on`).toContain(measured.missing[0]);
+      }
     }
   });
 
