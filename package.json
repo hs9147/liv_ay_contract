@@ -1,6 +1,6 @@
 {
   "name": "@liv-ay/contract",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Liv-ay Game Definition — JSON Schema + TypeScript reference engine + Golden Replay fixtures. The single contract linking studio, backend, and runtime.",
   "type": "module",
   "main": "engine/index.ts",
