@@ -3,8 +3,8 @@
   "id": "gloomhaven-mini",
   "metadata": {
     "name": {
-      "ko": "글룸헤이븐 (미니)",
-      "en": "Gloomhaven (mini)"
+      "ko": "글룸헤이븐 st. (미니)",
+      "en": "Gloomhaven st. (mini)"
     },
     "note": "Real hex-map campaign game (Gloomhaven), reduced to two cells this increment adds: HEX GEOMETRY and TURN ORDER DECIDED IN PLAY. The map is axial (q, r): six neighbours, and a `step` vector reads in the same coordinates, so [1,-1] slides along a hex direction the way a rook slides on a square. Each round opens with both heroes committing a card, and the card's `value` is its initiative — the order for the rest of the round comes out of what was just played, not out of the definition. The two heroes are asymmetric in exactly the genre's way: the brute hits for 3 and acts last, the scoundrel hits for 1 and acts first. Reduced away: monsters and their decks, the full ability-card hand with two halves per turn, exhaustion, elements, and the scenario map — that is gloomhaven-scenario-mini's half."
   },

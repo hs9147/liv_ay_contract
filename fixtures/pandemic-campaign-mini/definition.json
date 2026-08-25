@@ -3,8 +3,8 @@
   "id": "pandemic-campaign-mini",
   "metadata": {
     "name": {
-      "ko": "팬데믹 — 캠페인 2화 (미니)",
-      "en": "Pandemic — campaign, session 2 (mini)"
+      "ko": "팬데믹 st. — 캠페인 2화 (미니)",
+      "en": "Pandemic st. — campaign, session 2 (mini)"
     },
     "note": "Second session of the same campaign as pandemic-mini, for the cell this increment adds: CAMPAIGN. A campaign is not a new mechanism in the engine — it is a definition that seeds from what the last session left behind. `initialState` is merged over the setup this definition would otherwise produce, so session 2 opens with the cubes session 1 ended on (c1 already holds two) and with the research already banked (A 2 points, B 2). The board is one cube from an outbreak before anyone has moved, which is exactly what carrying a campaign forward is supposed to feel like. Everything else is identical to pandemic-mini — the diff between two sessions is data."
   },

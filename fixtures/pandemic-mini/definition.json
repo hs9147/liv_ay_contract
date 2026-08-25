@@ -3,8 +3,8 @@
   "id": "pandemic-mini",
   "metadata": {
     "name": {
-      "ko": "팬데믹 (미니)",
-      "en": "Pandemic (mini)"
+      "ko": "팬데믹 st. (미니)",
+      "en": "Pandemic st. (mini)"
     },
     "note": "Real cooperative containment game (Pandemic Legacy S1), reduced to the cells this increment adds: ACTION POINTS, STACKING CUBES with an outbreak limit, and the EPIDEMIC insert. A turn is a budget, not a move: each player spends 2 action points before the turn passes. Cubes pile on a city because their placement is declared stacking, and a third cube on any one city ends the game for everyone (`pileLimit` -> `draw`, the shared loss hanabi-mini already uses). The epidemic card shuffles a player's discard back on top of their deck, so what they have already been through comes round again. Reduced away: the real map, roles and their powers, curing and treating (cubes here only accumulate), the infection deck as a separate deck, and the campaign layer — that is pandemic-campaign-mini's half."
   },

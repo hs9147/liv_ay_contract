@@ -3,8 +3,8 @@
   "id": "twilight-imperium-mini",
   "metadata": {
     "name": {
-      "ko": "트와일라잇 임페리움 (미니)",
-      "en": "Twilight Imperium (mini)"
+      "ko": "트와일라잇 임페리움 st. (미니)",
+      "en": "Twilight Imperium st. (mini)"
     },
     "note": "Real 4X negotiation game (Twilight Imperium 4e), reduced to the last two cells the survey needed: TECH PREREQUISITES and TRADE. A technology is not on offer until what it builds on is owned — `cards[].requires` is checked against everything the player has acquired, so the second tier of the tree simply is not in the legal-move list until the first is bought. Trade is the honest reduction: what the engine expresses is that resources cross between players by an exchange both sides can cover, and the deal on offer is declared in the definition. The bargaining itself — inventing terms at the table — stays outside the engine; what the players decide here is whether to deal and with whom. Reduced away: the galaxy and fleets, combat, the strategy-card phase, agendas and the political track, and the factions."
   },

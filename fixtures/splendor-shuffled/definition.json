@@ -2,7 +2,7 @@
   "schemaVersion": "1.0.0",
   "id": "splendor-shuffled",
   "metadata": {
-    "name": { "ko": "스플렌더 (셔플)", "en": "Splendor (shuffled)" },
+    "name": { "ko": "스플렌더 st. (셔플)", "en": "Splendor st. (shuffled)" },
     "note": "splendor-mini made faithful: real Splendor shuffles its decks. Defines seeded shuffle (axis H) — the deck is shuffled at setup with the PRNG (rngSeed), so the face-up market and the refill order are randomized yet reproducible (B4). Reuses the same cards, gain/buy, and threshold as splendor-mini; only the deck order is now shuffled data."
   },
   "players": ["A", "B"],

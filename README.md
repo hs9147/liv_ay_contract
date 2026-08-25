@@ -27,27 +27,93 @@ the smallest form that exercises it (51 fixtures, all Golden-Replay verified):
 
 | Axis | Cell | Reference game (fixture) |
 |------|------|--------------------------|
-| A Space | `nodeGraph`, `squareGrid` (adjacency + coordinates), **`hex`** (axial coordinates — `step` vectors slide along hex directions), **modular growth** (`buildBoard` reads the state) | 우물고누 / 틱택토·오목 / **글룸헤이븐(미니)** |
-| B Pieces | per-kind movement (typed pieces); card zones (deck/hand/discard); **dice as pieces** (`diceSetup` — a piece whose kind is rolled at setup, after which the ordinary kind filter does everything) | 여우와 사냥개 / 덱 게임 / **사그라다(미니)** |
-| C Setup | fixed placement; deal (`initialHandSize`); **campaign** (`initialState` — a session seeded from what the last one left) | 대부분 / 하나비(미니) / **팬데믹 캠페인(미니)** |
-| D Flow | sequential (+turn continuation), simultaneous (+multi-round, leader rotation), fixed-length rounds (`def.rounds`), **turn phases** (`phases[]` — a wrap ends a phase, the round ends when the phases run out) | 피그 / 아발론(리더) / 스시고(미니) / **테라포밍 마스 연구(미니)** |
-| E Actions | **`bid`** (an auction: the amount is named, not selected — the ladder runs from the standing bid to the bidder's purse, and only the winner pays), …`vote` (open), `questVote` (secret), `propose`, `approve`, `playSequence` (by hand position), card effects (`cards[].effects`, dispatched by `op`), worker placement (`nodeEffects` + `recall`), deck building (`into:"discard"`), screen slide (`screens`), move effects (`moves[].effects` + `when` — promotion transforms the piece's kind, and every kind-filtered rule follows it), **zone restriction** (`withinNodes` — one rule walled into a fixed node set while the board stays whole), castling (`throughSafety` + a `movePiece` effect — one command, two pieces), **forced & chain capture** (`mandatoryCapture` legality policy + the `chained` turn pin), **capture by rank** (`ranks` + `capture:"byRank"` — the one capture decided by comparing the pieces) | **모던 아트(미니)** / …듄: 임페리움(미니) / 장기 포(미니) / 체스 프로모션(미니) / 장기 궁성(미니) / 체스 캐슬링(미니) / **체커 강제 포획(미니)** |
+| A Space | `nodeGraph`, `squareGrid` (adjacency + coordinates), **`hex`** (axial coordinates — `step` vectors slide along hex directions), **modular growth** (`buildBoard` reads the state) | 우물고누 / 틱택토·오목 / **글룸헤이븐 st.(미니)** |
+| B Pieces | per-kind movement (typed pieces); card zones (deck/hand/discard); **dice as pieces** (`diceSetup` — a piece whose kind is rolled at setup, after which the ordinary kind filter does everything) | 여우와 사냥개 / 덱 게임 / **사그라다 st.(미니)** |
+| C Setup | fixed placement; deal (`initialHandSize`); **campaign** (`initialState` — a session seeded from what the last one left) | 대부분 / 하나비 st.(미니) / **팬데믹 st. 캠페인(미니)** |
+| D Flow | sequential (+turn continuation), simultaneous (+multi-round, leader rotation), fixed-length rounds (`def.rounds`), **turn phases** (`phases[]` — a wrap ends a phase, the round ends when the phases run out) | 피그 / 아발론 st.(리더) / 스시고 st.(미니) / **테라포밍 마스 st. 연구(미니)** |
+| E Actions | **`bid`** (an auction: the amount is named, not selected — the ladder runs from the standing bid to the bidder's purse, and only the winner pays), …`vote` (open), `questVote` (secret), `propose`, `approve`, `playSequence` (by hand position), card effects (`cards[].effects`, dispatched by `op`), worker placement (`nodeEffects` + `recall`), deck building (`into:"discard"`), screen slide (`screens`), move effects (`moves[].effects` + `when` — promotion transforms the piece's kind, and every kind-filtered rule follows it), **zone restriction** (`withinNodes` — one rule walled into a fixed node set while the board stays whole), castling (`throughSafety` + a `movePiece` effect — one command, two pieces), **forced & chain capture** (`mandatoryCapture` legality policy + the `chained` turn pin), **capture by rank** (`ranks` + `capture:"byRank"` — the one capture decided by comparing the pieces) | **모던 아트 st.(미니)** / …듄: 임페리움 st.(미니) / 장기 포(미니) / 체스 프로모션(미니) / 장기 궁성(미니) / 체스 캐슬링(미니) / **체커 강제 포획(미니)** |
 | F Rules | `all` combinator (AND/NOT), royal check, `isThreatened` | 미니 체크메이트 |
-| G Information | perfect info; hidden hand; hidden roles; secret ballot; **hidden kind** (`kindVisibility` — the board is fully seen and the identities on it are not); **inverted hand** (`handVisibility:"others"` — you see every hand but your own) | 덱 게임 / 마피아 / 아발론 / 하나비(미니) / **스트라테고(미니)** |
-| H Randomness | seeded PRNG (dice + deck shuffle + reshuffle), press-your-luck turn continuation, **action dice** (the rolled faces gate which moves exist) | 피그 / 스플렌더(셔플) / **반지전쟁(미니)** |
-| I Economy | resources, card market (deck refill), engine-building bonuses; **production** (`from` pays `resource` every round, created rather than drawn); **action cost** (`moves[].cost` — an action you cannot pay for is not offered) | 스플렌더(미니) / **테라포밍 마스(미니)** / **브래스(미니)** |
-| J Victory | 14 trigger primitives x 4 resolutions (…`roundLimit`; `mostPointsWins`), plus end-game `objectives[]` that pay points before the final comparison — including **`adjacencyScoring`, which counts pairs rather than holding true** | 23 games / **아크 노바 부지(미니)** |
-| K Interaction | competitive; one-vs-many (hidden traitor); cooperative (shared outcome); variable player powers (`moves[].players`); **solo** (one player — the clock is the opponent, and every turn is a round) | 마피아 / 하나비 / 스코틀랜드 야드(미니) / **TM 솔로(미니)** |
+| G Information | perfect info; hidden hand; hidden roles; secret ballot; **hidden kind** (`kindVisibility` — the board is fully seen and the identities on it are not); **inverted hand** (`handVisibility:"others"` — you see every hand but your own) | 덱 게임 / 마피아 / 아발론 st. / 하나비 st.(미니) / **스트라테고 st.(미니)** |
+| H Randomness | seeded PRNG (dice + deck shuffle + reshuffle), press-your-luck turn continuation, **action dice** (the rolled faces gate which moves exist) | 피그 / 스플렌더 st.(셔플) / **반지전쟁 st.(미니)** |
+| I Economy | resources, card market (deck refill), engine-building bonuses; **production** (`from` pays `resource` every round, created rather than drawn); **action cost** (`moves[].cost` — an action you cannot pay for is not offered) | 스플렌더 st.(미니) / **테라포밍 마스 st.(미니)** / **브래스 st.(미니)** |
+| J Victory | 14 trigger primitives x 4 resolutions (…`roundLimit`; `mostPointsWins`), plus end-game `objectives[]` that pay points before the final comparison — including **`adjacencyScoring`, which counts pairs rather than holding true** | 23 games / **아크 노바 st. 부지(미니)** |
+| K Interaction | competitive; one-vs-many (hidden traitor); cooperative (shared outcome); variable player powers (`moves[].players`); **solo** (one player — the clock is the opponent, and every turn is a round) | 마피아 / 하나비 st. / 스코틀랜드 야드 st.(미니) / **테라포밍 마스 솔로 st.(미니)** |
 
 - **Deterministic reference engine** (`engine/`): move rules dispatch per axis-E option; victory per axis-J primitive or an `all(...)` combination. With a declared `royal`, moves that leave the king in check are filtered out (`pseudoMovesFor` vs `legalMovesFor`). Same command sequence ⇒ same state (B4). **A client asking "what may be submitted now" wants `playableMoves`, not `legalMoves`** — the latter answers for the active player only, which goes empty mid-round in a simultaneous vote while the other voters still owe a command.
 - **Three-stage Loader** (boardgame-runtime-final §3.2): JSON Schema, then **referential integrity** (`checkReferences` — a card id in a deck, a move id in a phase, a node in `withinNodes`, a piece in a `movePiece` effect, a die face no pool can roll, a transform to a kind no rule is written for), then the capability gate. Faults come back as one addressed line per fault — `moves[9].withinNodes[0]: "r9c9" does not name a board node` — because these strings are what an author reads. The schema says a field holds a string; only this pass says the string names something, and the faults it catches otherwise surface at run time as a rule that silently never fires.
 - **Primitive library** (`engine/primitives.ts`) — 13 primitives, each general and reused across ≥2 games (§8), never a named per-game rule (§3.1).
 - **Portable conformance suite** (decision B3): the fixtures are indexed by [`fixtures/manifest.json`](./fixtures/manifest.json) and the harness contract a second implementation must satisfy is written down in [docs/conformance-suite-v1.0.md](./docs/conformance-suite-v1.0.md) — what to run, what to compare, and what counts as equal. `npm run conformance` sweeps all 45 fixtures (370 commands) and fails on any drift, including fixtures no per-cell test imports.
 
+### Verified games (51 fixtures)
+
+Every fixture below is Golden-Replay verified — the reference engine replays its
+command list and lands on the recorded state, command for command. The matrix
+above names one game per cell; this is the whole set.
+
+**`st.` marks a trademarked title.** These fixtures are *reduced forms that
+exercise a rule*, not the published games — the smallest board and piece set that
+makes one matrix cell executable. Traditional games (chess, janggi, go, checkers,
+gomoku, tic-tac-toe, well gonu, fox and hounds, pig, mafia) carry no such mark
+because no one owns those names.
+
+| Fixture | 이름 | Name | Commands |
+|---------|------|------|----------|
+| `ark-nova-map-mini` | 아크 노바 st. — 부지 (미니) | Ark Nova st. — map (mini) | 12 |
+| `ark-nova-mini` | 아크 노바 st. (미니) | Ark Nova st. (mini) | 5 |
+| `avalon-leader-mini` | 아발론 st. (리더 제안 미니) | Avalon st. (leader-proposal mini) | 12 |
+| `avalon-mini` | 아발론 st. (미니) | Avalon st. (mini) | 6 |
+| `azul-mini` | 아줄 st. (미니) | Azul st. (mini) | 8 |
+| `brass-mini` | 브래스: 버밍엄 st. (미니) | Brass: Birmingham st. (mini) | 12 |
+| `breakthrough` | 브레이크스루 | Breakthrough | 3 |
+| `checkers` | 체커 (완전판) | Checkers (full) | 78 |
+| `checkers-forced-mini` | 체커 — 강제 포획 (미니) | Checkers — forced capture (mini) | 4 |
+| `checkers-mini` | 체커 (미니) | Checkers (mini) | 1 |
+| `checkmate-mini` | 미니 체크메이트 (킹+룩 대 킹) | Mini checkmate (K+R vs K) | 1 |
+| `chess` | 체스 (완전판) | Chess (full) | 21 |
+| `chess-castling-mini` | 체스 — 캐슬링 (미니) | Chess — castling (mini) | 5 |
+| `chess-double-step-mini` | 체스 — 폰 더블스텝 (미니) | Chess — pawn double step (mini) | 5 |
+| `chess-en-passant-mini` | 체스 — 앙파상 (미니) | Chess — en passant (mini) | 3 |
+| `chess-promotion-mini` | 체스 — 프로모션 (미니) | Chess — promotion (mini) | 7 |
+| `dead-of-winter-mini` | 데드 오브 윈터 st. — 개인 목표 (미니) | Dead of Winter st. — personal objective (mini) | 8 |
+| `deck-mini` | 덱 게임 (미니) | Deck game (mini) | 3 |
+| `dune-imperium-deck-mini` | 듄: 임페리움 st. — 덱 (미니) | Dune: Imperium st. — deck (mini) | 11 |
+| `dune-imperium-mini` | 듄: 임페리움 st. (미니) | Dune: Imperium st. (mini) | 8 |
+| `fox-and-hounds` | 여우와 사냥개 | Fox and Hounds | 3 |
+| `gloomhaven-mini` | 글룸헤이븐 st. (미니) | Gloomhaven st. (mini) | 8 |
+| `gloomhaven-scenario-mini` | 글룸헤이븐 st. — 시나리오 (미니) | Gloomhaven st. — scenario (mini) | 8 |
+| `go-mini` | 바둑 (미니) | Go (mini) | 7 |
+| `gomoku` | 오목 | Gomoku |  |
+| `hanabi-mini` | 하나비 st. (미니) | Hanabi st. (mini) | 3 |
+| `janggi` | 장기 (완전판) | Janggi (full) | 25 |
+| `janggi-cannon-mini` | 장기 — 포 (미니) | Janggi — cannon (mini) | 5 |
+| `janggi-palace-mini` | 장기 — 궁성 (미니) | Janggi — palace (mini) | 11 |
+| `mafia-mini` | 마피아 (미니) | Mafia (mini) | 3 |
+| `modern-art-mini` | 모던 아트 st. — 원어라운드 경매 (미니) | Modern Art st. — once-around auction (mini) | 6 |
+| `pandemic-campaign-mini` | 팬데믹 st. — 캠페인 2화 (미니) | Pandemic st. — campaign, session 2 (mini) | 6 |
+| `pandemic-mini` | 팬데믹 st. (미니) | Pandemic st. (mini) | 11 |
+| `pig` | 피그 | Pig | 4 |
+| `sagrada-mini` | 사그라다 st. — 창문 패턴 (미니) | Sagrada st. — window pattern (mini) | 4 |
+| `scotland-yard-hidden-mini` | 스코틀랜드 야드 st. — 잠행 (미니) | Scotland Yard st. — hidden (mini) | 5 |
+| `scotland-yard-mini` | 스코틀랜드 야드 st. (미니) | Scotland Yard st. (mini) | 5 |
+| `splendor-mini` | 스플렌더 st. (미니) | Splendor st. (mini) | 3 |
+| `splendor-shuffled` | 스플렌더 st. (셔플) | Splendor st. (shuffled) | 3 |
+| `stratego-contact-mini` | 스트라테고 st. — 접촉 판정 (미니) | Stratego st. — contact (mini) | 7 |
+| `stratego-mini` | 스트라테고 st. — 은닉 계급 (미니) | Stratego st. — hidden rank (mini) | 3 |
+| `sushi-go-mini` | 스시고 st. (미니) | Sushi Go! st. (mini) | 6 |
+| `sushi-go-sets-mini` | 스시고 st. — 세트 (미니) | Sushi Go st. — sets (mini) | 8 |
+| `terraforming-mars-draft-mini` | 테라포밍 마스 st. — 드래프트 (미니) | Terraforming Mars st. — draft (mini) | 4 |
+| `terraforming-mars-mini` | 테라포밍 마스 st. (미니) | Terraforming Mars st. (mini) | 11 |
+| `terraforming-mars-research-mini` | 테라포밍 마스 st. — 연구 (미니) | Terraforming Mars st. — research (mini) | 7 |
+| `terraforming-mars-solo-mini` | 테라포밍 마스 솔로 st. — 시계와의 경주 (미니) | Terraforming Mars solo st. — beat the clock (mini) | 3 |
+| `tic-tac-toe` | 틱택토 | Tic-tac-toe | 5 |
+| `twilight-imperium-mini` | 트와일라잇 임페리움 st. (미니) | Twilight Imperium st. (mini) | 3 |
+| `war-of-the-ring-mini` | 반지전쟁 st. (미니) | War of the Ring st. (mini) | 9 |
+| `well-gonu` | 우물고누 | Well Gonu | 2 |
+
 ### The thesis, in three proofs
 
 1. **Same cells, different game, zero engine change.** `tic-tac-toe` ↔ `gomoku` share one cell set and differ only in data (board size, `lineOfN`'s `n`).
-2. **Named rules are combinations, not code.** `checkmate-mini` reaches checkmate as `all(isThreatened, noLegalMoves)` — a primitive combination, not a `ChessManager` (B2). Team names in Avalon (`questFailTeams`, `questOutcomeTeams`) are likewise data, so no `"good"`/`"evil"` literal appears in engine code.
+2. **Named rules are combinations, not code.** `checkmate-mini` reaches checkmate as `all(isThreatened, noLegalMoves)` — a primitive combination, not a `ChessManager` (B2). Team names in Avalon st. (`questFailTeams`, `questOutcomeTeams`) are likewise data, so no `"good"`/`"evil"` literal appears in engine code.
 3. **One visibility model spans opposite games.** Every card game here hides *other* players' hands; `hanabi-mini` hides *your own* instead. Both are one `handVisibility` value through the same `view()` — and the inversion forces `playSequence` to address cards by hand position, since you cannot name a card you cannot see.
 
 ### Next cells
@@ -68,9 +134,9 @@ topology, since a region-adjacency map is structurally a graph, so area maps are
 expressed with `nodeGraph` (§6.2); and `setup:asymmetric` is not one ability but
 three existing cells taking different values per player — piece owner/kind,
 `moves[].players`, and `playerRoles` (§6.3). Removing those duplicates shrank
-several surveyed games' gaps with no code at all, and left War of the Ring one
+several surveyed games' gaps with no code at all, and left War of the Ring st. one
 cell short. That cell — `randomness:actionDice` — is now implemented, making
-**War of the Ring the first surveyed ranked game to become fully expressible**.
+**War of the Ring st. the first surveyed ranked game to become fully expressible**.
 
 Two rulings in a row landing the same way meant the survey itself had a
 systematic fault, so every remaining blocking cell was re-examined against the
@@ -89,27 +155,27 @@ data named nothing — down to a two-way one, and both have since been filled:
 `economy:production` (output at every round boundary, hooked to the same wrap
 that re-rolls action dice) and `move:cardDriven` (`cards[].effects`, dispatched
 by `op`, so no card id appears in engine code). **No cell now blocks more than
-two surveyed games, and Brass and Ark Nova are one cell each from
+two surveyed games, and Brass st. and Ark Nova st. are one cell each from
 expressible.** The card cell claims a mechanism, not a vocabulary: two ops today,
 and what grows is the op list, never the engine's knowledge of a game — effects
 that touch new state belong to the cell that owns that state.
 
-Brass's remaining cell was `move:build`, and no `build` verb was written for it.
+Brass st.'s remaining cell was `move:build`, and no `build` verb was written for it.
 The sweep had already re-recorded that cell as a generic `moves[].cost` — the
 exchange `buy` makes for a market card, lifted to any action — so building is
 `place` with a price: a rule you cannot pay for is not offered, and paying
-returns the money to supply. **Brass: Birmingham, BGG's top-ranked game, is now
+returns the money to supply. **Brass: Birmingham st., BGG's top-ranked game, is now
 expressible** (3 of 9 surveyed). The same field also covers half of what
 `workerPlace` and `deckBuild` still need — which is the payoff for naming cells
 after the capability they lack rather than after the game that wanted them.
 
-Ark Nova's last cell was the one the sweep had registered in place of
+Ark Nova st.'s last cell was the one the sweep had registered in place of
 `pieceKind:tile`: `adjacencyScoring`, where a tile is worth what it touches. It
 pays per adjacent pair of your own pieces, making it the first objective that
 **counts** rather than holds true — and, having no truth value, it is rejected
 in `winConditions` by both the types and the schema rather than silently reading
-false. **Ark Nova is expressible too: 4 of 9 surveyed games** (Brass #1, Ark Nova
-#3, War of the Ring #8, Splendor).
+false. **Ark Nova st. is expressible too: 4 of 9 surveyed games** (Brass st. #1, Ark Nova st.
+#3, War of the Ring st. #8, Splendor st.).
 
 Dune's two cells came next and neither needed a new verb, which the sweep had
 already predicted by recording them as `moves[].cost` plus a remainder. Worker
@@ -122,18 +188,18 @@ Imperium is expressible: 5 of 9 surveyed games.** Writing cells as the capabilit
 they lack rather than the game that wanted them turned out to double as an
 estimate of what filling them costs.
 
-Terraforming Mars needed turn phases and drafting, and again neither is a verb.
+Terraforming Mars st. needed turn phases and drafting, and again neither is a verb.
 `phases[]` splits a round into steps that each list the moves existing while they
 run — with the boundary defined so that a wrap ends a *phase* and only the last
 phase ends the *round*, which is what keeps production, recall and the die
 re-roll once-per-round. Drafting is `play` plus `passHands`, a one-seat hand
 rotation at the round boundary: what makes a draft a draft is that the card you
 leave is the card your opponent gets. **6 of 9 surveyed games are expressible**;
-the three that remain (Pandemic Legacy, Gloomhaven, Twilight Imperium) are four
+the three that remain (Pandemic st. Legacy, Gloomhaven st., Twilight Imperium st.) are four
 cells each, and half of those are structural — campaign persistence, a board that
 grows during play, turn order decided in play.
 
-Pandemic took four: an action-point budget (a turn ends when the budget does —
+Pandemic st. took four: an action-point budget (a turn ends when the budget does —
 the same family as action dice, gating by count instead of by face), cubes that
 stack on a city with a `pileLimit` primitive reading the tallest pile, the
 epidemic that shuffles a discard back on top of a deck, and campaign
@@ -143,7 +209,7 @@ worth noting: it had been filed as an axis-L candidate, and once an effect
 vocabulary existed it turned out to be a single `op`. **7 of 9 surveyed games are
 expressible.**
 
-Gloomhaven added three: hex as axial coordinates — six neighbours, and `step`
+Gloomhaven st. added three: hex as axial coordinates — six neighbours, and `step`
 vectors read in the same space, so a hex direction slides the way a rook does and
 q3r0 to q1r2 is a straight line no square grid has; turn order decided in play,
 where the `value` of the card you commit is your initiative for the round, making
@@ -152,7 +218,7 @@ state)` — the map is the definition plus what play has added, so before the do
 is opened the next room is not unreachable, it does not exist. **8 of 9 surveyed
 games are expressible.**
 
-Twilight Imperium closed the list with two: a technology is withheld until its
+Twilight Imperium st. closed the list with two: a technology is withheld until its
 prerequisite is *owned* — A starts holding more influence than the gravity drive
 costs and it still is not in the legal-move list — and trade, where both ledgers
 move at once in opposite directions. Trade states its reduction plainly: the
@@ -167,25 +233,25 @@ nothing, `spend` is `moves[].cost`, a setup draft is a phase that drafts, and
 "no space" is a definition that omits `board`. Seven more names went away.
 Three real cells were then filled from games that define them — Go for passing
 (play ends when everyone declines in turn, not on a clock) and majority scoring,
-a hidden-runner Scotland Yard for a dealt opening position and a piece the table
-cannot see but the rules still resolve on, and a set-collection Sushi Go where a
+a hidden-runner Scotland Yard st. for a dealt opening position and a piece the table
+cannot see but the rules still resolve on, and a set-collection Sushi Go st. where a
 card is worth nothing until it has two siblings.
 
 **Every remaining cell now carries a reason** (matrix doc §6.8, superseding §6.6):
 real-time play is excluded outright because a wall clock breaks determinism —
 if it is ever needed, time must enter as a command, not as state; continuous space
-is outside v1; fog of war waits for a real tabletop example (Stratego-likes hide
+is outside v1; fog of war waits for a real tabletop example (Stratego st.-likes hide
 a piece's kind, not its position — a different capability); and auctions,
 dice-as-pieces, semi-co-op and solo each carry an updated ruling or trigger.
 See
 [docs/coverage-audit-v1.0.md](./docs/coverage-audit-v1.0.md) for the findings, the
-procedure, and its data-provenance limits. Also remaining: multi-objective cooperative victory and Hanabi's hint action.
+procedure, and its data-provenance limits. Also remaining: multi-objective cooperative victory and Hanabi st.'s hint action.
 
 Those triggers have since been pulled. The survey now carries a second
 population — **probe entries**, marked `probeFor`, which are not ranked games but
 the specific real examples §6.8 named as each deferred cell's precondition:
-Sagrada and Marco Polo for dice-as-pieces, Modern Art and Power Grid for
-auctions, Dead of Winter for semi-co-op, Stratego as the evidence that what gets
+Sagrada st. and Marco Polo for dice-as-pieces, Modern Art st. and Power Grid for
+auctions, Dead of Winter st. for semi-co-op, Stratego st. as the evidence that what gets
 called fog of war is really hidden *kind*. Registering them turns "someday" into
 a measurement, and the measurement is sharp: **each probe blocks on exactly one
 cell**, every other cell it needs being already supported — which is both a check
@@ -197,10 +263,10 @@ The first of those cells is filled, and the probes proved their worth by going
 quiet: `pieceKind:die` is one declaration — `diceSetup` rolls each named piece's
 kind from the seeded PRNG at setup — and from there the engine does not know what
 a die is, because the rolled kind rides the kind filter that promotion already
-built. That is why Sagrada's pattern rule needed no new mechanism: a window cell
+built. That is why Sagrada st.'s pattern rule needed no new mechanism: a window cell
 demanding a six is `place` carrying `kind` and `withinNodes`. `sagrada-mini`
 measures the tension the game is built on — A rolls no six, so the top row is
-never *offered*, and when the open cells run out A loses holding a die. Sagrada
+never *offered*, and when the open cells run out A loses holding a die. Sagrada st.
 and Marco Polo both flipped to covered.
 
 `move:bid` was the ruling, and the ruling was that **there is one cell.** Running
@@ -219,18 +285,18 @@ whole purse, and when the valuable one comes up C's ladder is *empty* — the
 engine offers a broke player no bid at all — so B takes it for two coins and the
 game. Those last two blockers were rulings, not builds, and they went opposite ways.
 
-**Fog of war was not a cell.** What Stratego-likes hide is not space — every
+**Fog of war was not a cell.** What Stratego st.-likes hide is not space — every
 piece's position is public all game — but *which piece is which*. So `fog` was
 removed and `information:hiddenKind` registered in its place and filled:
 `kindVisibility: "own"` puts the deal into state and `view()` masks every kind
 the viewer does not own, while rules keep resolving on the truth. `stratego-mini`
 stands a scout beside a bomb, indistinguishable from across the table until one
 of them runs three squares. Registering the game then sharpened the remaining
-gap rather than closing it: real Stratego decides contact by comparing ranks,
+gap rather than closing it: real Stratego st. decides contact by comparing ranks,
 which no capture here does, so `move:captureByRank` is now the one cell it
 blocks on — a better-named gap than the one it was registered for.
 
-**Semi-cooperative was not a cell either — it is a field.** Dead of Winter's
+**Semi-cooperative was not a cell either — it is a field.** Dead of Winter st.'s
 interaction is plain cooperation; what makes it semi-co-op is that each player
 also holds a private objective. That is `objectives[].player`, scored for one
 player and nobody else. `dead-of-winter-mini` isolates the field rather than
@@ -242,7 +308,7 @@ winner.** The first attempt at that fixture gave both players the same primitive
 and proved nothing, which is how it became clear the field's job is not
 "different results per player" but *different goals* per player.
 
-`move:captureByRank` closed the loop the Stratego probe opened: the first capture
+`move:captureByRank` closed the loop the Stratego st. probe opened: the first capture
 in the engine decided by COMPARING the two pieces rather than by who moved.
 `capture: "byRank"` reads `def.ranks` of both effective kinds and removes the
 lower — the attacker advances only by winning, dies in place by losing, and a
@@ -266,7 +332,7 @@ schema's own players-minimum of two, now one — triggered by the PreviewPlayer
 product hook, which the studio's boardgame editor made real. Everything that
 makes a solo game a game was already composition: the clock is `roundLimit`,
 the challenge a `threshold`, with one player every turn IS a round (production
-pays per move, exactly a solo Terraforming Mars generation), and losing to the
+pays per move, exactly a solo Terraforming Mars st. generation), and losing to the
 record is an ended state with winner null — there is no opponent to award the
 game to. `terraforming-mars-solo-mini` wins on the buzzer: the move that ends
 the final generation is the move that reaches the threshold, and the threshold
@@ -279,7 +345,7 @@ held as a provisional axis L until enough real examples accumulated; they have.
 legality policy on an ordinary move, so its 16 cells re-registered as 8 under
 axis E — six of them collapsing into one `moveEffects` cell whose op vocabulary
 grows the way card effects already do, and one (a slider's clear path) turning
-out to be supported all along. The two measurements that settled it: Pandemic's
+out to be supported all along. The two measurements that settled it: Pandemic st.'s
 epidemic was filed under L and became a single effect op, and the cannon is not
 an exception at all but a slide parameter. Full chess and janggi are now an
 ordinary cell-filling sequence, not a waiting room. The first of those cells is

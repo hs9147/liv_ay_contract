@@ -2,7 +2,7 @@
   "schemaVersion": "1.0.0",
   "id": "splendor-mini",
   "metadata": {
-    "name": { "ko": "스플렌더 (미니)", "en": "Splendor (mini)" },
+    "name": { "ko": "스플렌더 st. (미니)", "en": "Splendor st. (mini)" },
     "note": "Tier 2 reference (Splendor), reduced to a tiny open-information economy. Defines axis I (resources), E.gain (take a token from supply), E.buy (purchase a market card by paying its cost minus permanent bonuses), engine-building (a bought card's bonus discounts future costs), a card market refilled from an ordered deck, and J.threshold (reach N prestige points). No hidden info, no randomness — the deck order is fixed, so play is deterministic (B4)."
   },
   "players": ["A", "B"],

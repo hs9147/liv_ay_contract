@@ -3,8 +3,8 @@
   "id": "dune-imperium-mini",
   "metadata": {
     "name": {
-      "ko": "듄: 임페리움 (미니)",
-      "en": "Dune: Imperium (mini)"
+      "ko": "듄: 임페리움 st. (미니)",
+      "en": "Dune: Imperium st. (mini)"
     },
     "note": "Real worker-placement game (Dune: Imperium), reduced to the cell this increment adds: WORKER PLACEMENT. No new verb was needed — an agent is a `place` onto a board node, which already blocks that node for everyone else. Two pieces complete it: the space pays whoever occupies it (`nodeEffects`), and agents come home at the round boundary (`recall`) so the same spaces are contested again. A goes first and takes the council every round; B is pushed to a lesser space each time, which is the whole tension of the genre. Reduced away: the Arrakis map and combat, intrigue and imperium cards, spice/solari/water economies, influence with the four factions, and the agent-then-reveal turn structure."
   },

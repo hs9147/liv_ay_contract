@@ -3,8 +3,8 @@
   "id": "ark-nova-mini",
   "metadata": {
     "name": {
-      "ko": "아크 노바 (미니)",
-      "en": "Ark Nova (mini)"
+      "ko": "아크 노바 st. (미니)",
+      "en": "Ark Nova st. (mini)"
     },
     "note": "Real card-driven game (Ark Nova), reduced to the cell this increment adds: CARD-DRIVEN EFFECTS. One `play` rule, three cards that do three different things — raise income, take money, take money and score — because what a card does is written in the card, not in the engine. The engine dispatches on the effect's `op` and never reads a card id (B2). One effect feeds a cell the card knows nothing about: `sponsor` raises the income track, and `production` pays it out at every round boundary without either side referring to the other. Both players hold the same cards so the fixture shows what the cards do rather than who wins; A takes it on tempo. Reduced away: the zoo map and enclosure placement, conservation projects, the appeal/conservation track race, the sliding action card row, and the full card pool."
   },

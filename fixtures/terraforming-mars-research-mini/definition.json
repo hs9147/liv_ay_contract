@@ -3,8 +3,8 @@
   "id": "terraforming-mars-research-mini",
   "metadata": {
     "name": {
-      "ko": "테라포밍 마스 — 연구 (미니)",
-      "en": "Terraforming Mars — research (mini)"
+      "ko": "테라포밍 마스 st. — 연구 (미니)",
+      "en": "Terraforming Mars st. — research (mini)"
     },
     "note": "Third reduction of Terraforming Mars, for the cell this increment adds: TURN PHASES. A generation is not one turn each — it is a research step, then an action step, and what you may do depends on which step you are in. Buying is impossible during the action phase and playing is impossible during research, not by a check written for this game but because a phase lists the moves that exist while it runs. The round completes only when the last phase wraps, which is what keeps production and the like once-per-round. Reduced away: the Mars map, production (terraforming-mars-mini's half), card costs, global parameters, and the real research step's buy-or-discard choice."
   },
