@@ -119,3 +119,34 @@ describe("a rule that walks a track needs one", () => {
     ]);
   });
 });
+
+describe("a goal the primitive cannot read", () => {
+  it("rejects raceToGoal on a nodeGraph with no goal nodes", () => {
+    // The first deployed importer run produced exactly this: params {n: 9} on a
+    // nodeGraph. `n` means nothing to raceToGoal, so it falls back to a squareGrid far
+    // rank, returns false forever, and the race never ends — with nothing saying why.
+    const broken = {
+      ...race,
+      winConditions: [{ primitive: "raceToGoal", subject: "lastMoved", outcome: "subjectWins", params: { n: 9 } }],
+    };
+    expect(checkReferences(broken as GameDefinition)).toEqual([
+      {
+        path: "winConditions[0].primitive",
+        value: "raceToGoal",
+        expected:
+          "a readable goal — the board is no squareGrid, so there is no far rank, and params.nodes is absent",
+      },
+    ]);
+  });
+
+  it("leaves a squareGrid race alone — the far rank IS the goal there", () => {
+    const onGrid = {
+      ...race,
+      board: { type: "squareGrid", width: 4, height: 4 },
+      track: { order: ["r0c0", "r1c0"] },
+      pieces: [{ id: "a1", owner: "A", node: "r0c0" }],
+      winConditions: [{ primitive: "raceToGoal", subject: "lastMoved", outcome: "subjectWins" }],
+    };
+    expect(checkReferences(onGrid as unknown as GameDefinition)).toEqual([]);
+  });
+});
