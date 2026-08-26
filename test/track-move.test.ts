@@ -107,3 +107,15 @@ describe("roll-and-move-loop — a lap is a walk, and the space pays whoever lan
     expect(final).toMatchObject({ status: "ended", winner: "B" });
   });
 });
+
+describe("a rule that walks a track needs one", () => {
+  it("rejects trackMove in a definition with no track", () => {
+    // Symptomless at run time — and the exact shape the importer produced the first
+    // time trackMove was in its vocabulary: roll offered, distance banked, no walk to
+    // spend it on. Legal moves go empty and turn one deadlocks.
+    const { track, ...trackless } = race;
+    expect(checkReferences(trackless as GameDefinition)).toEqual([
+      { path: "moves[1].rule", value: "trackMove", expected: "a walkable rule — the definition declares no track" },
+    ]);
+  });
+});
