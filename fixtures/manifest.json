@@ -314,6 +314,17 @@
       }
     },
     {
+      "id": "ludo-mini",
+      "definition": "ludo-mini/definition.json",
+      "replay": "ludo-mini/replay.json",
+      "commands": 22,
+      "snapshots": 22,
+      "outcome": {
+        "status": "ended",
+        "winner": "A"
+      }
+    },
+    {
       "id": "mafia-mini",
       "definition": "mafia-mini/definition.json",
       "replay": "mafia-mini/replay.json",

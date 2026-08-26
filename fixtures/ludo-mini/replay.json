@@ -1,0 +1,327 @@
+{
+  "game": "ludo-mini",
+  "note": "Engine self-play under a deterministic policy (always the first legal move). The whole cell is command 13: a1 walks onto s6, where b1 was standing one space short of the goal, and b1 goes to s4 — the node its own `pieces[]` entry names, the place it started. What it loses is not the square but every space it had walked to get there. Nothing is removed from the board and no ranks are compared: this is contact's third outcome. B had begun three steps from s7 while A began seven away, so on distance alone B wins; A wins because it landed on B.",
+  "commands": [
+    {
+      "type": "roll"
+    },
+    {
+      "type": "trackMove",
+      "piece": "a1"
+    },
+    {
+      "type": "roll"
+    },
+    {
+      "type": "trackMove",
+      "piece": "b1"
+    },
+    {
+      "type": "roll"
+    },
+    {
+      "type": "trackMove",
+      "piece": "a1"
+    },
+    {
+      "type": "roll"
+    },
+    {
+      "type": "trackMove",
+      "piece": "b1"
+    },
+    {
+      "type": "roll"
+    },
+    {
+      "type": "trackMove",
+      "piece": "a1"
+    },
+    {
+      "type": "roll"
+    },
+    {
+      "type": "trackMove",
+      "piece": "b1"
+    },
+    {
+      "type": "roll"
+    },
+    {
+      "type": "trackMove",
+      "piece": "a1"
+    },
+    {
+      "type": "roll"
+    },
+    {
+      "type": "trackMove",
+      "piece": "b1"
+    },
+    {
+      "type": "roll"
+    },
+    {
+      "type": "trackMove",
+      "piece": "a1"
+    },
+    {
+      "type": "roll"
+    },
+    {
+      "type": "trackMove",
+      "piece": "b1"
+    },
+    {
+      "type": "roll"
+    },
+    {
+      "type": "trackMove",
+      "piece": "a1"
+    }
+  ],
+  "snapshots": [
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "a1": "s0",
+        "b1": "s4"
+      },
+      "rng": 3093350482,
+      "pending": 5
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "s5",
+        "b1": "s4"
+      },
+      "rng": 3093350482,
+      "pending": 0
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "s5",
+        "b1": "s4"
+      },
+      "rng": 3993805841,
+      "pending": 6
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "a1": "s5",
+        "b1": "s2"
+      },
+      "rng": 3993805841,
+      "pending": 0
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "a1": "s5",
+        "b1": "s2"
+      },
+      "rng": 3505636526,
+      "pending": 3
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "s0",
+        "b1": "s2"
+      },
+      "rng": 3505636526,
+      "pending": 0
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "s0",
+        "b1": "s2"
+      },
+      "rng": 1990643108,
+      "pending": 3
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "a1": "s0",
+        "b1": "s5"
+      },
+      "rng": 1990643108,
+      "pending": 0
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "a1": "s0",
+        "b1": "s5"
+      },
+      "rng": 30630540,
+      "pending": 1
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "s1",
+        "b1": "s5"
+      },
+      "rng": 30630540,
+      "pending": 0
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "s1",
+        "b1": "s5"
+      },
+      "rng": 1001708922,
+      "pending": 1
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "a1": "s1",
+        "b1": "s6"
+      },
+      "rng": 1001708922,
+      "pending": 0
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "a1": "s1",
+        "b1": "s6"
+      },
+      "rng": 1802338972,
+      "pending": 5
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "s6",
+        "b1": "s4"
+      },
+      "rng": 1802338972,
+      "pending": 0
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "s6",
+        "b1": "s4"
+      },
+      "rng": 2184771256,
+      "pending": 5
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "a1": "s6",
+        "b1": "s1"
+      },
+      "rng": 2184771256,
+      "pending": 0
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "a1": "s6",
+        "b1": "s1"
+      },
+      "rng": 2032482064,
+      "pending": 5
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "s3",
+        "b1": "s1"
+      },
+      "rng": 2032482064,
+      "pending": 0
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "s3",
+        "b1": "s1"
+      },
+      "rng": 151913124,
+      "pending": 1
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "a1": "s3",
+        "b1": "s2"
+      },
+      "rng": 151913124,
+      "pending": 0
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "a1": "s3",
+        "b1": "s2"
+      },
+      "rng": 951841791,
+      "pending": 4
+    },
+    {
+      "status": "ended",
+      "winner": "A",
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "s7",
+        "b1": "s2"
+      },
+      "rng": 951841791,
+      "pending": 0
+    }
+  ]
+}

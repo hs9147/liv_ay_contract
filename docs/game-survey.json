@@ -331,6 +331,23 @@
         "move:trackMove",
         "winPrimitive:raceToGoal"
       ]
+    },
+    {
+      "name": "Ludo / Pachisi",
+      "probeFor": "move:hitReturn",
+      "note": "Roll, walk a pawn along a looping track, and LAND ON an opponent's pawn to send it back to its start. Registered from the same popular-game frame as the roll-and-move probe, which the ranked survey structurally cannot see. Everything else this game needs already landed with the trackMove increment — the track, the walk, the goal as a node set — so the one thing left is what happens to the pawn already standing there. Today's captures all REMOVE the occupant (capture:\"replace\") or compare ranks (capture:\"byRank\"); none of them move it. Sending it home is a third outcome of the same contact, and it is what four of the genre's games do (ludo, pachisi, backgammon, yut nori).",
+      "requires": [
+        "board:nodeGraph",
+        "pieceKind:token",
+        "setup:fixed",
+        "flow:sequential",
+        "randomness:seededDice",
+        "interaction:competitive",
+        "move:roll",
+        "move:trackMove",
+        "move:hitReturn",
+        "winPrimitive:raceToGoal"
+      ]
     }
   ]
 }

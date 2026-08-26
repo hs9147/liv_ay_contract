@@ -8,6 +8,8 @@ import raceDef from "../fixtures/roll-and-move-race/definition.json";
 import raceReplay from "../fixtures/roll-and-move-race/replay.json";
 import loopDef from "../fixtures/roll-and-move-loop/definition.json";
 import loopReplay from "../fixtures/roll-and-move-loop/replay.json";
+import ludoDef from "../fixtures/ludo-mini/definition.json";
+import ludoReplay from "../fixtures/ludo-mini/replay.json";
 
 const race = assertDefinition(raceDef) as GameDefinition;
 const loop = assertDefinition(loopDef) as GameDefinition;
@@ -148,5 +150,69 @@ describe("a goal the primitive cannot read", () => {
       winConditions: [{ primitive: "raceToGoal", subject: "lastMoved", outcome: "subjectWins" }],
     };
     expect(checkReferences(onGrid as unknown as GameDefinition)).toEqual([]);
+  });
+});
+
+describe("ludo-mini — 접촉의 세 번째 결말", () => {
+  const ludo = assertDefinition(ludoDef) as GameDefinition;
+
+  it("validates and matches the Golden Replay", () => {
+    expect(() => assertSupported(ludo)).not.toThrow();
+    expect(checkReferences(ludo)).toEqual([]);
+    expect(replay(ludo, ludoReplay.commands as Command[])).toEqual(ludoReplay.snapshots);
+  });
+
+  it("names who goes home before the move is made", () => {
+    // 화면이 결과를 미리 보여줄 수 있어야 한다 — 되돌아갈 말은 합법수에 적힌다.
+    const meet = { ...createInitialState(ludo), pieces: { a1: "s3", b1: "s6" }, pending: 3 };
+    expect(legalMoves(ludo, meet)).toContainEqual({
+      rule: "trackMove", piece: "a1", to: "s6", returns: ["b1"],
+    });
+  });
+
+  it("sends the pawn to where its own definition put it, not to the track's start", () => {
+    // b1은 s4에서 시작한다. 되돌림은 트랙의 0번이 아니라 그 말의 집이다.
+    const meet = { ...createInitialState(ludo), pieces: { a1: "s3", b1: "s6" }, pending: 3 };
+    const after = applyCommand(ludo, meet, { type: "trackMove", piece: "a1" });
+    expect(after.pieces).toEqual({ a1: "s6", b1: "s4" });
+  });
+
+  it("leaves our own pawns alone", () => {
+    // 같은 편 말이 서 있는 칸은 그냥 함께 선다 — 되돌릴 이유가 없다.
+    const twoEach = {
+      ...ludo,
+      pieces: [...ludo.pieces, { id: "a2", owner: "A", node: "s2" }],
+    } as GameDefinition;
+    const stacked = {
+      ...createInitialState(twoEach),
+      pieces: { a1: "s3", a2: "s4", b1: "s0" },
+      pending: 1,
+    };
+    const walk = legalMoves(twoEach, stacked).find((m) => m.piece === "a1")!;
+    expect(walk).toEqual({ rule: "trackMove", piece: "a1", to: "s4" });
+  });
+
+  it("sends a pawn that started in reserve back to reserve", () => {
+    // 집이 없는 말은 예비로 돌아간다 — 진행을 잃는다는 것은 전부 잃는다는 뜻이다.
+    // (루도의 "6이 나와야 출발한다"가 이 형태다: 말은 예비에서 트랙으로 올라온다.)
+    const fromReserve = {
+      ...ludo,
+      pieces: [ludo.pieces[0], { id: "b1", owner: "B" }],
+    } as GameDefinition;
+    const met = {
+      ...createInitialState(fromReserve),
+      pieces: { a1: "s3", b1: "s6" },
+      pending: 3,
+    };
+    const after = applyCommand(fromReserve, met, { type: "trackMove", piece: "a1" });
+    expect(after.pieces).toEqual({ a1: "s6", b1: null });
+  });
+
+  it("rejects the flag on a rule that never lands", () => {
+    const broken = { ...race, moves: [race.moves[0], { ...race.moves[1], rule: "roll", hitReturn: true }] };
+    expect(checkReferences(broken as GameDefinition)).toContainEqual({
+      path: "moves[1].hitReturn", value: "roll",
+      expected: "a rule that lands on a space — only trackMove reads this flag",
+    });
   });
 });
