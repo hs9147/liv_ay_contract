@@ -1,0 +1,452 @@
+{
+  "game": "roll-and-move-loop",
+  "note": "Engine self-play, 24 commands. Two things are pinned here. (1) `a1` rolls a 6 on a six-space loop TWICE (commands 13 and 17) and lands back where it stood: on a looping track that is a full lap, and it is a legal move. An earlier build excluded any walk that ended where it began — the pawn had nowhere to go, roll was already spent, and this replay deadlocked. Refusing a lap is refusing the loop. (2) A finishes with ZERO points while B wins with 6: nodeEffects pays the pawn that ARRIVES, and A never once landed on s2 or s4. The space carries the reward — until this increment only a `place` could put a piece there.",
+  "commands": [
+    {
+      "type": "roll"
+    },
+    {
+      "type": "trackMove",
+      "piece": "a1"
+    },
+    {
+      "type": "roll"
+    },
+    {
+      "type": "trackMove",
+      "piece": "b1"
+    },
+    {
+      "type": "roll"
+    },
+    {
+      "type": "trackMove",
+      "piece": "a1"
+    },
+    {
+      "type": "roll"
+    },
+    {
+      "type": "trackMove",
+      "piece": "b1"
+    },
+    {
+      "type": "roll"
+    },
+    {
+      "type": "trackMove",
+      "piece": "a1"
+    },
+    {
+      "type": "roll"
+    },
+    {
+      "type": "trackMove",
+      "piece": "b1"
+    },
+    {
+      "type": "roll"
+    },
+    {
+      "type": "trackMove",
+      "piece": "a1"
+    },
+    {
+      "type": "roll"
+    },
+    {
+      "type": "trackMove",
+      "piece": "b1"
+    },
+    {
+      "type": "roll"
+    },
+    {
+      "type": "trackMove",
+      "piece": "a1"
+    },
+    {
+      "type": "roll"
+    },
+    {
+      "type": "trackMove",
+      "piece": "b1"
+    },
+    {
+      "type": "roll"
+    },
+    {
+      "type": "trackMove",
+      "piece": "a1"
+    },
+    {
+      "type": "roll"
+    },
+    {
+      "type": "trackMove",
+      "piece": "b1"
+    }
+  ],
+  "snapshots": [
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "a1": "s0",
+        "b1": "s0"
+      },
+      "points": {
+        "A": 0,
+        "B": 0
+      },
+      "rng": 50271532,
+      "pending": 5
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "s5",
+        "b1": "s0"
+      },
+      "points": {
+        "A": 0,
+        "B": 0
+      },
+      "rng": 50271532,
+      "pending": 0
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "s5",
+        "b1": "s0"
+      },
+      "points": {
+        "A": 0,
+        "B": 0
+      },
+      "rng": 1628777305,
+      "pending": 2
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "a1": "s5",
+        "b1": "s2"
+      },
+      "points": {
+        "A": 0,
+        "B": 2
+      },
+      "rng": 1628777305,
+      "pending": 0
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "a1": "s5",
+        "b1": "s2"
+      },
+      "points": {
+        "A": 0,
+        "B": 2
+      },
+      "rng": 681610458,
+      "pending": 1
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "s0",
+        "b1": "s2"
+      },
+      "points": {
+        "A": 0,
+        "B": 2
+      },
+      "rng": 681610458,
+      "pending": 0
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "s0",
+        "b1": "s2"
+      },
+      "points": {
+        "A": 0,
+        "B": 2
+      },
+      "rng": 386571374,
+      "pending": 3
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "a1": "s0",
+        "b1": "s5"
+      },
+      "points": {
+        "A": 0,
+        "B": 2
+      },
+      "rng": 386571374,
+      "pending": 0
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "a1": "s0",
+        "b1": "s5"
+      },
+      "points": {
+        "A": 0,
+        "B": 2
+      },
+      "rng": 3153229180,
+      "pending": 5
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "s5",
+        "b1": "s5"
+      },
+      "points": {
+        "A": 0,
+        "B": 2
+      },
+      "rng": 3153229180,
+      "pending": 0
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "s5",
+        "b1": "s5"
+      },
+      "points": {
+        "A": 0,
+        "B": 2
+      },
+      "rng": 221213290,
+      "pending": 5
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "a1": "s5",
+        "b1": "s4"
+      },
+      "points": {
+        "A": 0,
+        "B": 3
+      },
+      "rng": 221213290,
+      "pending": 0
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "a1": "s5",
+        "b1": "s4"
+      },
+      "points": {
+        "A": 0,
+        "B": 3
+      },
+      "rng": 1445523179,
+      "pending": 6
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "s5",
+        "b1": "s4"
+      },
+      "points": {
+        "A": 0,
+        "B": 3
+      },
+      "rng": 1445523179,
+      "pending": 0
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "s5",
+        "b1": "s4"
+      },
+      "points": {
+        "A": 0,
+        "B": 3
+      },
+      "rng": 3877778396,
+      "pending": 3
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "a1": "s5",
+        "b1": "s1"
+      },
+      "points": {
+        "A": 0,
+        "B": 3
+      },
+      "rng": 3877778396,
+      "pending": 0
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "a1": "s5",
+        "b1": "s1"
+      },
+      "points": {
+        "A": 0,
+        "B": 3
+      },
+      "rng": 871661861,
+      "pending": 6
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "s5",
+        "b1": "s1"
+      },
+      "points": {
+        "A": 0,
+        "B": 3
+      },
+      "rng": 871661861,
+      "pending": 0
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "s5",
+        "b1": "s1"
+      },
+      "points": {
+        "A": 0,
+        "B": 3
+      },
+      "rng": 2726470796,
+      "pending": 3
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "a1": "s5",
+        "b1": "s4"
+      },
+      "points": {
+        "A": 0,
+        "B": 4
+      },
+      "rng": 2726470796,
+      "pending": 0
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "a1": "s5",
+        "b1": "s4"
+      },
+      "points": {
+        "A": 0,
+        "B": 4
+      },
+      "rng": 2082755521,
+      "pending": 2
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "s1",
+        "b1": "s4"
+      },
+      "points": {
+        "A": 0,
+        "B": 4
+      },
+      "rng": 2082755521,
+      "pending": 0
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "s1",
+        "b1": "s4"
+      },
+      "points": {
+        "A": 0,
+        "B": 4
+      },
+      "rng": 1459543527,
+      "pending": 4
+    },
+    {
+      "status": "ended",
+      "winner": "B",
+      "turnIndex": 0,
+      "pieces": {
+        "a1": "s1",
+        "b1": "s2"
+      },
+      "points": {
+        "A": 0,
+        "B": 6
+      },
+      "rng": 1459543527,
+      "pending": 0
+    }
+  ]
+}

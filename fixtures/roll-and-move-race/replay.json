@@ -1,0 +1,211 @@
+{
+  "game": "roll-and-move-race",
+  "note": "Engine self-play under a deterministic policy (always the first legal move), so the sequence is the rules playing themselves. Fourteen commands alternate roll/walk — the split is visible in the snapshots: a roll only fills `pending`, and the pawn does not move until a trackMove spends it. A wins by landing EXACTLY on n10 from n7 with a 3, one space ahead of B on n9. Nothing here is a tactic; a race with one pawn each has no choices, and that is the point — the definition alone produces a complete legal game.",
+  "commands": [
+    {
+      "type": "roll"
+    },
+    {
+      "type": "trackMove",
+      "piece": "a1"
+    },
+    {
+      "type": "roll"
+    },
+    {
+      "type": "trackMove",
+      "piece": "b1"
+    },
+    {
+      "type": "roll"
+    },
+    {
+      "type": "trackMove",
+      "piece": "a1"
+    },
+    {
+      "type": "roll"
+    },
+    {
+      "type": "trackMove",
+      "piece": "b1"
+    },
+    {
+      "type": "roll"
+    },
+    {
+      "type": "trackMove",
+      "piece": "a1"
+    },
+    {
+      "type": "roll"
+    },
+    {
+      "type": "trackMove",
+      "piece": "b1"
+    },
+    {
+      "type": "roll"
+    },
+    {
+      "type": "trackMove",
+      "piece": "a1"
+    }
+  ],
+  "snapshots": [
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "a1": "n0",
+        "b1": "n0"
+      },
+      "rng": 2581720956,
+      "pending": 1
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "n1",
+        "b1": "n0"
+      },
+      "rng": 2581720956,
+      "pending": 0
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "n1",
+        "b1": "n0"
+      },
+      "rng": 1063514341,
+      "pending": 2
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "a1": "n1",
+        "b1": "n2"
+      },
+      "rng": 1063514341,
+      "pending": 0
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "a1": "n1",
+        "b1": "n2"
+      },
+      "rng": 882327927,
+      "pending": 4
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "n5",
+        "b1": "n2"
+      },
+      "rng": 882327927,
+      "pending": 0
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "n5",
+        "b1": "n2"
+      },
+      "rng": 668280921,
+      "pending": 4
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "a1": "n5",
+        "b1": "n6"
+      },
+      "rng": 668280921,
+      "pending": 0
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "a1": "n5",
+        "b1": "n6"
+      },
+      "rng": 1226019649,
+      "pending": 2
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "n7",
+        "b1": "n6"
+      },
+      "rng": 1226019649,
+      "pending": 0
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "n7",
+        "b1": "n6"
+      },
+      "rng": 2022926462,
+      "pending": 3
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "a1": "n7",
+        "b1": "n9"
+      },
+      "rng": 2022926462,
+      "pending": 0
+    },
+    {
+      "status": "playing",
+      "winner": null,
+      "turnIndex": 0,
+      "pieces": {
+        "a1": "n7",
+        "b1": "n9"
+      },
+      "rng": 4050189980,
+      "pending": 3
+    },
+    {
+      "status": "ended",
+      "winner": "A",
+      "turnIndex": 1,
+      "pieces": {
+        "a1": "n10",
+        "b1": "n9"
+      },
+      "rng": 4050189980,
+      "pending": 0
+    }
+  ]
+}

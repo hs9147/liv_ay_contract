@@ -315,6 +315,22 @@
         "interaction:competitive",
         "move:captureByRank"
       ]
+    },
+    {
+      "name": "Roll-and-Move Race (studio rulebook)",
+      "probeFor": "move:trackMove",
+      "note": "Roll a die, advance a pawn that many spaces along a track, first one to the end wins — the plainest form of the genre the matrix never classified. Registered from a measurement, not from a ranked list: this rulebook was pasted into the studio importer and the model reported the movement line as UNSUPPORTED, correctly (G-CELL ③ — the consumer exists). The ranked survey cannot see this genre at all: BGG's upper ranks contain no roll-and-move game, so §4.1's ordering leaves these cells at priority zero forever. Honest note on winPrimitive:raceToGoal — it is listed as supported and the reduction holds (reaching a named goal), but today's implementation reads a squareGrid far rank. Serving a track means widening that primitive to accept a node set, which the matrix classes as a rule widening rather than a new cell (the `place` + kind/withinNodes precedent, §6.6).",
+      "requires": [
+        "board:nodeGraph",
+        "pieceKind:token",
+        "setup:fixed",
+        "flow:sequential",
+        "randomness:seededDice",
+        "interaction:competitive",
+        "move:roll",
+        "move:trackMove",
+        "winPrimitive:raceToGoal"
+      ]
     }
   ]
 }

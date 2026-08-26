@@ -369,6 +369,28 @@
       }
     },
     {
+      "id": "roll-and-move-loop",
+      "definition": "roll-and-move-loop/definition.json",
+      "replay": "roll-and-move-loop/replay.json",
+      "commands": 24,
+      "snapshots": 24,
+      "outcome": {
+        "status": "ended",
+        "winner": "B"
+      }
+    },
+    {
+      "id": "roll-and-move-race",
+      "definition": "roll-and-move-race/definition.json",
+      "replay": "roll-and-move-race/replay.json",
+      "commands": 14,
+      "snapshots": 14,
+      "outcome": {
+        "status": "ended",
+        "winner": "A"
+      }
+    },
+    {
       "id": "sagrada-mini",
       "definition": "sagrada-mini/definition.json",
       "replay": "sagrada-mini/replay.json",
