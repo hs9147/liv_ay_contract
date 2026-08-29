@@ -3,7 +3,7 @@ import {
   replay, createInitialState, legalMoves, applyCommand,
   assertDefinition, assertSupported, checkReferences, EngineError,
 } from "../engine/index";
-import type { Command, GameDefinition } from "../engine/index";
+import type { Command, GameDefinition, PieceDef } from "../engine/index";
 import raceDef from "../fixtures/roll-and-move-race/definition.json";
 import raceReplay from "../fixtures/roll-and-move-race/replay.json";
 import loopDef from "../fixtures/roll-and-move-loop/definition.json";
@@ -154,7 +154,10 @@ describe("a goal the primitive cannot read", () => {
 });
 
 describe("ludo-mini — 접촉의 세 번째 결말", () => {
-  const ludo = assertDefinition(ludoDef) as GameDefinition;
+  // `pieces`는 GameDefinition에서 선택 항목이지만 ludo-mini에는 반드시 있다
+  // (없으면 assertDefinition이 먼저 던진다). 아래 케이스들이 말 목록을 펼쳐
+  // 변형을 만들므로, 여기서 한 번 좁혀 두지 않으면 `tsc --noEmit`이 깨진다.
+  const ludo = assertDefinition(ludoDef) as GameDefinition & { pieces: PieceDef[] };
 
   it("validates and matches the Golden Replay", () => {
     expect(() => assertSupported(ludo)).not.toThrow();
