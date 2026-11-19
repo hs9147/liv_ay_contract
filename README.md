@@ -13,6 +13,7 @@ tools/       # coverage.ts — which unimplemented cell blocks the most real gam
              # + conformance.ts — the Golden Replay suite as a portable artifact (B3)
 schema/      # game-definition.schema.json (executable subset) + element-vocabulary.json (the matrix as data)
 engine/      # TypeScript reference engine + Loader (schema, references, capability gate) — authoritative semantics (B3)
+engine-rs/   # Rust port of engine/ — C ABI (Unity) + WASM (Studio); passes the same fixtures + a TS oracle
 fixtures/    # Golden Replay: command sequences + expected state snapshots (§4.1)
 codegen/     # TS/C#/Python type + validator generation      — Phase 3b+
 migrations/  # Definition migrations across major versions   — added when a v2 major lands

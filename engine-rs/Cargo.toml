@@ -1,0 +1,29 @@
+[package]
+name = "livay-engine"
+version = "1.4.0"
+edition = "2021"
+description = "Rust port of the Liv-ay Game Definition reference engine. Semantics are owned by ../engine (TypeScript); this crate must pass the same Golden Replay suite."
+license = "UNLICENSED"
+publish = false
+
+[lib]
+# rlib: Rust consumers and tests. cdylib: Unity desktop/Android native plugin and the
+# WASM module. staticlib: iOS, where Unity links native code statically.
+crate-type = ["rlib", "cdylib", "staticlib"]
+
+[features]
+default = []
+wasm = ["dep:wasm-bindgen"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+# preserve_order: JS object iteration is insertion order, and two engine paths read it
+# (which piece "occupies" a stacked node, initialState merge position).
+serde_json = { version = "1", features = ["preserve_order"] }
+indexmap = { version = "2", features = ["serde"] }
+wasm-bindgen = { version = "0.2", optional = true }
+
+[profile.release]
+lto = true
+codegen-units = 1
+opt-level = "s"
