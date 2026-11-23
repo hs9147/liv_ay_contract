@@ -11,6 +11,7 @@ docs/        # Element taxonomy & composition matrix — the design centre
              # + coverage audit: popular games surveyed against the matrix
 tools/       # coverage.ts — which unimplemented cell blocks the most real games
              # + conformance.ts — the Golden Replay suite as a portable artifact (B3)
+             # + play.ts — one whole game, headless, shaped as a world event (§ 세계 안 놀이)
 schema/      # game-definition.schema.json (executable subset) + element-vocabulary.json (the matrix as data)
 engine/      # TypeScript reference engine + Loader (schema, references, capability gate) — authoritative semantics (B3)
 engine-rs/   # Rust port of engine/ — C ABI (Unity) + WASM (Studio); passes the same fixtures + a TS oracle
@@ -435,7 +436,86 @@ npm run test        # vitest: schema validation + Golden Replay determinism + su
 npm run typecheck   # tsc --noEmit
 npm run coverage    # coverage report: cells implemented, and which gaps block popular games
 npm run conformance # replay every fixture; report drift (--write regenerates the manifest)
+npm run play -- <definition.json> --players noe:노에,jin:진 [--seed N] [--policy random|first] [--max-steps N] [--json]
 ```
+
+## 세계 안 놀이 — 한 판을 돌려 사건으로 남기기
+
+세계(society)에서 두 사람 이상이 놀이가 놓인 장소에 모이면, 그 판은 LLM 없이
+참조 엔진으로 끝까지 돈다(first-world remodel §5.2). `tools/play.ts`가 그 한 판이다.
+규칙은 하나도 여기서 정하지 않는다 — 수는 `playableMoves`가 내놓고, 상태는
+`applyCommand`가 넘기고, 승패는 엔진이 다다른 상태가 말한다. 이 도구가 정하는
+것은 내놓인 수 가운데 **무엇을 고르느냐(정책)** 와 **끝을 한 문장으로 어떻게
+말하느냐** 뿐이다.
+
+```bash
+npm run -s play -- fixtures/pig/definition.json --players noe:노에,jin:진 --seed 3 --json
+```
+
+- 정의는 Loader 세 단계(스키마 → 참조 → 능력 게이트)를 그대로 거친다. 거절되면
+  Loader의 줄을 stderr에 찍고 종료 코드 2.
+- `--players`는 정의의 `players` 좌석에 **적은 순서대로** 앉는다(`noe:노에`의
+  뒤쪽은 문장에 쓸 이름, 생략하면 id). 정의는 좌석 수가 고정이라 인원이 그와
+  다르면 거절한다.
+- `--seed`는 정책의 난수와, 정의가 `rngSeed`를 선언했다면 게임의 주사위·셔플도
+  다시 굴린다. 생략하면 정의의 `rngSeed`(없으면 1). 같은 정의·인원·시드·정책 ⇒ 같은 판.
+- `--policy random`(기본)은 시드로 고르고, `first`는 늘 첫 수를 고른다.
+- `--max-steps`(기본 500)에 닿으면 `finished:false, ended_by:"max-steps"`. 차례인
+  사람이 둘 수가 없는데 판이 끝나지도 않으면 `ended_by:"stuck"`.
+
+출력(실제 실행 결과, `log_tail` 줄임):
+
+```json
+{
+  "definition_id": "pig",
+  "players": ["noe", "jin"],
+  "seats": { "noe": "A", "jin": "B" },
+  "seed": 3, "policy": "random", "steps": 5,
+  "finished": true, "ended_by": "terminal",
+  "winner": "noe", "winners": ["noe"],
+  "scores": { "noe": 6, "jin": 5 },
+  "summary": "노에와 진이 피그를 한 판 했고 노에가 이겼다",
+  "log_tail": [{ "step": 5, "player": "noe", "seat": "A", "command": { "type": "hold" } }]
+}
+```
+
+`winner`는 이긴 사람의 id다. 숨은 역할 게임에서 팀이 이기면 팀 이름(`"evil"`)이
+오고 `winners`에 그 팀원이 담긴다. 협력 게임의 승리는 자리에 앉은 모두가 `winners`다.
+비기거나, 혼자 하는 판에서 지거나, 끝을 못 보면 `null`.
+
+### society에 기록하기 — `record_game`
+
+society의 MCP 도구 `record_game(world, place, game_id, players, result_text, winner?, touches?, intensity?)`
+에 위 JSON을 이렇게 옮긴다. 장소와 세계는 판을 연 쪽(society)이 알고 있다.
+
+| `record_game` | CLI JSON |
+|---|---|
+| `game_id` | `definition_id` |
+| `players` | `players` |
+| `result_text` | `summary` |
+| `winner` | `winners`가 한 명이면 그 id, 아니면 생략 |
+| `touches` | 아래 권장값 |
+| `intensity` | 끝까지 둔 판은 0.4–0.6, `finished:false`면 0.2 정도 |
+
+```json
+{
+  "world": "main",
+  "place": "편의점",
+  "game_id": "pig",
+  "players": ["noe", "jin"],
+  "result_text": "노에와 진이 피그를 한 판 했고 노에가 이겼다",
+  "winner": "noe",
+  "touches": { "쾌락": 0.3, "소속": 0.3 },
+  "intensity": 0.5
+}
+```
+
+`touches` 권장: 함께 한 판을 했다는 사실 자체가 모두에게 `{"쾌락":0.3,"소속":0.3}`이고,
+이긴 사람에게는 `인정`을 더 얹는다(예: `{"쾌락":0.3,"소속":0.3,"인정":0.4}`). 진 쪽의
+`인정`은 낮추지 말고 0 근처로 둔다 — 진 판을 어떻게 받아들이는지는 인물 쪽이
+평가할 몫이다(§5.2). society 도구가 사람마다 다른 `touches`를 받지 않는다면, 판
+전체 사건은 공통값으로 남기고 이긴 사람의 `인정`은 같은 판의 개인 사건(`act`)으로
+따로 남긴다.
 
 ## Versioning
 

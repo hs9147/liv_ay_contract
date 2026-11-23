@@ -8,7 +8,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "coverage": "vite-node tools/coverage-cli.ts",
-    "conformance": "vite-node tools/conformance-cli.ts"
+    "conformance": "vite-node tools/conformance-cli.ts",
+    "play": "vite-node tools/play-cli.ts"
   },
   "license": "UNLICENSED",
   "dependencies": {
