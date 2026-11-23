@@ -41,7 +41,7 @@ the smallest form that exercises it (51 fixtures, all Golden-Replay verified):
 | J Victory | 14 trigger primitives x 4 resolutions (…`roundLimit`; `mostPointsWins`), plus end-game `objectives[]` that pay points before the final comparison — including **`adjacencyScoring`, which counts pairs rather than holding true** | 23 games / **아크 노바 st. 부지(미니)** |
 | K Interaction | competitive; one-vs-many (hidden traitor); cooperative (shared outcome); variable player powers (`moves[].players`); **solo** (one player — the clock is the opponent, and every turn is a round) | 마피아 / 하나비 st. / 스코틀랜드 야드 st.(미니) / **테라포밍 마스 솔로 st.(미니)** |
 
-- **Deterministic reference engine** (`engine/`): move rules dispatch per axis-E option; victory per axis-J primitive or an `all(...)` combination. With a declared `royal`, moves that leave the king in check are filtered out (`pseudoMovesFor` vs `legalMovesFor`). Same command sequence ⇒ same state (B4). **A client asking "what may be submitted now" wants `playableMoves`, not `legalMoves`** — the latter answers for the active player only, which goes empty mid-round in a simultaneous vote while the other voters still owe a command.
+- **Deterministic reference engine** (`engine/`): move rules dispatch per axis-E option; victory per axis-J primitive or an `all(...)` combination. With a declared `royal`, moves that leave the king in check are filtered out (`pseudoMovesFor` vs `legalMovesFor`). Same command sequence ⇒ same state (B4). **A client asking "what may be submitted now" wants `playableMoves`, not `legalMoves`** — the latter answers for the active player only, which goes empty mid-round in a simultaneous vote while the other voters still owe a command. When the active player has nothing, it offers only the moves that name their own actor (`voter`), never another seat's turn moves; so it can be empty in a game still playing, and what that means (`pass`, a `noLegalMoves` condition, or stuck) is the definition's to declare — see the matrix doc, axis J.
 - **Three-stage Loader** (boardgame-runtime-final §3.2): JSON Schema, then **referential integrity** (`checkReferences` — a card id in a deck, a move id in a phase, a node in `withinNodes`, a piece in a `movePiece` effect, a die face no pool can roll, a transform to a kind no rule is written for), then the capability gate. Faults come back as one addressed line per fault — `moves[9].withinNodes[0]: "r9c9" does not name a board node` — because these strings are what an author reads. The schema says a field holds a string; only this pass says the string names something, and the faults it catches otherwise surface at run time as a rule that silently never fires.
 - **Primitive library** (`engine/primitives.ts`) — 13 primitives, each general and reused across ≥2 games (§8), never a named per-game rule (§3.1).
 - **Portable conformance suite** (decision B3): the fixtures are indexed by [`fixtures/manifest.json`](./fixtures/manifest.json) and the harness contract a second implementation must satisfy is written down in [docs/conformance-suite-v1.0.md](./docs/conformance-suite-v1.0.md) — what to run, what to compare, and what counts as equal. `npm run conformance` sweeps all 45 fixtures (370 commands) and fails on any drift, including fixtures no per-cell test imports.
@@ -461,7 +461,8 @@ npm run -s play -- fixtures/pig/definition.json --players noe:노에,jin:진 --s
   다시 굴린다. 생략하면 정의의 `rngSeed`(없으면 1). 같은 정의·인원·시드·정책 ⇒ 같은 판.
 - `--policy random`(기본)은 시드로 고르고, `first`는 늘 첫 수를 고른다.
 - `--max-steps`(기본 500)에 닿으면 `finished:false, ended_by:"max-steps"`. 차례인
-  사람이 둘 수가 없는데 판이 끝나지도 않으면 `ended_by:"stuck"`.
+  사람이 둘 수가 없는데 판이 끝나지도 않으면(정의가 `pass`도 `noLegalMoves`도
+  선언하지 않았으면) `ended_by:"stuck"`.
 
 출력(실제 실행 결과, `log_tail` 줄임):
 

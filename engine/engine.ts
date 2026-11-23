@@ -238,15 +238,29 @@ export function legalMoves(def: GameDefinition, state: GameState): LegalMove[] {
  * `legalMovesFor(p)` means "if it were p's turn": on white's move it returns black's
  * moves, and `applyCommand` rejects the first one played.
  *
- * So: the active player's moves when there are any, and only otherwise the union
- * over all players. This lives here rather than in each client because two of them
- * had already written their own version of it, which is the drift B3 exists to
- * prevent — a UI and an analysis tool disagreeing about what a game is waiting for.
+ * So: the active player's moves when there are any, and only otherwise the moves
+ * other players may submit OUT OF TURN — the ones that name their own actor
+ * (`voter`: vote, questVote, approve, propose). Those are exactly the commands
+ * `applyCommand` authorises by the actor they name rather than by whose turn it is;
+ * every other command is played by the active player, so another seat's `step` or
+ * `gain` is never submittable now. Without that filter a sequential player with no
+ * move (a boxed-in scout, a die pool with no face it can use) got the opponent's
+ * moves, each of which the engine refused with NOT_YOUR_PIECE.
+ *
+ * The result can therefore be empty while the game is still playing. What that
+ * means is the definition's to say, not the engine's: a `pass` move keeps the turn
+ * going, a `noLegalMoves` win condition ends the game (stalemate, or loss), and a
+ * definition that says neither cannot go on there (docs/boardgame-element-matrix
+ * §2 J, "둘 수가 없을 때": the engine invents no rule the definition does not declare).
+ *
+ * This lives here rather than in each client because two of them had already
+ * written their own version of it, which is the drift B3 exists to prevent — a UI
+ * and an analysis tool disagreeing about what a game is waiting for.
  */
 export function playableMoves(def: GameDefinition, state: GameState): LegalMove[] {
   const active = legalMoves(def, state);
   if (active.length > 0) return active;
-  return def.players.flatMap((p) => legalMovesFor(def, state, p));
+  return def.players.flatMap((p) => legalMovesFor(def, state, p).filter((m) => m.voter !== undefined));
 }
 
 /**

@@ -54,3 +54,21 @@ fn matches_the_reference_engine_at_every_state() {
     let shown: Vec<_> = failures.iter().take(40).collect();
     assert!(failures.is_empty(), "{} mismatches:\n  {}", failures.len(), shown.iter().map(|s| s.as_str()).collect::<Vec<_>>().join("\n  "));
 }
+
+/// Mirrors test/playable-moves.test.ts: a sequential player with no move is offered
+/// nothing — never the other seat's moves, which apply_command refuses (NOT_YOUR_PIECE).
+/// Replays never reach such a state, so the oracle above cannot pin it.
+#[test]
+fn offers_no_other_seats_move_when_a_sequential_player_is_boxed_in() {
+    use livay_engine::{create_initial_state, legal_moves};
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+    let def: GameDefinition =
+        serde_json::from_str(&fs::read_to_string(root.join("fixtures/stratego-mini/definition.json")).unwrap()).unwrap();
+    let mut state = create_initial_state(&def).unwrap();
+    // B's scout is walled in by A's scout and B's own bomb; a bomb never moves.
+    state.pieces.insert("aScout".into(), Some("r3c2".into()));
+    state.turn_index = 1;
+
+    assert!(legal_moves(&def, &state).is_empty());
+    assert!(playable_moves(&def, &state).is_empty());
+}

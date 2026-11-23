@@ -64,8 +64,9 @@ describe("play — a whole game from the offered moves alone", () => {
   });
 
   it("calls a sequential seat with nothing to play stuck, not a move to try", () => {
-    // stratego-mini, seed 7: B's scout is boxed in and the bomb cannot move. The
-    // engine's playableMoves falls back to A's moves there, which it then refuses.
+    // stratego-mini, seed 7: B's scout is boxed in and the bomb cannot move, and the
+    // definition declares neither `pass` nor `noLegalMoves`. playableMoves offers
+    // nothing (it no longer falls back to A's moves, which the engine refused).
     const r = play(load("stratego-mini"), { players: pair, seed: 7 });
     expect(r).toMatchObject({ finished: false, ended_by: "stuck", winner: null });
   });

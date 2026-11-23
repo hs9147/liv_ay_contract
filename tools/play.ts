@@ -15,7 +15,6 @@ import {
   assertDefinition,
   assertSupported,
   createInitialState,
-  legalMoves,
   playableMoves,
   type Command,
   type GameDefinition,
@@ -92,8 +91,9 @@ export function parsePlayers(spec: string): Player[] {
 
 /**
  * Every payload a Command needs is already on the LegalMove; only the rules that
- * reposition a piece do not share the command's name. The same mapping the
- * playable-moves test pins, plus `trackMove`, whose pawn is the choice it offers.
+ * reposition a piece do not share the command's name (and `trackMove`, whose pawn
+ * is the choice it offers). The playable-moves test drives the engine through this
+ * same mapping.
  */
 export function commandFor(m: LegalMove): Command {
   switch (m.rule) {
@@ -143,21 +143,6 @@ function policyRng(seed: number): () => number {
   };
 }
 
-/**
- * What may actually be sent now. `playableMoves` is the answer while the active
- * player has a move, and in a simultaneous round (every such move names its
- * voter). When a SEQUENTIAL player is left with nothing — a stratego scout boxed
- * in, a war-of-the-ring pool of faces with no rule — its fallback unions every
- * player's "if it were your turn" list, and the engine refuses each of those
- * (NOT_YOUR_PIECE). The game is then not over but cannot go on: that is `stuck`,
- * not a move to try.
- */
-function submittable(def: GameDefinition, state: GameState): LegalMove[] {
-  const active = legalMoves(def, state);
-  if (active.length > 0) return active;
-  return playableMoves(def, state).filter((m) => m.voter !== undefined);
-}
-
 /** Who submits this move: the named voter in a simultaneous round, else whoever is to move. */
 function actorOf(def: GameDefinition, state: GameState, m: LegalMove): string {
   return m.voter ?? activePlayer(def, state);
@@ -201,7 +186,10 @@ export function play(def: GameDefinition, opts: PlayOptions): PlayResult {
       endedBy = "max-steps";
       break;
     }
-    const offered = submittable(game, state);
+    // The engine guarantees every offered move is accepted. An empty list while the
+    // game is still playing is a seat with nothing to play in a definition that
+    // declares neither `pass` nor `noLegalMoves` for it: not over, cannot go on.
+    const offered = playableMoves(game, state);
     if (offered.length === 0) {
       endedBy = "stuck";
       break;

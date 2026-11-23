@@ -17,52 +17,16 @@ import {
   legalMoves,
   legalMovesFor,
   playableMoves,
-  type Command,
   type GameDefinition,
   type GameState,
 } from "../engine/index";
+import { commandFor } from "../tools/play";
 import manifest from "../fixtures/manifest.json";
 
 const FIX = join(import.meta.dirname, "..", "fixtures");
 
 function load(id: string): GameDefinition {
   return assertDefinition(JSON.parse(readFileSync(join(FIX, id, "definition.json"), "utf8")));
-}
-
-/** Every payload a Command needs is already on the LegalMove — the rules that
- *  reposition a piece are the ones that do not share the command's name. */
-function commandFor(m: ReturnType<typeof playableMoves>[number]): Command {
-  switch (m.rule) {
-    case "step":
-    case "jump-capture":
-    case "slide-adjacent-empty":
-      return { type: "move", piece: m.piece!, to: m.to! };
-    case "place":
-      return { type: "place", to: m.to! };
-    case "gain":
-      return { type: "gain", resource: m.resource! };
-    case "buy":
-      return { type: "buy", card: m.card! };
-    case "play":
-      return { type: "play", card: m.card! };
-    case "playSequence":
-      return { type: "playSequence", index: m.index! };
-    case "bid":
-      return { type: "bid", amount: m.amount! };
-    case "trade":
-      return { type: "trade", with: m.with! };
-    case "questVote":
-      return { type: "questVote", voter: m.voter!, choice: m.to as "succeed" | "fail" };
-    case "approve":
-      return { type: "approve", voter: m.voter!, choice: m.to as "approve" | "reject" };
-    case "vote":
-      return { type: "vote", voter: m.voter!, target: m.to! };
-    case "propose":
-      return { type: "propose", leader: m.voter!, team: m.team! };
-    default:
-      // roll, hold, draw, pass — the payload-free ones.
-      return { type: m.rule } as Command;
-  }
 }
 
 describe("playableMoves", () => {
@@ -118,6 +82,56 @@ describe("playableMoves", () => {
         } catch (e) {
           refused.push(`${entry.id} ${move.rule}: ${(e as Error).message}`);
         }
+      }
+    }
+
+    expect(refused).toEqual([]);
+  });
+
+  it("offers no other seat's move when a sequential player is boxed in", () => {
+    // stratego-mini: B's scout is walled in by A's scout and B's own bomb, and a
+    // bomb never moves. B is to move and has nothing. Falling back to A's moves
+    // here hands out moves applyCommand refuses (NOT_YOUR_PIECE) — the bug the
+    // `npm run play` sweep found. What an empty list means is the definition's to
+    // say (a `pass` move, a `noLegalMoves` condition); the engine offers nothing.
+    const def = load("stratego-mini");
+    const start = createInitialState(def);
+    const state: GameState = { ...start, turnIndex: 1, pieces: { ...start.pieces, aScout: "r3c2" } };
+
+    expect(state.status).toBe("playing");
+    expect(legalMoves(def, state)).toEqual([]);
+    expect(playableMoves(def, state)).toEqual([]);
+  });
+
+  it("never offers a move the engine then refuses, anywhere along a seeded playout", () => {
+    // The opening-state check above misses every state a game only reaches later —
+    // a boxed-in piece, a die pool with no face for the player to move. Walk each
+    // fixture with a seeded random policy and try every offered move at every step.
+    let s = 7;
+    const rand = () => {
+      s = (s + 0x6d2b79f5) >>> 0;
+      let t = s;
+      t = Math.imul(t ^ (t >>> 15), t | 1) >>> 0;
+      t = (t ^ (t + Math.imul(t ^ (t >>> 7), t | 61))) >>> 0;
+      return (t ^ (t >>> 14)) >>> 0;
+    };
+    const refused: string[] = [];
+
+    for (const entry of manifest.fixtures) {
+      const def = assertDefinition(JSON.parse(readFileSync(join(FIX, entry.definition), "utf8")));
+      let state: GameState = createInitialState(def);
+
+      for (let step = 0; step < 60 && state.status === "playing"; step++) {
+        const offered = playableMoves(def, state);
+        if (offered.length === 0) break;
+        for (const move of offered) {
+          try {
+            applyCommand(def, state, commandFor(move));
+          } catch (e) {
+            refused.push(`${entry.id} step ${step} ${move.rule}: ${(e as Error).message}`);
+          }
+        }
+        state = applyCommand(def, state, commandFor(offered[rand() % offered.length]));
       }
     }
 

@@ -260,14 +260,21 @@ pub fn legal_moves(def: &GameDefinition, state: &GameState) -> Vec<LegalMove> {
     legal_moves_for(def, state, &active_player(def, state))
 }
 
-/// The active player's moves when there are any, otherwise the union over all players
-/// (a simultaneous round still waiting on other voters).
+/// The active player's moves when there are any, otherwise the moves other players may
+/// submit out of turn — those naming their own actor (`voter`: a simultaneous round still
+/// waiting on other voters). Every other command is played by the active player, so a
+/// sequential player with nothing to play gets an empty list, not the opponent's moves;
+/// what an empty list means (pass, `noLegalMoves`, stuck) is the definition's to say.
 pub fn playable_moves(def: &GameDefinition, state: &GameState) -> Vec<LegalMove> {
     let active = legal_moves(def, state);
     if !active.is_empty() {
         return active;
     }
-    def.players.iter().flat_map(|p| legal_moves_for(def, state, p)).collect()
+    def.players
+        .iter()
+        .flat_map(|p| legal_moves_for(def, state, p))
+        .filter(|m| m.voter.is_some())
+        .collect()
 }
 
 fn kind_of<'a>(state: &'a GameState, p: &'a PieceDef) -> Option<&'a String> {
