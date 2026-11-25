@@ -441,7 +441,7 @@ npm run play -- <definition.json> --players noe:노에,jin:진 [--seed N] [--pol
 
 ## 세계 안 놀이 — 한 판을 돌려 사건으로 남기기
 
-세계(society)에서 두 사람 이상이 놀이가 놓인 장소에 모이면, 그 판은 LLM 없이
+세계(orrery)에서 두 사람 이상이 놀이가 놓인 장소에 모이면, 그 판은 LLM 없이
 참조 엔진으로 끝까지 돈다(first-world remodel §5.2). `tools/play.ts`가 그 한 판이다.
 규칙은 하나도 여기서 정하지 않는다 — 수는 `playableMoves`가 내놓고, 상태는
 `applyCommand`가 넘기고, 승패는 엔진이 다다른 상태가 말한다. 이 도구가 정하는
@@ -484,10 +484,10 @@ npm run -s play -- fixtures/pig/definition.json --players noe:노에,jin:진 --s
 오고 `winners`에 그 팀원이 담긴다. 협력 게임의 승리는 자리에 앉은 모두가 `winners`다.
 비기거나, 혼자 하는 판에서 지거나, 끝을 못 보면 `null`.
 
-### society에 기록하기 — `record_game`
+### orrery에 기록하기 — `record_game`
 
-society의 MCP 도구 `record_game(world, place, game_id, players, result_text, winner?, touches?, intensity?)`
-에 위 JSON을 이렇게 옮긴다. 장소와 세계는 판을 연 쪽(society)이 알고 있다.
+orrery의 MCP 도구 `record_game(world, place, game_id, players, result_text, winner?, touches?, intensity?)`
+에 위 JSON을 이렇게 옮긴다. 장소와 세계는 판을 연 쪽(orrery)이 알고 있다.
 
 | `record_game` | CLI JSON |
 |---|---|
@@ -514,7 +514,7 @@ society의 MCP 도구 `record_game(world, place, game_id, players, result_text, 
 `touches` 권장: 함께 한 판을 했다는 사실 자체가 모두에게 `{"쾌락":0.3,"소속":0.3}`이고,
 이긴 사람에게는 `인정`을 더 얹는다(예: `{"쾌락":0.3,"소속":0.3,"인정":0.4}`). 진 쪽의
 `인정`은 낮추지 말고 0 근처로 둔다 — 진 판을 어떻게 받아들이는지는 인물 쪽이
-평가할 몫이다(§5.2). society 도구가 사람마다 다른 `touches`를 받지 않는다면, 판
+평가할 몫이다(§5.2). orrery 도구가 사람마다 다른 `touches`를 받지 않는다면, 판
 전체 사건은 공통값으로 남기고 이긴 사람의 `인정`은 같은 판의 개인 사건(`act`)으로
 따로 남긴다.
 
